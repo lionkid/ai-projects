@@ -31,13 +31,13 @@
 | 3 剛體運動 | 齊次變換、旋量（twist）與 Adjoint | §3.3.1–3.3.2 |
 | 3 剛體運動 | 螺旋運動的指數座標與力旋量（screw motion, wrench） | §3.3.3–3.4 |
 | 4 正向運動學 | 指數積公式的空間形式（PoE, space form） | §4.1.1–4.1.2 |
-| 4 正向運動學 | PoE 物體形式、UR5 範例與 URDF（body form） | §4.1.3, 4.2 |
+| 4 正向運動學 | PoE 物體形式、UR5 範例與 URDF（body form） | §4.1.2（例 4.5）、4.1.3、4.2 |
 | 5 速度運動學與靜力學 | 空間與物體 Jacobian 的幾何意義（space / body Jacobian） | §5.1.1–5.1.4 |
 | 5 速度運動學與靜力學 | 奇異點與可操作度橢球（singularity, manipulability ellipsoid） | §5.3–5.4 |
 | 5 速度運動學與靜力學 | 靜力學 τ = Jᵀ F 與力橢球（statics, force ellipsoid） | §5.2, 5.4 |
-| 6 逆向運動學 | 解析逆運動學：2R 手臂的兩組解（analytic IK） | §6.1 |
+| 6 逆向運動學 | 解析逆運動學：2R 手臂的兩組解（analytic IK） | 第 6 章開頭、§6.1 |
 | 6 逆向運動學 | 數值逆運動學：Newton–Raphson 與阻尼最小平方（numerical IK, DLS） | §6.2–6.3 |
-| 7 閉鏈運動學 | 平面五連桿並聯機構：IK 容易、FK 多解（closed chain） | §7.1 |
+| 7 閉鏈運動學 | 平面五連桿並聯機構：IK 容易、FK 多解（closed chain） | §7.1、§7.3（五連桿） |
 | 7 閉鏈運動學 | 閉鏈的微分運動學與兩類奇異點（actuator / end-effector singularity） | §7.2–7.3 |
 | 8 開鏈動力學 | Lagrangian 動力學與質量矩陣 M(θ)（mass matrix） | §8.1 |
 | 8 開鏈動力學 | 單剛體動力學與 Newton–Euler 逆動力學（inverse dynamics） | §8.2–8.3 |
