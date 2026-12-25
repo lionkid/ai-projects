@@ -10,7 +10,7 @@ src/lessons/<lesson-id>/
   meta.ts          export const meta: LessonMeta        （輕量；導覽列會預先載入）
   content.ts       export const steps: LessonStep[]、export const quiz: QuizQuestion[]
   index.ts         default export 一個 Lesson（steps、quiz、mount）
-  scenes.ts 或 scenes/*.ts   各場景的實作
+  <name>Scene.ts   各場景的實作，一個場景一個檔（範例課的 benchScene.ts、sortScene.ts）；場景很小時可合併成 scenes.ts
   logic.ts + logic.test.ts   （有的話）本課專用、與 DOM 無關的計算或模型，要有單元測試
 ```
 
@@ -41,7 +41,8 @@ import type { Lesson } from '@/types';
 import { sceneHost } from '@/ui';
 import { meta } from './meta';
 import { steps, quiz } from './content';
-import { buttonScene, pnpScene } from './scenes';
+import { buttonScene } from './buttonScene';
+import { pnpScene } from './pnpScene';
 
 const lesson: Lesson = {
   meta, steps, quiz,
@@ -59,7 +60,7 @@ export default lesson;
 
 每一步是一小段 Markdown（+LaTeX），搭配右側的模擬。原則：
 
-* **4–7 個步驟**，每步 80–200 個中文字，一步只講一件事。先給直覺與現象，再給名詞與數字。
+* **4–7 個步驟**（上限 8），每步 80–200 個中文字，一步只講一件事。先給直覺與現象，再給名詞與數字。
 * 第一步要讓人知道「學這個能做什麼」；最後一步是回顧＋預告下一課，並給一張可帶走的小表或檢查清單。
 * 每一步的 `simHint` 用一句話告訴學習者現在右邊該操作什麼。
 * 寫「你」不寫「我們」；句子短；先結論後細節。專有名詞保留英文（PLC、RS-485、OPC UA），第一次出現時給中文說明。
@@ -73,7 +74,7 @@ export default lesson;
 |---|---|
 | `[[PLC]]`、`[[終端電阻]]`、`[[VFD\|變頻器]]` | 名詞彈窗（key 或別名必須存在於 `src/content/glossary.ts`；不存在會在主控台警告並讓冒煙測試失敗）。每個名詞在一課中連結第一次出現的地方即可 |
 | `$…$`、`$$…$$` | KaTeX 數學式（在 TS 字串裡反斜線要寫兩次，或用 `String.raw`）；金額等真正的錢字號寫 `\$` |
-| `> [!TIP]`、`> [!NOTE]`、`> [!WARN]`、`> [!DANGER]`、`> [!FIELD]` | 提示框：技巧／補充／常見錯誤／人身安全／現場實務。一步最多一個 |
+| `> [!TIP]`、`> [!NOTE]`、`> [!WARN]`、`> [!DANGER]`、`> [!FIELD]` | 提示框，會自動加上標籤「提示／補充／常見錯誤／安全警告／現場實務」，內文不要再重複標籤。一步最多一個 |
 | 表格、清單、`程式碼` | 一般 Markdown |
 
 `[!FIELD]`（現場實務）是這門課的特色：寫「老師傅會告訴你的事」，例如「不通時先看 LED 再拿電表」。
@@ -175,7 +176,7 @@ export function pnpScene(host: HTMLElement, ctx: LessonContext): Scene {
 ```bash
 cd factory-automation-lab
 npx tsc --noEmit -p tsconfig.json                  # 型別檢查（別人的檔案出錯可忽略，自己的要全清）
-npx vitest run src/lessons/<lesson-id>             # 有 logic.test.ts 時
+npx vitest run src/content src/lessons/<lesson-id> # 課程內容檢查（步驟、任務、測驗、名詞連結）＋本課的 logic.test.ts
 node scripts/smoke.mjs --lesson <lesson-id> --screens <scratch>/<lesson-id> --step-shots
 node scripts/smoke.mjs --lesson <lesson-id> --screens <scratch>/<lesson-id> --dark --mobile --no-fuzz
 ```
@@ -188,12 +189,34 @@ node scripts/smoke.mjs --lesson <lesson-id> --screens <scratch>/<lesson-id> --da
 * 深色與手機版可讀嗎？
 * 第一次看到這個畫面的人，知道要點哪裡嗎？
 
-再用自己的 Playwright 小腳本（放在 scratch 目錄）**像學習者一樣手動完成至少一個任務**（不靠 `solve`），確認判定真的會觸發。
+再**像學習者一樣手動完成至少一個任務**（不靠 `solve`），確認判定真的會觸發，也確認「故意做錯」不會被判定完成。
+`scripts/drive.mjs` 已經包好開伺服器、開瀏覽器與常用操作，腳本放在 scratch 目錄即可：
+
+```js
+// <scratch>/check.mjs → node <scratch>/check.mjs
+import { openLesson } from '/home/user/ai-projects/factory-automation-lab/scripts/drive.mjs';
+const t = await openLesson('ch00-01-how-to-use');           // 選項：{ mobile: true, dark: true }
+await t.gotoStep(2);                                          // 步驟編號從 1 開始
+await t.connect('G1.L+', 'H1.X1'); await t.connect('H1.X2', 'G1.M');   // 故意接錯：繞過按鈕
+await t.hold('[data-id="S1"] [data-hot="act"]', 300);         // 按住按鈕
+console.log('wrong wiring counts?', await t.isDone('light-lamp'));     // 應為 false
+await t.removeWire(0);                                        // 點導線 → 「✕ 移除」
+await t.connect('G1.L+', 'S1.13'); await t.connect('S1.14', 'H1.X1');
+await t.press('[data-id="S1"] [data-hot="act"]'); await t.wait(300);
+console.log('done?', await t.isDone('light-lamp'));           // 應為 true
+await t.release();
+await t.shot('<scratch>/after.png');                          // 只截模擬區
+await t.close();                                              // 會印出主控台錯誤與 [falab] 警告
+```
+
+其他操作直接用 `t.page`（Playwright 的 page）：`t.page.getByRole('button', { name: '…' }).click()`、`t.page.fill(…)` 等。
+常用的定位：接線台端子 `[data-ref="G1.L+"]`、設備 `[data-id="S1"]`、設備上的可操作區 `[data-hot="…"]`、
+分類卡片 `[data-card="…"]` 與區域 `[data-bucket="…"]`；其餘元件的定位方式見各模組 README。
 
 ### 自我檢查清單
 
 - [ ] `meta.id` = 目錄名；`chapter`、`order`、`kind`、`estMinutes`、`refs`、`tags` 都填了
-- [ ] 步驟 4–7 個；每步有 `simHint`；最後一步是回顧
+- [ ] 步驟 4–7 個；每步有 `simHint`；最後一步是回顧；至少 2 個由模擬驗證的任務
 - [ ] 規格中的每個任務都實作了判定與 `solve`；沒有任何任務能靠亂點完成
 - [ ] 每個場景的 `destroy()` 清乾淨（切換步驟 10 次後沒有殘留的計時器或錯誤）
 - [ ] 「一定要對」的事實逐條核對過；典型值有標明「典型」
