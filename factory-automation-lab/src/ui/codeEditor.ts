@@ -10,6 +10,8 @@ export interface CodeEditorHandle {
   setErrors(errors: { line: number; message: string }[]): void;
   /** Highlight one line (1-based), e.g. the statement being executed; null clears it. */
   highlightLine(line: number | null): void;
+  /** Highlight several lines (1-based), e.g. every line an ST program executed in the last scan; null clears. */
+  highlightLines(lines: Iterable<number> | null): void;
   readOnly: boolean;
 }
 
@@ -21,11 +23,19 @@ export function codeEditor(parent: HTMLElement, o: { value: string; rows?: numbe
   const wrap = el('div', { class: 'fa-code' }, el('div', { class: 'fa-code-box' }, gutter, textarea), errList);
   parent.appendChild(wrap);
   let errorLines = new Set<number>();
-  let hl: number | null = null;
+  let hl = new Set<number>();
+  let hlKey = '';
   const paintGutter = () => {
     const n = textarea.value.split('\n').length;
-    gutter.replaceChildren(...Array.from({ length: n }, (_, i) => el('div', { class: `${errorLines.has(i + 1) ? 'err' : ''} ${hl === i + 1 ? 'hl' : ''}`.trim() }, String(i + 1))));
+    gutter.replaceChildren(...Array.from({ length: n }, (_, i) => el('div', { class: `${errorLines.has(i + 1) ? 'err' : ''} ${hl.has(i + 1) ? 'hl' : ''}`.trim() }, String(i + 1))));
     gutter.scrollTop = textarea.scrollTop;
+  };
+  const setHighlight = (lines: Iterable<number> | null): void => {
+    const next = new Set(lines ?? []);
+    const key = [...next].sort((x, y) => x - y).join(',');
+    if (key === hlKey) return;           // called every frame by running programs: repaint only on change
+    hl = next; hlKey = key;
+    paintGutter();
   };
   paintGutter();
   let timer = 0;
@@ -52,7 +62,8 @@ export function codeEditor(parent: HTMLElement, o: { value: string; rows?: numbe
       wrap.classList.toggle('has-errors', errors.length > 0);
       paintGutter();
     },
-    highlightLine(line) { if (line !== hl) { hl = line; paintGutter(); } },
+    highlightLine(line) { setHighlight(line === null ? null : [line]); },
+    highlightLines(lines) { setHighlight(lines); },
     get readOnly() { return textarea.readOnly; },
     set readOnly(r: boolean) { textarea.readOnly = r; },
   };
