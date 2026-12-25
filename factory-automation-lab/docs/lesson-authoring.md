@@ -168,7 +168,36 @@ export function pnpScene(host: HTMLElement, ctx: LessonContext): Scene {
 每個模擬模組的 `README.md` 是 API 的權威說明，`#/dev/<demo>`（`src/dev/demos/*.ts`）有可執行的範例。
 
 <!-- TOOLKIT-INDEX:START -->
-（工具組完成後在此列出各模組與元件的一覽表。）
+### 模擬核心與專用元件
+
+| 你要做的事 | 模擬核心（匯入路徑） | 畫面元件（匯入路徑） | 說明文件 | 示範頁 `#/dev/…` |
+|---|---|---|---|---|
+| 24 V 控制電路、接線、量測：電源、保險絲、按鈕、感測器、燈、繼電器、DI／DO／AI／AO 模組、傳送器 | `@/sim/electrical` | `WiringLab`（`@/ui/wiringLab`）、`WiringBench`（`@/ui/wiring`，只要連通性時） | `src/sim/electrical/README.md` | `wiring-bench` |
+| PLC：標籤、TON／CTU 等功能塊、階梯圖、Structured Text、掃描週期、以情境測試程式 | `@/sim/plc` | `LadderView`（`@/ui/ladder`）、`TimingDiagram`（`@/ui/timing`） | `src/sim/plc/README.md` | `ladder`、`timing-diagram` |
+| UART 位元框、RS-485 匯流排的終端／偏壓／極性與訊號品質 | `@/sim/serial` | `Plot2D`、`TimingDiagram` | `src/sim/serial/README.md` | `modbus-frames` |
+| Modbus RTU／TCP：CRC、訊框、資料模型、主站輪詢、匯流排時序、閘道器、設備模型 | `@/sim/modbus` | `frameView`（`@/ui/frameView`） | `src/sim/modbus/README.md` | `modbus-frames` |
+| 乙太網路：IP 設定、ARP、ping、交換器與 VLAN、路由器與防火牆、備援、週期性 I/O | `@/sim/net` | `NetDiagram`（`@/ui/netDiagram`） | `src/sim/net/README.md` | `net-diagram` |
+| 機台與製程：水槽、溫度、輸送帶、氣壓缸、馬達與變頻器、PID 與整定 | `@/sim/process` | `@/ui/processGraphics`（輸送帶、水槽、馬達等圖形） | `src/sim/process/README.md` | `process` |
+| OPC UA：位址空間、連線與安全、讀寫、訂閱 | `@/sim/opcua` | `treeView`（`@/ui/treeView`）、`SequenceDiagram`（`@/ui/sequenceDiagram`） | `src/sim/opcua/README.md` | `data-widgets` |
+| MQTT：Broker、QoS、retained、遺囑、Sparkplug、UNS、邊緣閘道 | `@/sim/mqtt` | `SequenceDiagram`、`treeView` | `src/sim/mqtt/README.md` | `data-widgets` |
+| 生產與管理：班次模擬、OEE、工單資料流 | `@/sim/production` | `Plot2D`、`dataTable`、`meter` | `src/sim/production/README.md` | `data-widgets` |
+| 共用小工具：亂數（固定種子）、事件佇列、十六進位 | `@/sim/util` | — | 原始碼註解 | — |
+
+這些專用元件**不**從 `@/ui` 匯出，請用表中的路徑匯入（它們會自己載入需要的 CSS）。
+
+### 通用元件（全部從 `@/ui` 匯入）
+
+| 類別 | 元件 |
+|---|---|
+| 場景 | `sceneHost`、`staticScene`、`taskChecker`、型別 `Scene`、`SceneFactory` |
+| 觀念課 | `cardSorter`（分類卡片）、`optionCards`（選項卡）、`algorithmStepper`（逐步播放）、`presetChips` |
+| 版面與控制 | `simTitle`、`controlPanel`、`row`、`split`、`tabs`、`slider`、`toggle`、`button`、`select`、`playback`、`note`、`legend`、`kv`、`readout` |
+| 表單（設備設定畫面） | `configPanel`、`textField`、`numberField`、`ipField`、`selectField`、`isDottedQuad` |
+| 顯示 | `led`、`statusPill`、`meter`、`dataTable`、`logConsole`、`codeEditor`、`deviceIcon`／`deviceIconGroup`（設備圖示）、`Plot2D`、`plotGroup`、`Canvas2D` |
+| 文字 | `renderMarkdown`、`renderInline`、`mdElement`、`mathEl` |
+| 工具 | `el`、`svgEl`、`append`、`clear`、`fmt`、`cssVar`、`themeColor`、`createLoop`、`substep`、`rafThrottle` |
+
+各元件的選項見原始碼開頭的註解與 `#/dev/basics`、`#/dev/concept-widgets`（`src/dev/demos/`）。
 <!-- TOOLKIT-INDEX:END -->
 
 ## 6. 驗證（交付前必做）
