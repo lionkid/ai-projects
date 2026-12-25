@@ -14,3 +14,6 @@ export * from './tabs';
 export * from './table';
 export * from './codeEditor';
 export * from './icons';
+export * from './scenes';
+export * from './sorter';
+export * from './choices';

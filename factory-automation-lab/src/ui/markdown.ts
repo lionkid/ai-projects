@@ -67,7 +67,7 @@ export function renderMarkdown(md: string): string {
   src = src.replace(/\[\[([^\]|\n]+)(?:\|([^\]\n]+))?\]\]/g, (_m, key: string, shown?: string) => {
     const entry = lookupTerm(key);
     const text = escapeHtml((shown ?? key).trim());
-    if (!entry) return text;
+    if (!entry) { warnUnknownTerm(key.trim()); return text; }
     return keep(`<span class="term" role="button" tabindex="0" data-term="${escapeHtml(entry.key)}">${text}</span>`);
   });
   src = src.replace(CODE_RE, (_m, i: string) => code[Number(i)]);
@@ -83,6 +83,14 @@ export function renderMarkdown(md: string): string {
     html = next;
   }
   return html.replace(DOLLAR_RE, '$');
+}
+
+const warnedTerms = new Set<string>();
+/** A `[[term]]` without a glossary entry is almost always a typo: say so once (the smoke test fails on it). */
+function warnUnknownTerm(key: string): void {
+  if (warnedTerms.has(key)) return;
+  warnedTerms.add(key);
+  console.warn(`[falab] unknown glossary term [[${key}]]: use a key or alias from src/content/glossary.ts, or plain text`);
 }
 
 /** Render a single line of markdown without the surrounding `<p>`. */

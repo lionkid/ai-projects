@@ -9,6 +9,7 @@
  *   node scripts/smoke.mjs                        # all lessons that have an index.ts
  *   node scripts/smoke.mjs --lesson ch03-01-x     # one or more lessons (comma separated)
  *   node scripts/smoke.mjs --dev all              # toolkit gallery demos (or --dev name1,name2)
+ *   node scripts/smoke.mjs --pages all            # static pages: home, glossary, reference
  *   node scripts/smoke.mjs --screens out/dir      # save a final screenshot per lesson
  *   node scripts/smoke.mjs --screens d --step-shots  # also the first view of every step, and the
  *                                                    # view after its tasks were solved (-solved)
@@ -33,6 +34,7 @@ const argv = process.argv.slice(2);
 const opt = (name, def) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? (argv[i + 1] ?? true) : def; };
 const only = opt('lesson', null);
 const devArg = opt('dev', null);
+const pagesArg = opt('pages', null);
 const screens = opt('screens', null);
 const asJson = argv.includes('--json');
 const stepShots = argv.includes('--step-shots');
@@ -132,8 +134,34 @@ if (screens) fs.mkdirSync(screens, { recursive: true });
 const results = [];
 const exit = async (code) => { await browser.close(); await server.close(); process.exit(code); };
 
-// ---------------------------------------------------------------- gallery demos
-if (devArg) {
+// ---------------------------------------------------------------- static pages
+if (pagesArg) {
+  const routes = { home: '#/', glossary: '#/glossary', reference: '#/reference' };
+  const names = pagesArg === true || pagesArg === 'all' ? Object.keys(routes) : String(pagesArg).split(',').map((s) => s.trim()).filter(Boolean);
+  for (const name of names) {
+    errors.length = 0;
+    const r = { id: `page/${name}`, ok: false, sliders: 0, buttons: 0, errors: [], ms: 0 };
+    const t0 = Date.now();
+    try {
+      if (!routes[name]) throw new Error(`unknown page "${name}" (known: ${Object.keys(routes).join(', ')})`);
+      await page.goto(`${base}${routes[name]}`, { waitUntil: 'load' });
+      await page.waitForSelector('.content h1', { timeout: 30000 });
+      await page.waitForTimeout(settle);
+      if (name === 'glossary') {
+        // Every glossary term used on the page must open a popover.
+        const term = page.locator('.content .term').first();
+        if (await term.count()) { await term.click(); await page.waitForSelector('.term-pop', { timeout: 3000 }); await page.keyboard.press('Escape'); }
+      }
+      if (screens) await tallShot(path.join(screens, `page-${name}${suffix}.png`));
+    } catch (e) { errors.push(`exception: ${e.message.split('\n')[0]}`); }
+    r.errors = [...new Set(errors)];
+    r.ok = r.errors.length === 0;
+    r.ms = Date.now() - t0;
+    results.push(r);
+    if (!asJson) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.id} (${r.ms} ms)`);
+    if (!asJson) for (const e of r.errors) console.log(`      ↳ ${e}`);
+  }
+} else if (devArg) {
   const names = devArg === true || devArg === 'all' ? lab.demos : String(devArg).split(',').map((s) => s.trim()).filter(Boolean);
   const unknown = names.filter((n) => !lab.demos.includes(n));
   if (unknown.length) { console.error(`Unknown demo(s): ${unknown.join(', ')}\nKnown: ${lab.demos.join(', ')}`); await exit(2); }

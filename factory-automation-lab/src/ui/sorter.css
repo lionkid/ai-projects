@@ -1,0 +1,33 @@
+.fa-sorter { display: grid; gap: 0.6rem; }
+.fa-sorter-tray { border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-sm); padding: 0.5rem 0.6rem; background: var(--bg-elev); }
+.fa-sorter-tray.target { border-color: var(--accent); cursor: pointer; }
+.fa-sorter-tray-head { font-size: 0.78rem; font-weight: 600; margin-bottom: 0.35rem; }
+.fa-sorter-cards { display: flex; flex-wrap: wrap; gap: 0.35rem; min-height: 1.9rem; align-items: flex-start; }
+.fa-sorter-board { display: grid; gap: 0.4rem; }
+.fa-sorter-columns .fa-sorter-board { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: stretch; }
+
+.fa-sort-bucket { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.4rem 0.55rem 0.5rem; background: var(--bg-sunken); transition: border-color 0.15s, background 0.15s; }
+.fa-sort-bucket.target { border-color: var(--accent); cursor: pointer; }
+.fa-sort-bucket.target:hover, .fa-sort-bucket.target:focus-visible { background: var(--accent-soft); outline: none; }
+.fa-sort-bucket-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.6rem; margin-bottom: 0.3rem; }
+.fa-sort-bucket-label { font-size: 0.84rem; font-weight: 600; }
+.fa-sort-bucket-sub { font-size: 0.74rem; color: var(--fg-muted); }
+
+.fa-sort-card {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 1.9rem; padding: 0.2rem 0.55rem; font: inherit; font-size: 0.8rem; text-align: left;
+  color: var(--fg); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
+}
+.fa-sort-card:hover { border-color: var(--accent); }
+.fa-sort-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); background: var(--accent-soft); }
+.fa-sort-card.right { border-color: var(--ok); }
+.fa-sort-card.wrong { border-color: var(--danger); }
+.fa-sort-card-text { display: inline-flex; flex-direction: column; line-height: 1.2; }
+.fa-sort-card-sub { font-size: 0.68rem; color: var(--fg-muted); }
+.fa-sort-mark { font-size: 0.75rem; font-weight: 700; }
+.fa-sort-card.right .fa-sort-mark { color: var(--ok); }
+.fa-sort-card.wrong .fa-sort-mark { color: var(--danger); }
+.fa-sort-card .fa-icon { flex: none; }
+
+.fa-sorter-status { font-size: 0.8rem; color: var(--fg-muted); min-height: 1.3em; }
+.fa-sorter-status.bad { color: var(--danger); }
+.fa-sorter-status.ok { color: var(--ok); }

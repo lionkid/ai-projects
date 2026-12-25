@@ -94,7 +94,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { key: '差動訊號', en: 'Differential Signaling', zh: '差動訊號', cat: 'serial', aliases: ['differential'], def: '用兩條線之間的電壓差表示位元。外來雜訊會同時加在兩條線上而被抵消，所以抗干擾、傳得遠。' },
   { key: '終端電阻', en: 'Termination Resistor', zh: '終端電阻', cat: 'serial', aliases: ['termination', 'terminator'], def: '裝在匯流排兩個實體端點、阻值等於電纜特性阻抗（RS-485 約 120 Ω）的電阻，用來吸收訊號避免反射。' },
   { key: '偏壓電阻', en: 'Bias (Fail-safe) Resistors', zh: '偏壓電阻', cat: 'serial', aliases: ['bias', 'biasing', 'fail-safe bias'], def: '把 RS-485 兩條線分別上拉與下拉的電阻，確保沒有設備發送時線路停在確定的閒置狀態，不會被誤判成資料。' },
-  { key: '菊鏈', en: 'Daisy Chain', zh: '菊鏈（手牽手）', cat: 'serial', aliases: ['daisy chain', '手牽手'], def: '設備一台接一台串成一條線的佈線方式。RS-485 必須這樣接，不能接成星狀。' },
+  { key: '菊鏈', en: 'Daisy Chain', zh: '菊鏈（手牽手）', cat: 'serial', aliases: ['daisy chain', '手牽手', '手拉手'], def: '設備一台接一台串成一條線的佈線方式。RS-485 必須這樣接，不能接成星狀。' },
   { key: 'Modbus', en: 'Modbus', zh: 'Modbus', cat: 'serial', def: '1979 年問世、公開且簡單的工業通訊協定：主站向從站讀寫線圈與暫存器。有串列版（RTU／ASCII）與乙太網路版（TCP）。' },
   { key: 'Modbus RTU', en: 'Modbus RTU', zh: 'Modbus RTU', cat: 'serial', def: '在 RS-485／RS-232 上以二進位傳送的 Modbus：位址 + 功能碼 + 資料 + CRC，訊框之間以至少 3.5 個字元時間的靜默分隔。' },
   { key: '主站', en: 'Master (Client)', zh: '主站', cat: 'serial', aliases: ['master', 'Modbus master', 'client'], def: '主動發出請求的一方。Modbus 串列匯流排上只能有一個主站，從站不會主動說話。' },
@@ -105,7 +105,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { key: '線圈', en: 'Coil', zh: '線圈', cat: 'serial', aliases: ['coil', '0x'], def: 'Modbus 的 1 位元可讀寫資料區（參考編號 0xxxx），對應開關量輸出。名稱沿用繼電器線圈。' },
   { key: 'CRC', en: 'Cyclic Redundancy Check', zh: '循環冗餘檢查', cat: 'serial', aliases: ['CRC-16'], def: '由訊框內容算出的檢查碼。接收端重新計算，結果不符就丟棄訊框。Modbus RTU 用 16 位元 CRC，低位元組先送。' },
   { key: '例外碼', en: 'Exception Code', zh: '例外碼', cat: 'serial', aliases: ['exception', 'exception code'], def: '從站無法執行請求時回覆的錯誤碼：01 不支援的功能、02 位址不存在、03 資料值不合法、04 設備故障…' },
-  { key: '位元組順序', en: 'Byte / Word Order (Endianness)', zh: '位元組順序', cat: 'serial', aliases: ['endianness', 'byte order', 'word order', '大小端'], def: '多位元組資料在傳輸時誰先誰後。Modbus 規定單一暫存器高位元組在前，但 32 位元值橫跨兩個暫存器時的先後由各廠商自訂。' },
+  { key: '位元組順序', en: 'Byte / Word Order (Endianness)', zh: '位元組順序', cat: 'serial', aliases: ['endianness', 'byte order', 'word order', '大小端', '字組順序'], def: '多位元組資料在傳輸時誰先誰後。Modbus 規定單一暫存器高位元組在前，但 32 位元值橫跨兩個暫存器時的先後由各廠商自訂。' },
   { key: '逾時', en: 'Timeout', zh: '逾時', cat: 'serial', aliases: ['timeout', 'response timeout'], def: '主站發出請求後願意等待回應的最長時間。設太短會誤判設備離線，設太長則一台壞掉會拖慢整條匯流排。' },
 
   // ---- network
@@ -117,7 +117,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { key: 'ARP', en: 'Address Resolution Protocol', zh: '位址解析協定', cat: 'network', def: '用廣播詢問「誰是這個 IP？」來取得對方 MAC 位址的協定。同網段的第一次通訊都從 ARP 開始。' },
   { key: 'Ping', en: 'Ping (ICMP Echo)', zh: 'Ping', cat: 'network', aliases: ['ping', 'ICMP'], def: '送出 ICMP 回聲請求並等待回覆的工具，是確認「IP 層通不通」最基本的診斷。' },
   { key: '交換器', en: 'Ethernet Switch', zh: '乙太網路交換器', cat: 'network', aliases: ['switch', 'Ethernet switch'], def: '依 MAC 位址把訊框只轉送到目的埠的設備。非網管型即插即用；網管型還能設定 VLAN、備援、鏡射與診斷。' },
-  { key: '網管型交換器', en: 'Managed Switch', zh: '網管型交換器', cat: 'network', aliases: ['managed switch'], def: '可以設定與監控的交換器，支援 VLAN、環網備援、QoS、埠鏡射、SNMP 等功能，是工業骨幹網路的標準配備。' },
+  { key: '網管型交換器', en: 'Managed Switch', zh: '網管型交換器', cat: 'network', aliases: ['managed switch', '管理型交換器'], def: '可以設定與監控的交換器，支援 VLAN、環網備援、QoS、埠鏡射、SNMP 等功能，是工業骨幹網路的標準配備。' },
   { key: '廣播', en: 'Broadcast', zh: '廣播', cat: 'network', aliases: ['broadcast'], def: '送給同一網段內所有設備的訊框（目的 MAC 為 FF:FF:FF:FF:FF:FF）。交換器會把它送到同一 VLAN 的每個埠。' },
   { key: 'VLAN', en: 'Virtual LAN (IEEE 802.1Q)', zh: '虛擬區域網路', cat: 'network', def: '在同一批交換器上切出彼此隔離的邏輯網路。不同 VLAN 之間的廣播互不可見，要互通必須經過路由器。' },
   { key: 'Trunk', en: 'Trunk Port', zh: '主幹埠', cat: 'network', aliases: ['trunk'], def: '同時承載多個 VLAN 的交換器埠，訊框會帶著 802.1Q 標籤，通常用在交換器之間的連線。' },
@@ -138,7 +138,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   { key: '廣播風暴', en: 'Broadcast Storm', zh: '廣播風暴', cat: 'network', aliases: ['broadcast storm'], def: '網路有迴路又沒有備援協定時，廣播訊框不斷被複製轉送，瞬間塞滿頻寬使整個網路癱瘓。' },
   { key: 'PRP', en: 'Parallel Redundancy Protocol', zh: '平行備援協定', cat: 'network', aliases: ['HSR'], def: '把每個訊框同時送到兩個獨立網路的備援方式（IEC 62439-3），任何單點故障都不會造成中斷，切換時間為零。' },
   { key: 'TSN', en: 'Time-Sensitive Networking', zh: '時效性網路', cat: 'network', def: 'IEEE 802.1 的一組標準，讓標準乙太網路也能提供時間同步與有界延遲，使即時與一般流量共用同一條線。' },
-  { key: '埠鏡射', en: 'Port Mirroring', zh: '埠鏡射', cat: 'network', aliases: ['port mirroring', 'mirror port', 'SPAN'], def: '讓交換器把某個埠的流量複製一份到另一個埠，以便接上電腦用封包分析軟體觀察。' },
+  { key: '埠鏡射', en: 'Port Mirroring', zh: '埠鏡射', cat: 'network', aliases: ['port mirroring', 'mirror port', 'SPAN', '埠鏡像'], def: '讓交換器把某個埠的流量複製一份到另一個埠，以便接上電腦用封包分析軟體觀察。' },
 
   // ---- data
   { key: 'SCADA', en: 'Supervisory Control and Data Acquisition', zh: '監控與資料擷取系統', cat: 'data', def: '集中監看整條產線或整座廠的軟體系統：向各台 PLC 收集資料，提供畫面、警報、趨勢與報表。' },

@@ -1,0 +1,20 @@
+.fa-choices { display: grid; gap: 0.45rem; }
+.fa-choices-prompt { font-size: 0.86rem; font-weight: 600; }
+.fa-choices-grid { display: grid; gap: 0.45rem; }
+.fa-choice {
+  position: relative; display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.5rem 0.6rem; font: inherit; text-align: left; color: var(--fg);
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.fa-choice:hover:not(:disabled) { border-color: var(--accent); }
+.fa-choice:disabled { cursor: default; opacity: 0.75; }
+.fa-choice.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.fa-choice.ok { border-color: var(--ok); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 22%, transparent); }
+.fa-choice.bad { border-color: var(--danger); box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 18%, transparent); }
+.fa-choice .fa-icon { flex: none; }
+.fa-choice-text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.fa-choice-title { font-size: 0.84rem; font-weight: 600; }
+.fa-choice-desc { font-size: 0.74rem; color: var(--fg-muted); line-height: 1.35; }
+.fa-choice-badge { position: absolute; top: 0.3rem; right: 0.4rem; font-size: 0.68rem; color: var(--fg-muted); }
+.fa-choices-note { font-size: 0.8rem; color: var(--fg-muted); min-height: 1.3em; }
+.fa-choices-note.ok { color: var(--ok); }
+.fa-choices-note.bad { color: var(--danger); }
