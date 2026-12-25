@@ -1,0 +1,188 @@
+/* WiringBench (wiring.ts) and WiringLab (wiringLab.ts). Sizes inside the SVG are viewBox units. */
+
+/* ---------- Bench ---------- */
+.fa-bench-box { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.fa-bench-wrap {
+  overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--sim-bg);
+}
+.fa-bench {
+  display: block; width: 100%; height: auto; margin: 0 auto; font-family: var(--font);
+  touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.fa-bench text { fill: var(--fg); pointer-events: none; }
+.fa-bench-bg { fill: var(--sim-bg); }
+.fa-bench-dot { fill: var(--grid-strong); opacity: 0.55; }
+.fa-bench-hint { font-size: 0.8rem; line-height: 1.45; color: var(--fg-muted); min-height: 2.35em; }
+.fa-bench-hint.warn { color: var(--warn); font-weight: 600; }
+
+/* Devices */
+.fa-bench-dev .body { fill: var(--dev-body); stroke: var(--dev-stroke); stroke-width: 1.2; }
+.fa-bench-dev .title { font-size: 13px; font-weight: 650; }
+.fa-bench-dev .sub { font-size: 11.5px; fill: var(--fg-muted); }
+.fa-bench-dev.hl .body { stroke: var(--accent); stroke-width: 2.6; }
+.fa-bench-hot { cursor: pointer; outline: none; }
+.fa-bench-hot.press { touch-action: none; }
+.fa-bench-hot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Wires */
+.fa-bench-wire { outline: none; --wire-c: var(--fg-muted); }
+.fa-bench-wire path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.fa-bench-wire .hit { stroke: transparent; stroke-width: 16; pointer-events: stroke; }
+.fa-bench-wire .casing { stroke: var(--sim-bg); stroke-width: 6.6; pointer-events: none; }
+.fa-bench-wire .core { stroke: var(--wire-c); stroke-width: 3.2; pointer-events: none; }
+.fa-bench-wire.fixed .casing { stroke-width: 5.2; }
+.fa-bench-wire.fixed .core { stroke-width: 2.3; }
+.fa-bench-wire.tone-hot { --wire-c: var(--wire-hot); }
+.fa-bench-wire.tone-0v { --wire-c: var(--wire-0v); }
+.fa-bench-wire.tone-mid { --wire-c: var(--wire-mid); }
+.fa-bench-wire.tone-float { --wire-c: var(--wire-float); }
+.fa-bench-wire.tone-pe { --wire-c: var(--wire-pe); }
+.fa-bench-wire.tone-data { --wire-c: var(--wire-data); }
+.fa-bench-wire .flow { stroke: #fff; stroke-opacity: 0.9; stroke-width: 1.5; stroke-dasharray: 1.5 10.5; display: none; pointer-events: none; }
+.fa-bench-wire.flowing .flow { display: inline; animation: fa-bench-flow 1.5s linear infinite; }
+.fa-bench-wire.flow-2 .flow { animation-duration: 0.75s; }
+.fa-bench-wire.flow-3 .flow { animation-duration: 0.38s; }
+.fa-bench-wire.flow-rev .flow { animation-direction: reverse; }
+.fa-bench-wire path.arrow { fill: var(--wire-c); stroke: var(--sim-bg); stroke-width: 1.2; pointer-events: none; }
+.fa-bench-wire .break rect { fill: var(--sim-bg); }
+.fa-bench-wire .break path { stroke: var(--danger); stroke-width: 2.2; }
+.fa-bench-wire .wlabel {
+  font-family: var(--mono); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--sim-bg); stroke-width: 4px; stroke-linejoin: round;
+}
+.fa-bench.mode-wire.editable .fa-bench-wire.user { cursor: pointer; }
+.fa-bench.mode-wire.editable .fa-bench-wire.user:hover .casing { stroke: var(--accent-soft); stroke-width: 10; }
+.fa-bench.mode-clamp .fa-bench-wire { cursor: crosshair; }
+.fa-bench.mode-clamp .fa-bench-wire:hover .casing { stroke: var(--accent-soft); stroke-width: 10; }
+.fa-bench-wire.selected .casing, .fa-bench-wire:focus-visible .casing { stroke: var(--accent); stroke-opacity: 0.5; stroke-width: 10; }
+.fa-bench-wire.clamped .casing { stroke: var(--accent); stroke-opacity: 0.35; stroke-width: 9; }
+
+/* Terminals */
+.fa-bench-term { cursor: pointer; outline: none; --term-c: var(--dev-stroke); }
+.fa-bench-term .hit { fill: transparent; }
+.fa-bench-term .ring { fill: var(--terminal); stroke: var(--term-c); stroke-width: 2.3; }
+.fa-bench-term .slot { stroke: var(--term-c); stroke-width: 1.7; stroke-linecap: round; fill: none; }
+.fa-bench-term.wired .ring { fill: color-mix(in srgb, var(--term-c) 28%, var(--terminal)); }
+.fa-bench-term.tone-hot { --term-c: var(--wire-hot); }
+.fa-bench-term.tone-0v { --term-c: var(--wire-0v); }
+.fa-bench-term.tone-mid { --term-c: var(--wire-mid); }
+.fa-bench-term.tone-float { --term-c: var(--wire-float); }
+.fa-bench-term.tone-pe { --term-c: var(--wire-pe); }
+.fa-bench-term.tone-data { --term-c: var(--wire-data); }
+.fa-bench-term:hover .ring { stroke-width: 3.4; }
+.fa-bench-term .lbl { font-size: 12.5px; font-weight: 600; dominant-baseline: central; }
+.fa-bench-term .tag { font-family: var(--mono); font-size: 11.5px; fill: var(--fg-muted); paint-order: stroke; stroke: var(--sim-bg); stroke-width: 3px; }
+.fa-bench-term .halo { fill: none; stroke: var(--accent); stroke-width: 2.2; opacity: 0; pointer-events: none; }
+.fa-bench-term:focus-visible .halo { opacity: 0.95; }
+.fa-bench-term.armed .halo { opacity: 1; stroke-dasharray: 5 3.2; animation: fa-bench-spin 1.4s linear infinite; }
+.fa-bench-term.armed .ring { stroke: var(--accent); fill: var(--accent-soft); }
+.fa-bench-term.hl .halo { opacity: 1; animation: fa-bench-pulse 1.1s ease-in-out infinite; }
+.fa-bench.mode-probe .fa-bench-term { cursor: crosshair; }
+.fa-bench.mode-clamp .fa-bench-term, .fa-bench.mode-wire:not(.editable) .fa-bench-term { cursor: default; }
+
+/* Overlay: rubber band, remove control, meter markers */
+.fa-bench-rubber { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: 6 5; stroke-linecap: round; pointer-events: none; }
+.fa-bench-remove { cursor: pointer; outline: none; }
+.fa-bench-remove rect { fill: var(--danger); stroke: var(--sim-bg); stroke-width: 2; }
+.fa-bench-remove text { fill: #fff; font-size: 12.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.fa-bench-remove:hover rect { filter: brightness(1.12); }
+.fa-bench-remove:focus-visible rect { stroke: var(--accent); stroke-width: 3; }
+.fa-bench-probe { pointer-events: none; }
+.fa-bench-probe path { fill: none; stroke-linecap: round; }
+.fa-bench-probe .outline { stroke: var(--sim-bg); stroke-width: 10; }
+.fa-bench-probe .tip { stroke: #9aa3b2; stroke-width: 2.4; }
+.fa-bench-probe .handle { stroke-width: 7; }
+.fa-bench-probe.red .handle { stroke: #dc2626; }
+.fa-bench-probe.black .handle { stroke: #1f2630; }
+:root[data-theme="dark"] .fa-bench-probe.black .handle { stroke: #000; }
+:root[data-theme="dark"] .fa-bench-probe.black .outline { stroke: #7b879b; stroke-width: 9; }
+.fa-bench-probe text { font-size: 13px; font-weight: 800; paint-order: stroke; stroke: var(--sim-bg); stroke-width: 3px; }
+.fa-bench-probe.red text { fill: #dc2626; }
+.fa-bench-clamp { pointer-events: none; }
+.fa-bench-clamp circle { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 52 11; }
+.fa-bench-clamp path { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+
+@keyframes fa-bench-flow { to { stroke-dashoffset: -12; } }
+@keyframes fa-bench-spin { to { stroke-dashoffset: -16.4; } }
+@keyframes fa-bench-pulse { 0%, 100% { opacity: 1; stroke-width: 2.2; } 50% { opacity: 0.25; stroke-width: 5; } }
+@media (prefers-reduced-motion: reduce) {
+  .fa-bench *, .fa-wlab * { animation: none !important; }
+}
+
+/* ---------- Standard device drawings (WiringLab) ---------- */
+.fa-wlab .d-line { stroke: var(--fg); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.fa-wlab .d-thin { stroke: var(--fg-muted); stroke-width: 1.2; fill: none; stroke-linecap: round; }
+.fa-wlab .d-dash { stroke: var(--fg-muted); stroke-width: 1.2; fill: none; stroke-dasharray: 3 3; }
+.fa-wlab .d-box { fill: var(--dev-body-2); stroke: var(--dev-stroke); stroke-width: 1.2; }
+.fa-wlab .d-plate { fill: var(--terminal); stroke: var(--dev-stroke); stroke-width: 1.2; }
+.fa-wlab .d-on { fill: var(--accent-soft); stroke: var(--accent); }
+.fa-wlab .d-bad { fill: var(--danger-soft); stroke: var(--danger); }
+.fa-wlab .d-metal { fill: var(--dev-stroke); stroke: var(--fg-muted); stroke-width: 1; }
+.fa-wlab .d-accent { stroke: var(--accent); }
+.fa-wlab .d-danger { stroke: var(--danger); }
+.fa-wlab .d-fill-accent { fill: var(--accent); }
+.fa-wlab .d-fill-danger { fill: var(--danger); }
+.fa-wlab .d-fill-fg { fill: var(--fg); }
+.fa-wlab text.d-t { font-size: 12px; }
+.fa-wlab text.d-s { font-size: 11.5px; fill: var(--fg-muted); }
+.fa-wlab text.d-m { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.fa-wlab text.d-b { font-family: var(--mono); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fa-wlab text.d-warn { fill: var(--danger); font-weight: 700; }
+.fa-wlab text.d-ok { fill: var(--ok); font-weight: 700; }
+.fa-wlab text.d-inv { fill: #fff; font-weight: 700; }
+.fa-wlab .d-lcd { fill: var(--wlab-lcd-bg); stroke: var(--dev-stroke); stroke-width: 1; }
+.fa-wlab .d-lcd-t { fill: var(--wlab-lcd-fg); font-family: var(--mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fa-wlab .d-led { fill: var(--led-off); stroke: var(--dev-stroke); stroke-width: 1; }
+.fa-wlab .d-led.on.green { fill: var(--led-green); filter: drop-shadow(0 0 3px var(--led-green)); }
+.fa-wlab .d-led.on.red { fill: var(--led-red); filter: drop-shadow(0 0 3px var(--led-red)); }
+.fa-wlab .d-led.on.amber { fill: var(--led-amber); filter: drop-shadow(0 0 3px var(--led-amber)); }
+.fa-wlab .d-led.on.blue { fill: var(--led-blue); filter: drop-shadow(0 0 3px var(--led-blue)); }
+.fa-wlab .d-led.on.white { fill: #fff8dc; filter: drop-shadow(0 0 3px #ffe9a0); }
+.fa-wlab .d-led.blink { animation: fa-wlab-blink 0.9s steps(2, start) infinite; }
+.fa-wlab .d-glow { opacity: 0.35; }
+.fa-wlab .d-lead { fill: none; stroke-linecap: round; }
+.fa-wlab .d-lead.casing { stroke: var(--dev-stroke); stroke-width: 4.6; }
+.fa-wlab .d-lead.core { stroke-width: 3; }
+.fa-wlab .d-cap { stroke: var(--dev-stroke); stroke-width: 1.2; }
+.fa-wlab .d-knob { fill: var(--terminal); stroke: var(--dev-stroke); stroke-width: 1.2; }
+.fa-wlab .d-btn { fill: var(--bg-elev); stroke: var(--dev-stroke); stroke-width: 1.2; }
+.fa-wlab .fa-bench-hot:hover .d-btn { fill: var(--accent-soft); stroke: var(--accent); }
+.fa-wlab .fa-bench-hot:hover .d-cap { filter: brightness(1.12); }
+.fa-wlab .d-zone { fill: transparent; }
+@keyframes fa-wlab-blink { to { visibility: hidden; } }
+
+/* ---------- Lab chrome ---------- */
+.fa-wlab {
+  display: flex; flex-direction: column; gap: 0.45rem; min-width: 0;
+  --wlab-lcd-bg: #e3ecdf; --wlab-lcd-fg: #17241a;
+}
+:root[data-theme="dark"] .fa-wlab { --wlab-lcd-bg: #0c1410; --wlab-lcd-fg: #9ff5b1; }
+.fa-wlab-status {
+  font-size: 0.82rem; line-height: 1.45; padding: 0.32rem 0.65rem; border-radius: var(--radius-sm);
+  background: var(--bg-sunken); color: var(--fg-muted); min-height: 1.9rem; border: 1px solid transparent;
+}
+.fa-wlab-status.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+.fa-wlab-status.danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); font-weight: 600; }
+.fa-wlab-status ul { margin: 0; padding-left: 1.15rem; }
+.fa-wlab-status li + li { margin-top: 0.15rem; }
+.fa-wlab-foot { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: flex-start; }
+.fa-wlab-foot .fa-legend { flex: 1 1 14rem; margin: 0.1rem 0; }
+.fa-wlab-flowkey { display: inline-block; width: 22px; height: 0; border-top: 3px dotted var(--fg-muted); vertical-align: 3px; margin-right: 0.3rem; }
+.fa-wlab-meter {
+  flex: 0 1 25rem; min-width: min(100%, 17rem); display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 0.6rem; align-items: center;
+  padding: 0.45rem 0.55rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev);
+}
+.fa-wlab-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.fa-wlab-tools .lbl { font-size: 0.78rem; color: var(--fg-muted); margin-right: 0.15rem; }
+.fa-wlab-tools .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.fa-wlab-lcd {
+  display: flex; align-items: baseline; justify-content: flex-end; gap: 0.4rem; padding: 0.2rem 0.6rem; min-width: 10.5rem;
+  border-radius: var(--radius-sm); border: 1px solid var(--dev-stroke); background: var(--wlab-lcd-bg); color: var(--wlab-lcd-fg);
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+}
+.fa-wlab-lcd .mode { font-size: 0.75rem; margin-right: auto; opacity: 0.75; }
+.fa-wlab-lcd .value { font-size: 1.55rem; font-weight: 700; line-height: 1.25; letter-spacing: 0.02em; }
+.fa-wlab-lcd .unit { font-size: 0.95rem; font-weight: 600; min-width: 1.6em; }
+.fa-wlab-meterinfo { grid-column: 1 / -1; font-size: 0.78rem; color: var(--fg-muted); min-height: 1.2em; }
+.fa-wlab-meterinfo b.red { color: #dc2626; }
+.fa-wlab-meterinfo b.black { color: var(--fg); }

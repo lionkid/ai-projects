@@ -1,0 +1,5 @@
+/* TimingDiagram: multi-lane signal chart on a canvas (see timing.ts). */
+.fa-timing { position: relative; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--sim-bg); margin: 0.35rem 0; }
+.fa-timing-canvas { display: block; width: 100%; touch-action: pan-y; border-radius: inherit; cursor: crosshair; }
+.fa-timing-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fa-timing-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
