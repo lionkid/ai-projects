@@ -56,6 +56,7 @@ export interface LadderViewOptions {
 // ---------------------------------------------------------------- geometry (CSS px)
 
 const GUTTER = 34; // rung numbers, left of the left rail
+const GUTTER_COMPACT = 28;
 const LEAD = 8; // short wire between the left rail and the first element
 const RAIL_PAD = 12; // space right of the right rail
 const WIRE_Y = 32; // wire position inside a row
@@ -63,12 +64,14 @@ const ROW_H = 50;
 const SUB_H = 12; // extra row height when sub-labels are shown
 const FB_ROW_H = 80;
 const MIN_CELL = 64;
+const MIN_CELL_COMPACT = 56;
 const MAX_CELL = 150;
 const MAX_SUB = 100; // a long tag comment is cut off rather than widening the rung
 const PAR_PAD = 12;
 const RUNG_GAP = 12;
 const COMMENT_H = 20;
 const FB_W = 122;
+const FB_W_COMPACT = 108;
 const MIN_OUT_GAP = 14;
 const NAME_PX = 12.5;
 const SUB_PX = 11;
@@ -146,6 +149,11 @@ export class LadderView {
   private destroyed = false;
   private pop: { el: HTMLDivElement; id: string } | null = null;
   private committing = false;
+  /** Narrow container: tag comments do not widen cells, slimmer gutter and function-block boxes. */
+  private compact = false;
+  private get maxSub(): number { return this.compact ? 0 : MAX_SUB; }
+  private get gutter(): number { return this.compact ? GUTTER_COMPACT : GUTTER; }
+  private get minCell(): number { return this.compact ? MIN_CELL_COMPACT : MIN_CELL; }
   private closing = 0;
   private onDocDown = (ev: Event): void => {
     if (!this.pop) return;
@@ -164,7 +172,7 @@ export class LadderView {
     this.foot = el('div', { class: 'fa-ladder-foot' });
     this.el = el('div', { class: 'fa-ladder fa-surface' }, this.scroll, this.foot);
     parent.appendChild(this.el);
-    this.scroll.addEventListener('scroll', () => this.placePopover(), { passive: true });
+    this.scroll.addEventListener('scroll', () => { this.placePopover(); this.updateScrollHint(); }, { passive: true });
     this.ro = new ResizeObserver(() => {
       if (this.resizeQueued) return;
       this.resizeQueued = true;
@@ -205,6 +213,13 @@ export class LadderView {
     this.render();
   }
 
+  /** Change display options after construction (comments, addresses, tag choices, toggle handler). */
+  setOptions(opts: Partial<Pick<LadderViewOptions, 'showComments' | 'showAddresses' | 'tagChoices' | 'onToggleTag' | 'tags'>>): void {
+    Object.assign(this.opts, opts);
+    this.closePopover();
+    this.render();
+  }
+
   /** Mark one rung (e.g. the rung being explained or executed); null removes the mark. */
   highlightRung(i: number | null): void {
     this.hlRung = i;
@@ -230,6 +245,14 @@ export class LadderView {
     this.closePopover();
     this.ro.disconnect();
     this.el.remove();
+  }
+
+  /** Edge shades that tell the learner the diagram continues beyond the visible part. */
+  private updateScrollHint(): void {
+    const max = this.scroll.scrollWidth - this.scroll.clientWidth;
+    const left = this.scroll.scrollLeft;
+    this.el.classList.toggle('more-left', max > 1 && left > 1);
+    this.el.classList.toggle('more-right', max > 1 && left < max - 1);
   }
 
   // ---------------------------------------------------------------- live state
@@ -276,20 +299,20 @@ export class LadderView {
       return { id, kind: 'parallel', children, w: Math.max(...children.map((c) => c.w)) + 2 * PAR_PAD, h: children.reduce((s, c) => s + c.h, 0) };
     }
     if (node.t === 'contact') {
-      const w = Math.max(MIN_CELL, Math.min(MAX_CELL, textWidth(node.tag, NAME_PX) + 14), Math.min(MAX_SUB, textWidth(this.subLabel(node.tag), SUB_PX) + 8));
+      const w = Math.max(this.minCell, Math.min(MAX_CELL, textWidth(node.tag, NAME_PX) + 14), Math.min(this.maxSub, textWidth(this.subLabel(node.tag), SUB_PX) + 8));
       return { id, leaf: node, w, h: rowH };
     }
-    if (node.t === 'compare') return { id, leaf: node, w: Math.max(MIN_CELL, Math.min(220, textWidth(compareText(node), BOX_PX) + 30)), h: rowH };
-    if (node.t === 'parallel') return { id, leaf: { t: 'open' }, w: MIN_CELL, h: rowH }; // no branch at all: never conducts
-    return { id, leaf: { t: 'wire' }, w: MIN_CELL, h: rowH };
+    if (node.t === 'compare') return { id, leaf: node, w: Math.max(this.minCell, Math.min(220, textWidth(compareText(node), BOX_PX) + 30)), h: rowH };
+    if (node.t === 'parallel') return { id, leaf: { t: 'open' }, w: this.minCell, h: rowH }; // no branch at all: never conducts
+    return { id, leaf: { t: 'wire' }, w: this.minCell, h: rowH };
   }
 
   private measureOutput(o: LdOutput, id: string, rowH: number): OutNode {
-    if (o.t === 'timer' || o.t === 'counter') return { id, el: o, w: FB_W, h: FB_ROW_H };
-    if (o.t === 'move' || o.t === 'math') return { id, el: o, w: Math.max(MIN_CELL + 20, Math.min(240, textWidth(outputBoxText(o), BOX_PX) + 32)), h: rowH };
+    if (o.t === 'timer' || o.t === 'counter') return { id, el: o, w: this.compact ? FB_W_COMPACT : FB_W, h: FB_ROW_H };
+    if (o.t === 'move' || o.t === 'math') return { id, el: o, w: Math.max(this.minCell + 20, Math.min(240, textWidth(outputBoxText(o), BOX_PX) + 32)), h: rowH };
     const name = o.t === 'coil' ? o.tag : o.inst;
     const sub = o.t === 'coil' ? this.subLabel(o.tag) : '';
-    return { id, el: o, w: Math.max(MIN_CELL, Math.min(MAX_CELL, textWidth(name, NAME_PX) + 14), Math.min(MAX_SUB, textWidth(sub, SUB_PX) + 8)), h: rowH };
+    return { id, el: o, w: Math.max(this.minCell, Math.min(MAX_CELL, textWidth(name, NAME_PX) + 14), Math.min(this.maxSub, textWidth(sub, SUB_PX) + 8)), h: rowH };
   }
 
   private hasSubLabels(): boolean {
@@ -311,16 +334,26 @@ export class LadderView {
 
     const rowH = ROW_H + (this.hasSubLabels() ? SUB_H : 0);
     const showComments = this.opts.showComments !== false;
-    const rungs = this.prog.rungs.map((rung, i) => ({
-      rung,
-      input: this.measureInput(rung.in, `r${i}.in`, rowH),
-      outs: rung.out.map((o, k) => this.measureOutput(o, `r${i}.out.${k}`, rowH)),
-    }));
-    const outColW = Math.max(MIN_CELL, ...rungs.flatMap((r) => r.outs.map((o) => o.w)));
-    const inW = Math.max(MIN_CELL, ...rungs.map((r) => r.input.w));
-    const natural = GUTTER + LEAD + inW + MIN_OUT_GAP + outColW + RAIL_PAD;
+    const measure = (compact: boolean) => {
+      this.compact = compact;
+      const list = this.prog.rungs.map((rung, i) => ({
+        rung,
+        input: this.measureInput(rung.in, `r${i}.in`, rowH),
+        outs: rung.out.map((o, k) => this.measureOutput(o, `r${i}.out.${k}`, rowH)),
+      }));
+      const outW = Math.max(this.minCell, ...list.flatMap((r) => r.outs.map((o) => o.w)));
+      const inputW = Math.max(this.minCell, ...list.map((r) => r.input.w));
+      return { list, outW, natural: this.gutter + LEAD + inputW + MIN_OUT_GAP + outW + RAIL_PAD };
+    };
     const avail = this.scroll.clientWidth;
     this.lastWidth = avail;
+    let m = measure(false);
+    // Narrow container: tag comments no longer widen the cells (they are cut to the cell width)
+    // and the gutter and block boxes get slimmer, which lets a typical rung fit a phone screen
+    // before horizontal scrolling is needed.
+    if (avail > 0 && m.natural > avail) m = measure(true);
+    const { list: rungs, outW: outColW, natural } = m;
+    const gutter = this.gutter;
     const W = Math.max(natural, avail);
     const xRail = W - RAIL_PAD;
     const xOut = xRail - outColW;
@@ -385,18 +418,18 @@ export class LadderView {
       gBands.appendChild(band);
       this.rungBands.push(band);
       if (comment) {
-        const t = svgEl('text', { x: GUTTER + LEAD, y: y + 13, class: 'fa-ld-comment' });
-        t.textContent = fit(comment, W - GUTTER - LEAD - 12, SUB_PX + 1);
+        const t = svgEl('text', { x: gutter + LEAD, y: y + 13, class: 'fa-ld-comment' });
+        t.textContent = fit(comment, W - gutter - LEAD - 12, SUB_PX + 1);
         if (t.textContent !== comment) t.appendChild(Object.assign(svgEl('title'), { textContent: comment }));
         gElems.appendChild(t);
       }
       const wy = bodyTop + WIRE_Y;
-      const num = svgEl('text', { x: GUTTER - 7, y: wy + 4, class: 'fa-ld-num', 'text-anchor': 'end' });
+      const num = svgEl('text', { x: gutter - 7, y: wy + 4, class: 'fa-ld-num', 'text-anchor': 'end' });
       num.textContent = String(i + 1);
       gElems.appendChild(num);
-      wire(GUTTER, wy, GUTTER + LEAD, wy, { k: 'rail' });
-      drawInput(r.input, GUTTER + LEAD, bodyTop);
-      wire(GUTTER + LEAD + r.input.w, wy, xOut, wy, { k: 'rung', i });
+      wire(gutter, wy, gutter + LEAD, wy, { k: 'rail' });
+      drawInput(r.input, gutter + LEAD, bodyTop);
+      wire(gutter + LEAD + r.input.w, wy, xOut, wy, { k: 'rung', i });
       let oy = bodyTop;
       const oys: number[] = [];
       r.outs.forEach((o) => {
@@ -409,7 +442,7 @@ export class LadderView {
       if (this.mode === 'full') {
         const del = el('button', {
           class: 'fa-ladder-rungbtn', type: 'button', title: `刪除第 ${i + 1} 階`, 'aria-label': `刪除第 ${i + 1} 階`,
-          style: { left: '3px', top: `${wy + 9}px` },
+          style: { left: this.compact ? '1px' : '3px', top: `${wy + 9}px` },
           onClick: () => this.commit(removeRung(this.prog, i)),
         }, '✕');
         this.canvas.appendChild(del);
@@ -419,7 +452,7 @@ export class LadderView {
     const railBottom = Math.max(railTop + 24, y - RUNG_GAP + 2);
     const H = railBottom + 6;
     if (rungs.length) {
-      const left = svgEl('line', { x1: GUTTER, y1: railTop, x2: GUTTER, y2: railBottom, class: 'fa-ld-rail' });
+      const left = svgEl('line', { x1: gutter, y1: railTop, x2: gutter, y2: railBottom, class: 'fa-ld-rail' });
       const right = svgEl('line', { x1: xRail, y1: railTop, x2: xRail, y2: railBottom, class: 'fa-ld-rail' });
       gWires.prepend(left, right);
       this.wires.push({ node: left, src: { k: 'rail' }, on: false });
@@ -439,6 +472,7 @@ export class LadderView {
     }
     this.foot.style.display = this.mode === 'full' ? '' : 'none';
     this.refresh();
+    this.updateScrollHint();
     if (this.pop) { if (this.elementNode(this.pop.id)) this.placePopover(); else this.closePopover(); }
   }
 

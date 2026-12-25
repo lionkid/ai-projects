@@ -4,6 +4,13 @@
 .fa-ladder-canvas { position: relative; min-width: 100%; }
 .fa-ladder-svg { display: block; user-select: none; -webkit-user-select: none; }
 .fa-ladder-foot { padding: 0.15rem 0.5rem 0.5rem; }
+/* edge shades: the diagram continues beyond the visible part (set by updateScrollHint) */
+.fa-ladder::before, .fa-ladder::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 18px; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 1;
+}
+.fa-ladder::before { left: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm); background: linear-gradient(to right, color-mix(in srgb, var(--fg) 22%, transparent), transparent); }
+.fa-ladder::after { right: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: linear-gradient(to left, color-mix(in srgb, var(--fg) 22%, transparent), transparent); }
+.fa-ladder.more-left::before, .fa-ladder.more-right::after { opacity: 1; }
 
 /* wires and rails */
 .fa-ld-wire { stroke: var(--fg-muted); stroke-width: 1.6; stroke-linecap: round; fill: none; }

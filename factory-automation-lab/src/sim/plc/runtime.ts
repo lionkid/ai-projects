@@ -491,13 +491,13 @@ export function describePlcFault(fault: PlcFault): string {
 
 export interface ScenarioStep {
   /** Values to apply first: input tags are set at the physical input, other tags in the tag table. */
-  set?: Readonly<Record<string, TagValue>>;
+  set?: Readonly<Record<string, TagValue | undefined>>;
   /** Scans to run after that. Default 1 (0 is allowed). */
   scans?: number;
   /** Instead of `scans`: run for this much PLC time (rounded up to whole scans). */
   ms?: number;
   /** Values that must hold afterwards: output tags are read at the physical output, others in the tag table. */
-  expect?: Readonly<Record<string, TagValue>>;
+  expect?: Readonly<Record<string, TagValue | undefined>>;
   /** Name of the step for reports. */
   label?: string;
 }
@@ -535,6 +535,7 @@ export function runScenario(plc: PlcRuntime, steps: readonly ScenarioStep[]): Sc
   for (let i = 0; i < steps.length; i++) {
     const step = steps[i];
     for (const [tag, value] of Object.entries(step.set ?? {})) {
+      if (value === undefined) continue;
       if (plc.tags.def(tag)?.kind === 'input') plc.setInput(tag, value);
       else plc.tags.set(tag, value);
     }
@@ -542,6 +543,7 @@ export function runScenario(plc: PlcRuntime, steps: readonly ScenarioStep[]): Sc
     for (let k = 0; k < scans; k++) if (!plc.scan()) break;
     if (plc.fault) return { ok: false, mismatches, fault: plc.fault };
     for (const [tag, expected] of Object.entries(step.expect ?? {})) {
+      if (expected === undefined) continue;
       const actual = plc.tags.def(tag)?.kind === 'output' ? plc.getOutput(tag) : plc.tags.get(tag);
       if (!sameValue(actual, expected)) mismatches.push({ step: i, label: step.label, tag, expected, actual });
     }

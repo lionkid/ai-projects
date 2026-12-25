@@ -198,7 +198,7 @@ export class TimingDiagram {
 
   /** Shaded intervals. With `lane` the span and its label sit inside that lane; without, across all lanes. */
   setSpans(spans: readonly TimingSpan[]): void {
-    this.spans = spans.filter((s) => Number.isFinite(s.t0) && Number.isFinite(s.t1)).map((s) => ({ ...s }));
+    this.spans = spans.filter((s) => Number.isFinite(s.t0) && Number.isFinite(s.t1)).map((s) => ({ ...s, t0: Math.min(s.t0, s.t1), t1: Math.max(s.t0, s.t1) }));
     this.invalidate();
   }
 
@@ -377,7 +377,7 @@ export class TimingDiagram {
       ctx.fillStyle = muted;
       const text = tk.toFixed(decimals);
       const tw = ctx.measureText(text).width;
-      ctx.fillText(text === `-${(0).toFixed(decimals)}` ? (0).toFixed(decimals) : text, Math.min(x, w - tw / 2 - 2), lanesBottom + 13);
+      ctx.fillText(text === `-${(0).toFixed(decimals)}` ? (0).toFixed(decimals) : text, Math.max(x0 + tw / 2 - 3, Math.min(x, w - tw / 2 - 2)), lanesBottom + 13);
     }
     ctx.strokeStyle = gridStrong;
     ctx.beginPath(); ctx.moveTo(x0, lanesBottom + 0.5); ctx.lineTo(x1, lanesBottom + 0.5); ctx.stroke();
@@ -387,6 +387,7 @@ export class TimingDiagram {
     ctx.fillText(`時間 (${unit})`, x0 - 8, lanesBottom + 13);
 
     // global spans (behind everything)
+    const topLabels: { x: number; text: string; color: string }[] = [];
     ctx.save();
     ctx.beginPath(); ctx.rect(x0, 0, x1 - x0, lanesBottom); ctx.clip();
     for (const s of this.spans) {
@@ -396,10 +397,7 @@ export class TimingDiagram {
       const b = X(Math.min(tb, s.t1));
       ctx.fillStyle = color;
       withAlpha(ctx, 0.1, () => ctx.fillRect(a, top - 2, b - a, lanesBottom - top + 2));
-      if (s.label) {
-        ctx.font = `11px ${font}`; ctx.textAlign = 'center'; ctx.fillStyle = color;
-        if (ctx.measureText(s.label).width < b - a + 30) ctx.fillText(s.label, (a + b) / 2, top / 2);
-      }
+      if (s.label) topLabels.push({ x: (a + b) / 2, text: s.label, color });
     }
     ctx.restore();
 
@@ -458,12 +456,18 @@ export class TimingDiagram {
       ctx.setLineDash([4, 3]);
       ctx.beginPath(); ctx.moveTo(x, top - 2); ctx.lineTo(x, lanesBottom); ctx.stroke();
       ctx.setLineDash([]);
-      if (m.label) {
-        ctx.font = `11px ${font}`; ctx.fillStyle = color;
-        const tw = ctx.measureText(m.label).width;
-        ctx.textAlign = 'center';
-        ctx.fillText(m.label, Math.max(x0 + tw / 2, Math.min(x1 - tw / 2, x)), top / 2);
-      }
+      if (m.label) topLabels.push({ x, text: m.label, color });
+    }
+    // Labels above the lanes, left to right; one that would run into its neighbour is left out.
+    ctx.font = `11px ${font}`; ctx.textAlign = 'center';
+    let labelEnd = -Infinity;
+    for (const l of topLabels.sort((p, q) => p.x - q.x)) {
+      const tw = ctx.measureText(l.text).width;
+      const cx = Math.max(x0 + tw / 2, Math.min(x1 - tw / 2, l.x));
+      if (cx - tw / 2 < labelEnd + 6) continue;
+      ctx.fillStyle = l.color;
+      ctx.fillText(l.text, cx, top / 2);
+      labelEnd = cx + tw / 2;
     }
 
     // cursor
@@ -484,7 +488,7 @@ export class TimingDiagram {
       };
       let ly = top;
       this.lanes.forEach((lane, index) => {
-        pill(this.valueText(lane, this.valueAt(lane.def.id, t)), ly + heights[index] / 2, false);
+        pill(this.valueText(lane, t > holdEnd ? undefined : this.valueAt(lane.def.id, t)), ly + heights[index] / 2, false);
         ly += heights[index] + GAP;
       });
       pill(this.timeText(t, tb - ta), lanesBottom + 13, true);

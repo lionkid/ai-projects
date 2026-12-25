@@ -57,7 +57,15 @@ const demo: DevDemo = {
     });
     const missedOut = readout(r1, { label: '漏掉的脈波', minWidth: '3ch' });
     missedOut.set(0, 0);
-    button(r1, { label: '清除', small: true, variant: 'ghost', onClick: () => { scan.clear(); spans = []; scan.setSpans([]); missed = 0; missedOut.set(0, 0); t = 0; nextScan = 0; pulse = null; } });
+    button(r1, {
+      label: '清除', small: true, variant: 'ghost',
+      onClick: () => {
+        scan.clear(); spans = []; scan.setSpans([]);
+        missed = 0; missedOut.set(0, 0);
+        t = 0; nextScan = 0; scanNo = 0; pulse = null; level = false; seen = false; riseAt = 0;
+        plc.reset(); plc.setInput('Button', false);
+      },
+    });
     plc.scanMs = scanS * 1000;
 
     const scan = new TimingDiagram(host, {

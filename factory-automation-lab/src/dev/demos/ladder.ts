@@ -1,17 +1,18 @@
 /**
  * Gallery demo: PlcRuntime + LadderView.
  * A conveyor station (start/stop seal-in, on-delay timer, counter) shown live, a fully editable
- * copy of the same program, a fill-in-the-slots exercise checked with `runScenario`, the tag
- * table and an overview of every symbol the view can draw.
+ * copy of the same program, a fill-in-the-slots exercise checked with `runScenario`, the same
+ * logic in Structured Text with live compilation, the tag table and an overview of every symbol
+ * the view can draw.
  */
 import type { DevDemo } from '@/app/devGallery';
-import { el, simTitle, button, select, toggle, led, statusPill, note, dataTable, createLoop, controlPanel, row, readout } from '@/ui';
+import { el, simTitle, button, select, toggle, led, statusPill, note, dataTable, createLoop, controlPanel, row, readout, codeEditor } from '@/ui';
 import type { LedHandle } from '@/ui';
 import { LadderView } from '@/ui/ladder';
 import {
-  PlcRuntime, ld, formatLadder, formatDuration, runScenario, validateLadder, describeLadderDiagnostic, describePlcFault,
+  PlcRuntime, ld, formatLadder, formatDuration, runScenario, validateLadder, describeLadderDiagnostic, describePlcFault, compileST,
 } from '@/sim/plc';
-import type { LadderProgram, ScenarioStep, TagDef, TagValue } from '@/sim/plc';
+import type { LadderProgram, ScenarioStep, StProgram, TagDef, TagValue } from '@/sim/plc';
 
 const TAGS: TagDef[] = [
   { name: 'Start', type: 'BOOL', kind: 'input', address: '%I0.0', comment: '啟動按鈕 (NO)' },
@@ -38,6 +39,21 @@ Reset => R C1
 const EXERCISE = `
 // 練習：把這一階完成成「啟動／停止自保持」電路
 (? | ?) & ? => ?
+`;
+
+const ST_SOURCE = `(* 啟動／停止與延遲亮燈：和上面的階梯圖做同一件事 *)
+VAR
+  tRun : TON;
+END_VAR
+
+IF NOT StopPB THEN        // 停止按鈕是 NC：按下（或斷線）時為 FALSE
+  Motor := FALSE;
+ELSIF Start THEN
+  Motor := TRUE;
+END_IF;
+
+tRun(IN := Motor, PT := T#3s);
+Lamp := tRun.Q;
 `;
 
 const SYMBOLS = `
@@ -172,6 +188,7 @@ const demo: DevDemo = {
       options: [{ value: '', label: '（無）' }, ...[1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: `第 ${n} 階` }))],
       onChange: (v) => live.highlightRung(v === '' ? null : Number(v) - 1),
     });
+    toggle(r3, { label: '顯示位址', value: false, title: '接點與線圈下方改顯示 %I／%Q 位址', onChange: (v) => { live.setOptions({ showAddresses: v }); live.setTrace(plc.lastTrace); } });
     void hl; void stepToggle;
     const faultNote = el('div', { class: 'task-hint', style: { display: 'none' } });
     host.appendChild(faultNote);
@@ -198,7 +215,7 @@ const demo: DevDemo = {
       text.textContent = formatLadder(program);
       const problems = validateLadder(program, plc.tags);
       diag.replaceChildren(...(problems.length
-        ? problems.map((d) => el('div', { style: { color: d.severity === 'error' ? 'var(--danger)' : 'var(--warn)' } }, `${d.severity === 'error' ? '✕' : '⚠'} 第 ${Number(/^r(\d+)/.exec(d.id)?.[1] ?? 0) + 1} 階：${describeLadderDiagnostic(d)}`))
+        ? problems.map((d) => el('div', { style: { color: d.severity === 'error' ? 'var(--danger)' : 'var(--warn)' } }, `${d.severity === 'error' ? '✕' : '⚠'} 第 ${Number(/^r(\d+)/.exec(d.id)?.[1] ?? 0) + 1} 階${d.id.includes('.out.') ? '的輸出' : d.id.includes('.in') ? '的條件' : ''}：${describeLadderDiagnostic(d)}`))
         : ['validateLadder：沒有發現問題。']));
     };
     showText();
@@ -238,6 +255,39 @@ const demo: DevDemo = {
     button(e1, { label: '看解答', small: true, variant: 'ghost', onClick: () => { exProgram = ld('// 練習：把這一階完成成「啟動／停止自保持」電路\n(?Start | ?Motor) & ?StopPB => ?Motor'); ex.load('main', exProgram); exView.setProgram(exProgram); check(); } });
     button(e1, { label: '重來', small: true, variant: 'ghost', onClick: () => { exProgram = ld(EXERCISE); ex.reset(); ex.load('main', exProgram); exView.setProgram(exProgram); exHint.textContent = '點有虛線框的 ? 選擇標籤與接點類型。'; check(); } });
 
+    // ------------------------------------------------------------ Structured Text
+    simTitle(host, 'Structured Text：同樣的邏輯用 ST 寫', 'compileST + codeEditor');
+    const stTags = TAGS.filter((t) => ['Start', 'StopPB', 'Motor', 'Lamp'].includes(t.name));
+    const st = new PlcRuntime({ tags: stTags, scanMs: 10 });
+    const stPanel = controlPanel(host);
+    const s1 = row(stPanel);
+    const stButtons: PushButton[] = [
+      pushButton(s1, '啟動 Start', '常開按鈕', (p) => st.setInput('Start', p)),
+      pushButton(s1, '停止 Stop', '常閉按鈕：按下時輸入變成 FALSE', (p) => st.setInput('StopPB', !p)),
+    ];
+    const stMotor = led(s1, { label: 'Motor', color: 'green' });
+    const stLamp = led(s1, { label: 'Lamp', color: 'amber' });
+    const stEt = readout(s1, { label: 'tRun.ET', unit: 'ms', minWidth: '5ch' });
+    const stState = statusPill(s1, { text: '已編譯', tone: 'ok' });
+    button(s1, { label: '重新啟動', small: true, variant: 'ghost', title: '清除故障並暖啟動', onClick: () => st.restart('warm') });
+    let stProgram: StProgram | null = null;
+    let stStatus: { text: string; tone: 'ok' | 'warn' | 'danger' } = { text: '已編譯', tone: 'ok' };
+    const editor = codeEditor(host, { value: ST_SOURCE, rows: 12, label: 'Structured Text 程式', onChange: (v) => build(v) });
+    const build = (source: string): void => {
+      const r = compileST(source, { tags: st.tags });
+      if (!r.ok) {
+        editor.setErrors(r.errors);
+        stStatus = { text: `有 ${r.errors.length} 個錯誤，仍執行上一版`, tone: 'danger' };
+        return;
+      }
+      editor.setErrors(r.warnings);
+      stProgram = r.program;
+      st.load('main', r.program);
+      stStatus = r.warnings.length ? { text: '已編譯（有警告）', tone: 'warn' } : { text: '已編譯', tone: 'ok' };
+    };
+    build(ST_SOURCE);
+    note(host, '修改程式會立刻重新編譯；錯誤訊息標在行號旁。試試把「:=」改成「=」、拿掉一個分號，或把 T#3s 改成 3。');
+
     // ------------------------------------------------------------ tag table
     simTitle(host, '標籤表', 'TagTable');
     interface TagRow { name: string; type: string; address: string; kind: string; value: string; comment: string }
@@ -263,7 +313,7 @@ const demo: DevDemo = {
     note(host, '標籤表顯示的是「映像區」的值：輸入在每次掃描開始時才從實體輸入複製進來，輸出在掃描結束時才寫到實體輸出。T1.Q、T1.ET、C1.CV 是計時器與計數器自動產生的成員標籤。');
 
     // ------------------------------------------------------------ symbol overview
-    simTitle(host, '符號總覽', 'showAddresses / showComments');
+    simTitle(host, '符號總覽', '所有元件種類');
     const sym = new PlcRuntime({ tags: SYMBOL_TAGS, scanMs: 20 });
     const symProgram = ld(SYMBOLS, { tags: sym.tags });
     sym.load('main', symProgram);
@@ -285,12 +335,18 @@ const demo: DevDemo = {
       clock.set(plc.timeMs / 1000, 2);
       exView.setTrace(ex.lastTrace);
       exLamp.set(ex.getOutput('Motor') === true);
+      stMotor.set(st.getOutput('Motor') === true);
+      stLamp.set(st.getOutput('Lamp') === true);
+      stEt.set(Number(stProgram?.getVar('tRun.ET') ?? 0), 0);
+      if (st.fault) stState.set(describePlcFault(st.fault), 'danger'); else stState.set(stStatus.text, stStatus.tone);
       symView.setTrace(sym.lastTrace);
     };
     const loop = createLoop((dt) => {
       const ms = dt * 1000;
       for (const b of buttons) b.tick(ms);
       for (const b of exButtons) b.tick(ms);
+      for (const b of stButtons) b.tick(ms);
+      st.advance(ms);
       if (!stepping) plc.advance(ms);
       ex.advance(ms);
       sym.advance(ms);
