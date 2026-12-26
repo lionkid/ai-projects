@@ -3,7 +3,7 @@ import './styles.css';
 import { el } from '@/ui/dom';
 import { initTheme } from './app/theme';
 import { mountShell } from './app/shell';
-import { onRoute, lessonHref } from './app/router';
+import { onRoute, lessonHref, parseRoute } from './app/router';
 import { renderHome } from './app/home';
 import { renderLesson } from './app/lessonView';
 import { renderGlossary, initTermPopover } from './app/glossaryPage';
@@ -22,7 +22,7 @@ initTermPopover();
 let current: { destroy(): void } | null = null;
 let token = { cancelled: false };
 
-onRoute(async (route) => {
+const startRouter = () => onRoute(async (route) => {
   token.cancelled = true;
   token = { cancelled: false };
   current?.destroy();
@@ -82,6 +82,30 @@ onRoute(async (route) => {
   shell.setCrumbs(['找不到頁面']);
   shell.outlet.replaceChildren(el('div', { class: 'notfound' }, el('h2', {}, '找不到這個頁面'), el('p', {}, el('a', { href: '#/' }, '回到課程地圖'))));
 });
+
+// A page that hosts the app may reload it in place (for example when a new version is published).
+// It offers a small hand-over API for that case; use it to reopen the view the learner was on.
+interface HandOver { route?: string }
+interface HotApi { snapshot?(take: () => HandOver): void; ready?(resume: (data?: HandOver | null) => void): void; data?: HandOver | null }
+const hot = (window as unknown as { claude?: { hot?: HotApi } }).claude?.hot;
+let started = false;
+function start(data?: HandOver | null): void {
+  if (started) return;
+  started = true;
+  const route = data?.route;
+  if (!location.hash && typeof route === 'string' && route.startsWith('#') && parseRoute(route).name !== 'notfound') {
+    try { history.replaceState(null, '', route); } catch { /* open the start view instead */ }
+  }
+  startRouter();
+}
+try { hot?.snapshot?.(() => ({ route: location.hash })); } catch { /* optional */ }
+if (hot?.ready) {
+  try { hot.ready(start); } catch { start(hot.data); }
+  // Never let a silent host keep the app from starting.
+  window.setTimeout(() => start(hot.data), 1500);
+} else {
+  start(hot?.data);
+}
 
 // Exposed for smoke tests and debugging.
 (window as unknown as { __FALAB__: unknown }).__FALAB__ = {
