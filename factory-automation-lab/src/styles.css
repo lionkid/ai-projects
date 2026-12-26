@@ -333,6 +333,7 @@ h3 { font-size: 1.08rem; }
 .fa-note { font-size: 0.82rem; color: var(--fg-muted); margin: 0.3rem 0; }
 .fa-sim-title { font-weight: 600; font-size: 0.9rem; margin: 0.2rem 0 0.4rem; display: flex; gap: 0.5rem; align-items: center; }
 .fa-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.fa-split > * { min-width: 0; }
 .fa-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-size: 0.78rem; color: var(--fg-muted); margin: 0.2rem 0; }
 .fa-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 0.3rem; }
 .fa-kv { display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.7rem; font-size: 0.82rem; }
@@ -472,7 +473,7 @@ h3 { font-size: 1.08rem; }
 .fa-field-unitbox input { flex: 1; }
 .fa-field-unit { color: var(--fg-muted); font-size: 0.78rem; }
 .fa-config { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); margin: 0.4rem 0; overflow: hidden; }
-.fa-config > header { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.6rem; background: var(--bg-sunken); border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+.fa-config > header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; padding: 0.35rem 0.6rem; background: var(--bg-sunken); border-bottom: 1px solid var(--border); font-size: 0.85rem; }
 .fa-config > header .spacer { flex: 1; }
 .fa-config-title { font-weight: 700; }
 .fa-config-sub { color: var(--fg-muted); font-size: 0.78rem; font-family: var(--mono); }

@@ -235,7 +235,7 @@ describe('connecting: GetEndpoints → OpenSecureChannel → CreateSession → A
     expect(r.endpoints.map((e) => [e.securityMode, e.securityPolicy, e.userTokens.join()])).toEqual([
       ['None', 'None', 'Anonymous'], ['Sign', 'Basic256Sha256', 'UserName'], ['SignAndEncrypt', 'Basic256Sha256', 'UserName'], ['SignAndEncrypt', 'Aes256_Sha256_RsaPss', 'UserName'],
     ]);
-    expect(r.endpoints[0]).toMatchObject({ endpointUrl: 'opc.tcp://192.168.10.20:4840', securityLevel: 0, serverCertificate: server.certificate });
+    expect(r.endpoints[0]).toMatchObject({ endpointUrl: 'opc.tcp://192.168.10.10:4840', securityLevel: 0, serverCertificate: server.certificate });
   });
   it('connects anonymously over the None endpoint as an observer', () => {
     const server = createFillingLineServer();

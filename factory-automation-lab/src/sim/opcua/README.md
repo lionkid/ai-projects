@@ -27,7 +27,7 @@ Every example below is executed by `readme.test.ts`.
 ```ts
 import { UaClient, createFillingLineServer, FILLING_LINE_NODES as N } from '@/sim/opcua';
 
-const server = createFillingLineServer({ seed: 7 });      // opc.tcp://192.168.10.20:4840
+const server = createFillingLineServer({ seed: 7 });      // opc.tcp://192.168.10.10:4840
 const client = new UaClient({ applicationName: 'Lab Client' });
 
 client.getEndpoints(server).endpoints;

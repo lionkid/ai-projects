@@ -12,7 +12,7 @@ describe('README examples', () => {
   it('quick start: endpoints, mutual trust, session', () => {
     const server = createFillingLineServer({ seed: 7 });
     const client = new UaClient({ applicationName: 'Lab Client' });
-    expect(server.endpointUrl).toBe('opc.tcp://192.168.10.20:4840');
+    expect(server.endpointUrl).toBe('opc.tcp://192.168.10.10:4840');
     expect(client.getEndpoints(server).endpoints.map((e) => `${e.securityMode}/${e.securityPolicy}/${e.userTokens.join('+')}`)).toEqual([
       'None/None/Anonymous', 'Sign/Basic256Sha256/UserName', 'SignAndEncrypt/Basic256Sha256/UserName', 'SignAndEncrypt/Aes256_Sha256_RsaPss/UserName',
     ]);
@@ -87,8 +87,8 @@ describe('README examples', () => {
     const none = { securityMode: 'None', securityPolicy: 'None' } as const;
     const at = (o: Parameters<UaClient['connect']>[1], s: UaServer | null = server): string => { const r = client.connect(s, o); return `${r.status} @ ${r.failedAt ?? '-'}`; };
     expect(at({ endpointUrl: 'opc.tcp://192.168.10.21:4840' })).toBe('BadTimeout @ GetEndpoints');
-    expect(at({ endpointUrl: 'opc.tcp://192.168.10.20:4841' })).toBe('BadConnectionRejected @ GetEndpoints');
-    expect(at({ endpointUrl: 'http://192.168.10.20:4840' })).toBe('BadTcpEndpointUrlInvalid @ GetEndpoints');
+    expect(at({ endpointUrl: 'opc.tcp://192.168.10.10:4841' })).toBe('BadConnectionRejected @ GetEndpoints');
+    expect(at({ endpointUrl: 'http://192.168.10.10:4840' })).toBe('BadTcpEndpointUrlInvalid @ GetEndpoints');
     expect(at({}, null)).toBe('BadTimeout @ GetEndpoints');
     expect(at({ endpoint: secure, user: operator })).toBe('BadCertificateUntrusted @ OpenSecureChannel');
     expect(at({ endpoint: secure, user: operator, trustServerCertificate: true })).toBe('BadSecurityChecksFailed @ OpenSecureChannel');

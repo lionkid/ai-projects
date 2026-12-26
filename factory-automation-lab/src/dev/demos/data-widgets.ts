@@ -497,7 +497,7 @@ function mountOee(host: HTMLElement): () => void {
   const mA = meter(barsBox, { label: '稼動率 A', max: 100, unit: '%', digits: 1, invert: true, warn: w.availability * 100, danger: 70 });
   const mP = meter(barsBox, { label: '性能 P', max: 100, unit: '%', digits: 1, invert: true, warn: w.performance * 100, danger: 75 });
   const mQ = meter(barsBox, { label: '良率 Q', max: 100, unit: '%', digits: 1, invert: true, warn: w.quality * 100, danger: 90 });
-  const mO = meter(barsBox, { label: 'OEE＝A×P×Q', max: 100, unit: '%', digits: 1, invert: true, warn: w.oee * 100, danger: 60 });
+  const mO = meter(barsBox, { label: 'OEE', max: 100, unit: '%', digits: 1, invert: true, warn: w.oee * 100, danger: 60 });
   const compare = el('div', { class: 'fa-note' }, '');
   barsBox.appendChild(compare);
   const counts = kv(barsBox, ['班次時間', '目前狀態', '總產量', '良品', '不良品', '故障／小停機次數']);
@@ -572,12 +572,12 @@ function mountOee(host: HTMLElement): () => void {
     losses.setRows(SIX_BIG_LOSSES.map((l) => ({ loss: l.loss, factor: l.factor === 'availability' ? 'A' : l.factor === 'performance' ? 'P' : 'Q', seconds: big[l.loss] })));
     if (kind === 'none') {
       what.textContent = '基準情境：MTBF 45 分、MTTR 6 分、3 小時處換線 20 分鐘、速度是設計值的 93 %、不良率 2 %。選一個改善方案，看它動到 A、P、Q 的哪一個。';
-      compare.textContent = `世界級水準常引用的參考值：A ${pct(w.availability)}、P ${pct(w.performance)}、Q ${pct(w.quality)}、OEE ${pct(w.oee)}（低於參考值的長條顯示為黃色）。`;
+      compare.textContent = `OEE = A × P × Q。世界級水準常引用的參考值：A ${pct(w.availability)}、P ${pct(w.performance)}、Q ${pct(w.quality)}、OEE ${pct(w.oee)}（低於參考值的長條顯示為黃色）。`;
     } else {
       base.seek(line.timeS);
       const b = base.oee();
       what.textContent = describeImprovement(kind);
-      compare.textContent = `同一個班次、同一組亂數：基準 OEE ${pct(b.oee)} → 改善後 ${pct(r.oee)}（${r.oee >= b.oee ? '+' : '−'}${Math.abs((r.oee - b.oee) * 100).toFixed(1)} 個百分點）。`;
+      compare.textContent = `OEE = A × P × Q。同一個班次、同一組亂數：基準 OEE ${pct(b.oee)} → 改善後 ${pct(r.oee)}（${r.oee >= b.oee ? '+' : '−'}${Math.abs((r.oee - b.oee) * 100).toFixed(1)} 個百分點）。`;
     }
     drawStrip();
   }

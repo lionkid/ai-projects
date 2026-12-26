@@ -55,7 +55,7 @@ export type FillingLineState = 'Running' | 'Stopped' | 'Fault';
 export interface FillingLineOptions {
   /** Seed of the sensor noise. Default 1. */
   seed?: number;
-  /** Default `opc.tcp://192.168.10.20:4840`. */
+  /** Default `opc.tcp://192.168.10.10:4840`. */
   endpointUrl?: string;
   /** Leave out the unsecured None endpoint with Anonymous, as a hardened server would. Default false. */
   secureOnly?: boolean;
@@ -86,7 +86,7 @@ export class FillingLineServer extends UaServer {
     ];
     super({
       applicationName: 'FillingLine OPC UA Server', applicationUri: 'urn:factory-automation-lab:filling-line:server',
-      endpointUrl: o.endpointUrl ?? 'opc.tcp://192.168.10.20:4840', endpoints: o.secureOnly ? endpoints.slice(1) : endpoints,
+      endpointUrl: o.endpointUrl ?? 'opc.tcp://192.168.10.10:4840', endpoints: o.secureOnly ? endpoints.slice(1) : endpoints,
       users: FILLING_LINE_USERS.map((u) => ({ ...u })), limits: o.limits, productName: 'Filling Line Controller', softwareVersion: '2.4.1',
     });
     this.rng = createRng(o.seed ?? 1);
