@@ -88,6 +88,12 @@ export interface TcpEndpoint {
    * @returns the response ADU (or `null` for none) and how long the endpoint took, ms
    */
   handleTcpAdu(adu: number[], atMs?: number): { response: number[] | null; totalMs: number };
+  /**
+   * The endpoint's clock, ms: the time up to which it is known to have been busy (for a gateway,
+   * the clock of its serial ports). A client that is given no explicit send time starts no earlier
+   * than this, so a newly created client is in step with a bus that has already been running.
+   */
+  readonly nowMs?: number;
 }
 
 /** A device with a native Modbus TCP interface. */
@@ -156,10 +162,15 @@ export class ModbusTcpClient {
    * Send one request and wait for the matching response.
    * A response that would arrive after `timeoutMs` counts as a timeout — remember that a gateway
    * needs its serial timeout × (1 + retries) before it reports exception 0B.
+   *
+   * `atMs` is the send time. Without it the request goes out as soon as this client and the
+   * endpoint are free. With it the time is taken literally (but never before this client's
+   * previous transaction ended): a request that reaches a gateway while its serial port is still
+   * busy waits there, and the wait counts towards `totalMs` and the timeout.
    */
   transact(unitId: number, requestPdu: ArrayLike<number>, opts: { timeoutMs?: number; atMs?: number } = {}): TcpTransaction {
     const timeoutMs = opts.timeoutMs ?? 1000;
-    const startMs = Math.max(opts.atMs ?? 0, this.nowMs);
+    const startMs = opts.atMs !== undefined ? Math.max(opts.atMs, this.nowMs) : Math.max(this.nowMs, this.endpoint.nowMs ?? 0);
     const transactionId = this.nextId;
     this.nextId = (this.nextId + 1) & 0xffff;
     const pdu = Array.from(requestPdu, (b) => b & 0xff);

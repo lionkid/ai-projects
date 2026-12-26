@@ -29,6 +29,8 @@ export interface FrameField {
   /** zh-TW explanation: what the field means and how its value was obtained. */
   note: string;
   tone: FrameTone;
+  /** False for bytes that are not a quantity (a checksum, an unparsable remainder): viewers then show no decimal value. */
+  numeric?: boolean;
 }
 
 export type FrameRole = 'request' | 'response';
@@ -88,7 +90,7 @@ export function describePdu(pduBytes: ArrayLike<number>, role: FrameRole, contex
   };
   /** Everything from `from` on could not be interpreted. */
   const malformed = (from: number, why: string) => {
-    if (from < n) add('malformed', '無法解析', from, n - from, `${n - from} 個位元組`, why, 'error');
+    if (from < n) out.push({ key: 'malformed', label: '無法解析', start: at + from, length: n - from, valueText: `${n - from} 個位元組`, note: why, tone: 'error', numeric: false });
   };
   const fcByte = pdu[0];
 
@@ -249,7 +251,7 @@ export function describeRtuFrame(bytes: ArrayLike<number>, role: FrameRole, cont
   if (!parsed) {
     if (!frame.length) return [];
     return [{
-      key: 'malformed', label: '訊框太短', start: 0, length: frame.length, valueText: `${frame.length} 個位元組`,
+      key: 'malformed', label: '訊框太短', start: 0, length: frame.length, numeric: false, valueText: `${frame.length} 個位元組`,
       note: 'RTU 訊框至少要有 1 個位元組的位址、1 個位元組的功能碼和 2 個位元組的 CRC。這麼短的片段通常是雜訊，或是訊框被切斷了。', tone: 'error',
     }];
   }
@@ -271,12 +273,12 @@ export function describeRtuFrame(bytes: ArrayLike<number>, role: FrameRole, cont
   const lo = frame[frame.length - 2], hi = frame[frame.length - 1];
   out.push(parsed.crcOk
     ? {
-      key: 'crc', label: 'CRC-16', start: frame.length - 2, length: 2, valueText: `0x${hex4(parsed.crc)}`,
+      key: 'crc', label: 'CRC-16', start: frame.length - 2, length: 2, numeric: false, valueText: `0x${hex4(parsed.crc)}`,
       note: `CRC-16/Modbus（多項式 0xA001、初值 0xFFFF），對前面 ${frame.length - 2} 個位元組計算得 0x${hex4(parsed.crc)}。傳送時低位元組在前，所以線上看到的是 ${hex2(lo)} ${hex2(hi)}。接收端重新計算，結果相同 → 訊框完整。`,
       tone: 'crc',
     }
     : {
-      key: 'crc', label: 'CRC 錯誤', start: frame.length - 2, length: 2, valueText: `收到 0x${hex4(parsed.crc)} ≠ 計算 0x${hex4(parsed.crcComputed)}`,
+      key: 'crc', label: 'CRC 錯誤', start: frame.length - 2, length: 2, numeric: false, valueText: `收到 0x${hex4(parsed.crc)} ≠ 計算 0x${hex4(parsed.crcComputed)}`,
       note: `訊框尾端帶的 CRC 是 0x${hex4(parsed.crc)}（線上順序 ${hex2(lo)} ${hex2(hi)}），但依照前面 ${frame.length - 2} 個位元組重新計算應該是 0x${hex4(parsed.crcComputed)}。兩者不同，表示訊框在傳輸途中被改動了；接收端會直接丟棄，不做任何回應。`,
       tone: 'error',
     });
@@ -293,7 +295,7 @@ export function describeTcpFrame(bytes: ArrayLike<number>, role: FrameRole, cont
   if (!parsed) {
     if (!frame.length) return [];
     return [{
-      key: 'malformed', label: '訊框太短', start: 0, length: frame.length, valueText: `${frame.length} 個位元組`,
+      key: 'malformed', label: '訊框太短', start: 0, length: frame.length, numeric: false, valueText: `${frame.length} 個位元組`,
       note: 'Modbus TCP 訊框至少要有 7 個位元組的 MBAP 標頭和 1 個位元組的功能碼。', tone: 'error',
     }];
   }
@@ -359,6 +361,7 @@ export function describeStatus(status: TransactionStatus, exceptionCode?: number
           '鮑率、同位元、停止位元是否和從站一致？不一致時從站只會看到亂碼，並保持沉默。',
           'A/B（D0/D1）是否接反？設備有沒有上電？線有沒有斷？',
           '逾時設定是否比從站的反應時間短？',
+          '訊號品質：請求在途中損壞時，從站會直接丟棄而不回應。高鮑率、長距離時檢查終端電阻、偏壓電阻與支線長度。',
         ],
       };
     case 'crc-error':

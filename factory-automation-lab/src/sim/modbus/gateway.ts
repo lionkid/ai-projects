@@ -106,6 +106,11 @@ export class ModbusGateway implements TcpEndpoint {
     this.processingMs = opts.processingMs ?? 1;
   }
 
+  /** The latest clock of the serial ports, ms (see `TcpEndpoint.nowMs`). */
+  get nowMs(): number {
+    return Math.max(0, ...Object.values(this.ports).map((p) => p.nowMs));
+  }
+
   /** The route that serves a unit id, or `null`. */
   routeFor(unitId: number): GatewayRoute | null {
     for (const r of this.routes) {

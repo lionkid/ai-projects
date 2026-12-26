@@ -1,0 +1,86 @@
+/* Frame view (see frameView.ts): hex cells grouped and coloured by field. */
+.fa-frame {
+  margin: 0.4rem 0; padding: 0.5rem 0.6rem 0.55rem; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--sim-bg); color: var(--fg); font-size: 0.82rem; min-width: 0;
+}
+.fa-frame-title { font-weight: 600; font-size: 0.8rem; margin-bottom: 0.4rem; color: var(--fg); }
+.fa-frame-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem 0.3rem; }
+.fa-frame-empty { padding: 0.5rem 0.2rem; color: var(--fg-muted); font-style: italic; }
+
+/* One colour per kind of field, the same in every lesson. */
+.fa-frame .tone-addr, .fa-frame-legend .tone-addr { --tone: var(--series-1); }
+.fa-frame .tone-fc, .fa-frame-legend .tone-fc { --tone: var(--series-5); }
+.fa-frame .tone-data, .fa-frame-legend .tone-data { --tone: var(--series-3); }
+.fa-frame .tone-crc, .fa-frame-legend .tone-crc { --tone: var(--series-4); }
+.fa-frame .tone-mbap, .fa-frame-legend .tone-mbap { --tone: var(--series-6); }
+.fa-frame .tone-error, .fa-frame-legend .tone-error { --tone: var(--danger); }
+.fa-frame .tone-plain, .fa-frame-legend .tone-plain { --tone: var(--series-8); }
+
+.fa-frame-group {
+  display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%;
+  padding: 2px 2px 3px; border-radius: 6px; cursor: pointer; outline: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fa-frame-group:hover, .fa-frame-group.active { background: var(--bg-sunken); }
+.fa-frame-group:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fa-frame-group.selected { box-shadow: 0 0 0 2px var(--tone); background: var(--bg-sunken); }
+
+.fa-frame-cells { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.fa-frame-cell {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 2.05em; min-height: 1.95em; padding: 0.1em 0.2em; box-sizing: border-box;
+  font-family: var(--mono); font-size: 0.88rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums;
+  border: 1px solid var(--tone); border-bottom-width: 3px; border-radius: 4px;
+  background: var(--bg-elev); color: var(--fg);
+}
+@supports (background: color-mix(in srgb, red 10%, transparent)) {
+  .fa-frame-cell {
+    background: color-mix(in srgb, var(--tone) 15%, var(--bg-elev));
+    border-color: color-mix(in srgb, var(--tone) 60%, transparent);
+    border-bottom-color: var(--tone);
+  }
+  .fa-frame-group.selected .fa-frame-cell, .fa-frame-group.active .fa-frame-cell { background: color-mix(in srgb, var(--tone) 30%, var(--bg-elev)); }
+  .fa-frame-label, .fa-frame-detail-label { color: color-mix(in srgb, var(--tone) 72%, var(--fg)); }
+}
+.fa-frame-idx { font-size: 0.58rem; font-weight: 400; color: var(--fg-muted); line-height: 1; margin-bottom: 1px; }
+
+.fa-frame-label { margin-top: 3px; font-size: 0.68rem; font-weight: 600; line-height: 1.2; white-space: nowrap; color: var(--tone); }
+.fa-frame-value {
+  max-width: 9.5em; overflow: hidden; text-align: center; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  font-size: 0.66rem; line-height: 1.25; color: var(--fg-muted); font-variant-numeric: tabular-nums;
+}
+.fa-frame-group.tone-error .fa-frame-label { font-weight: 700; }
+
+/* Explanation of the field under the pointer / focus. A fixed minimum height avoids layout jumps. */
+.fa-frame-detail {
+  margin-top: 0.5rem; padding: 0.4rem 0.55rem; min-height: 3.4rem; border-radius: var(--radius-sm);
+  background: var(--bg-sunken); font-size: 0.78rem; line-height: 1.5;
+}
+.fa-frame-detail.hint { color: var(--fg-muted); font-size: 0.74rem; }
+.fa-frame-detail:empty { display: none; }
+.fa-frame-detail-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.5rem; }
+.fa-frame-detail-label { font-weight: 700; color: var(--tone); }
+.fa-frame-detail-head code { font-family: var(--mono); font-size: 0.78rem; padding: 0.05em 0.35em; border-radius: 4px; background: var(--bg-elev); border: 1px solid var(--border); }
+.fa-frame-detail-facts { color: var(--fg-muted); font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+.fa-frame-detail-value { font-weight: 600; }
+.fa-frame-detail-note { color: var(--fg); }
+
+/* Compact variant: more bytes per line, no value line. */
+.fa-frame.compact { padding: 0.4rem 0.45rem; }
+.fa-frame.compact .fa-frame-row { gap: 0.35rem 0.15rem; }
+.fa-frame.compact .fa-frame-cell { min-width: 1.8em; min-height: 1.7em; font-size: 0.8rem; }
+.fa-frame.compact .fa-frame-label { font-size: 0.62rem; }
+.fa-frame.compact .fa-frame-detail { min-height: 2.6rem; }
+
+/* Legend chips in the same colours. */
+.fa-frame-legend { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; margin: 0.3rem 0; font-size: 0.74rem; color: var(--fg-muted); }
+.fa-frame-legend-item { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+.fa-frame-legend-item i { width: 0.8rem; height: 0.8rem; border-radius: 3px; background: var(--tone); display: inline-block; }
+
+@media (max-width: 420px) {
+  .fa-frame { padding: 0.45rem 0.4rem; }
+  .fa-frame-row { gap: 0.45rem 0.15rem; }
+  .fa-frame-cell { min-width: 1.9em; font-size: 0.84rem; }
+  .fa-frame-value { max-width: 8em; }
+}

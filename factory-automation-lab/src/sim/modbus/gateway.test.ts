@@ -211,4 +211,24 @@ describe('ModbusGateway', () => {
     expect(t.totalMs).toBeCloseTo(414.17, 1);
     expect(patient.transact(2, READ2).response!.parsed).toEqual({ kind: 'registers', fc: 3, values: [200, 201] });
   });
+
+  it('a new client is in step with a bus that has been running; an explicit send time can queue behind the port', () => {
+    const { gateway, bus } = setup({ timeoutMs: 200 });
+    for (let i = 0; i < 20; i++) bus.transact(1, READ2);   // some other master used the line first
+    const busClock = bus.nowMs;
+    expect(busClock).toBeGreaterThan(300);
+    expect(gateway.nowMs).toBe(busClock);
+    // Without a send time the request leaves when client and gateway are free: no waiting is charged.
+    const client = new ModbusTcpClient(gateway);
+    const first = client.transact(1, READ2);
+    expect(first.status).toBe('ok');
+    expect(first.startMs).toBe(busClock);
+    expect(first.totalMs).toBeLessThan(30);
+    // A request that arrives while the serial port is still busy waits for it — two SCADA clients on one gateway.
+    const other = new ModbusTcpClient(gateway);
+    const queued = other.transact(2, READ2, { atMs: first.startMs + 1 });
+    expect(queued.status).toBe('ok');
+    expect(queued.totalMs).toBeGreaterThan(first.totalMs + 15);
+    expect(queued.totalMs).toBeLessThan(2 * first.totalMs + 5);
+  });
 });
