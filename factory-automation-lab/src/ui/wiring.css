@@ -18,8 +18,8 @@
 
 /* Devices */
 .fa-bench-dev .body { fill: var(--dev-body); stroke: var(--dev-stroke); stroke-width: 1.2; }
-.fa-bench-dev .title { font-size: 13px; font-weight: 650; }
-.fa-bench-dev .sub { font-size: 11.5px; fill: var(--fg-muted); }
+.fa-bench-dev .title { font-size: 13.5px; font-weight: 650; }
+.fa-bench-dev .sub { font-size: 12px; fill: var(--fg-muted); }
 .fa-bench-dev.hl .body { stroke: var(--accent); stroke-width: 2.6; }
 .fa-bench-hot { cursor: pointer; outline: none; }
 .fa-bench-hot.press { touch-action: none; }
@@ -48,7 +48,7 @@
 .fa-bench-wire .break rect { fill: var(--sim-bg); }
 .fa-bench-wire .break path { stroke: var(--danger); stroke-width: 2.2; }
 .fa-bench-wire .wlabel {
-  font-family: var(--mono); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--sim-bg); stroke-width: 4px; stroke-linejoin: round;
+  font-family: var(--mono); font-size: 12.5px; font-weight: 600; paint-order: stroke; stroke: var(--sim-bg); stroke-width: 4px; stroke-linejoin: round;
 }
 .fa-bench.mode-wire.editable .fa-bench-wire.user { cursor: pointer; }
 .fa-bench.mode-wire.editable .fa-bench-wire.user:hover .casing { stroke: var(--accent-soft); stroke-width: 10; }
@@ -70,8 +70,8 @@
 .fa-bench-term.tone-pe { --term-c: var(--wire-pe); }
 .fa-bench-term.tone-data { --term-c: var(--wire-data); }
 .fa-bench-term:hover .ring { stroke-width: 3.4; }
-.fa-bench-term .lbl { font-size: 12.5px; font-weight: 600; dominant-baseline: central; }
-.fa-bench-term .tag { font-family: var(--mono); font-size: 11.5px; fill: var(--fg-muted); paint-order: stroke; stroke: var(--sim-bg); stroke-width: 3px; }
+.fa-bench-term .lbl { font-size: 13px; font-weight: 600; dominant-baseline: central; }
+.fa-bench-term .tag { font-family: var(--mono); font-size: 12px; fill: var(--fg-muted); paint-order: stroke; stroke: var(--sim-bg); stroke-width: 3px; }
 .fa-bench-term .halo { fill: none; stroke: var(--accent); stroke-width: 2.2; opacity: 0; pointer-events: none; }
 .fa-bench-term:focus-visible .halo { opacity: 0.95; }
 .fa-bench-term.armed .halo { opacity: 1; stroke-dasharray: 5 3.2; animation: fa-bench-spin 1.4s linear infinite; }
@@ -123,9 +123,9 @@
 .fa-wlab .d-fill-accent { fill: var(--accent); }
 .fa-wlab .d-fill-danger { fill: var(--danger); }
 .fa-wlab .d-fill-fg { fill: var(--fg); }
-.fa-wlab text.d-t { font-size: 12px; }
-.fa-wlab text.d-s { font-size: 11.5px; fill: var(--fg-muted); }
-.fa-wlab text.d-m { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.fa-wlab text.d-t { font-size: 12.5px; }
+.fa-wlab text.d-s { font-size: 12px; fill: var(--fg-muted); }
+.fa-wlab text.d-m { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
 .fa-wlab text.d-b { font-family: var(--mono); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .fa-wlab text.d-warn { fill: var(--danger); font-weight: 700; }
 .fa-wlab text.d-ok { fill: var(--ok); font-weight: 700; }

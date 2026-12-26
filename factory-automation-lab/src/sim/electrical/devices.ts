@@ -699,36 +699,110 @@ export class SolenoidValve extends Device {
   }
 }
 
+export interface LoadOptions {
+  /** Resistive load: resistance in Ω. Give either `ohms` or `amps`. */
+  ohms?: number;
+  /**
+   * Constant-current load: draws exactly this many amperes (from `+` to `-`) as long as at
+   * least `Load.DROPOUT_VOLTS` remain across it. This is the textbook assumption behind the
+   * cable formula ΔV = 2·L·I·ρ/A, so a voltage-drop exercise gives the "book" number.
+   */
+  amps?: number;
+  /** Voltage the load needs to work properly (default 19 V, i.e. 24 V − 20 %). */
+  minVolts?: number;
+  label?: string;
+  /** When true the load only works with `+` positive (default false: either polarity). */
+  polarized?: boolean;
+  /** Switched on (default true). A load that is switched off draws nothing. */
+  enabled?: boolean;
+}
+
 /**
- * Generic two-terminal load (`+`, `-`) for lessons that show a motor, heater, fan… in a
- * simplified single-line view. `active` when the voltage reaches `minVolts`.
+ * Generic 24 V consumer. Terminals `+`, `-`. Either a plain resistance (`ohms`) or a
+ * constant-current consumer (`amps`); `enabled = false` switches it off without rewiring.
  */
 export class Load extends Device {
+  /** A constant-current load stops regulating below this voltage. */
+  static readonly DROPOUT_VOLTS = 1;
+  private static readonly STARVED_OHMS = 0.05;
   readonly kind = 'load';
   readonly terminals = ['+', '-'] as const;
+  /** Resistance in Ω (resistive loads). For a constant-current load: 24 V / amps, informative only. */
   ohms: number;
+  /** Set for a constant-current load, `null` for a resistive one. */
+  constantAmps: number | null;
   minVolts: number;
   label: string;
-  /** When true the load only works with `+` positive (default false: either polarity). */
   polarized: boolean;
+  enabled: boolean;
+  private mode: 'off' | 'reg' | 'starved' = 'off';
   private _volts = 0;
+  private _amps = 0;
 
-  constructor(id: string, o: { ohms: number; minVolts?: number; label?: string; polarized?: boolean }) {
+  constructor(id: string, o: LoadOptions) {
     super(id);
-    this.ohms = o.ohms;
+    if (o.ohms === undefined && o.amps === undefined) throw new Error(`Load "${id}": give either ohms or amps`);
+    this.constantAmps = o.amps ?? null;
+    this.ohms = o.ohms ?? 24 / (o.amps as number);
     this.minVolts = o.minVolts ?? 19;
     this.label = o.label ?? id;
     this.polarized = o.polarized ?? false;
+    this.enabled = o.enabled ?? true;
   }
 
   /** Voltage from `+` to `-` in the last solution (signed). */
   get volts(): number { return this._volts; }
-  /** Current from `+` to `-` (signed). */
-  get amps(): number { return this._volts / this.ohms; }
-  get active(): boolean { return (this.polarized ? this._volts : Math.abs(this._volts)) >= this.minVolts; }
+  /** Current from `+` to `-` in the last solution (signed). */
+  get amps(): number { return this._amps; }
+  /** Switched on and supplied with at least `minVolts`. */
+  get active(): boolean {
+    if (!this.enabled) return false;
+    if (this.constantAmps !== null) return this.mode === 'reg' && this._volts >= this.minVolts;
+    return (this.polarized ? this._volts : Math.abs(this._volts)) >= this.minVolts;
+  }
+  /** A constant-current load that cannot get its current (cable too long / supply too weak). */
+  get starved(): boolean { return this.enabled && this.constantAmps !== null && this.mode === 'starved'; }
 
-  stamp(s: Stamper): void { s.resistor('+', '-', this.ohms); }
-  settle(sol: Solution): void { this._volts = this.v(sol, '+', '-'); }
+  protected stateKeys(): readonly string[] { return ['enabled', 'mode']; }
+
+  stamp(s: Stamper): void {
+    if (!this.enabled) s.resistor('+', '-', LEAK_OHMS);
+    else if (this.constantAmps === null) s.resistor('+', '-', this.ohms);
+    else if (this.mode === 'reg') s.sink('+', '-', this.constantAmps);
+    else if (this.mode === 'starved') s.drop('+', '-', Load.DROPOUT_VOLTS, Load.STARVED_OHMS);
+    else s.resistor('+', '-', LEAK_OHMS);
+  }
+
+  update(sol: Solution): boolean {
+    if (this.constantAmps === null) return false;
+    if (!this.enabled || this.constantAmps <= 0) {
+      if (this.mode === 'off') return false;
+      this.mode = 'off';
+      return true;
+    }
+    const v = this.v(sol, '+', '-');
+    if (this.mode === 'reg') {
+      if (v < Load.DROPOUT_VOLTS - EPS) { this.mode = 'starved'; return true; }
+    } else if (this.mode === 'starved') {
+      const amps = (v - Load.DROPOUT_VOLTS) / Load.STARVED_OHMS;
+      if (amps > this.constantAmps + EPS) { this.mode = 'reg'; return true; }
+      if (amps < -EPS) { this.mode = 'off'; return true; }
+    } else if (v > Load.DROPOUT_VOLTS + EPS) {
+      this.mode = 'reg';
+      return true;
+    }
+    return false;
+  }
+
+  settle(sol: Solution): void {
+    const v = this.v(sol, '+', '-');
+    this._volts = v;
+    if (!this.enabled) this._amps = v / LEAK_OHMS;
+    else if (this.constantAmps === null) this._amps = v / this.ohms;
+    else this._amps = this.mode === 'reg' ? this.constantAmps
+      : this.mode === 'starved' ? Math.max(0, (v - Load.DROPOUT_VOLTS) / Load.STARVED_OHMS)
+        : v / LEAK_OHMS;
+  }
 }
 
 // ---------------------------------------------------------------------------------------------

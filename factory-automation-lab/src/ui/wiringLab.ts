@@ -81,11 +81,14 @@ export interface LabPlacement {
   subtitle?: string;
   /**
    * Where the terminals go. Devices with all terminals on one edge accept `'left'` / `'right'`
-   * (the supply and terminal blocks also `'bottom'`); two-terminal parts accept `'inline'`
+   * (the supply also `'bottom'`, terminal blocks `'bottom'` or `'top'`); two-terminal parts accept `'inline'`
    * (default: one terminal on each side), `'left'`, `'right'` or `'bottom'`.
    */
   side?: TerminalSide | 'inline';
-  /** Mirror the drawing left ↔ right (sensors, relay, transistor output module, 4-wire transmitter). */
+  /**
+   * Mirror the drawing left ↔ right (sensors, relay, transistor output module, 4-wire
+   * transmitter); two-terminal parts swap their terminals (lamp: X1 on the right).
+   */
   flip?: boolean;
   /** May the learner operate the device (press, toggle, force outputs, step values)? Default true. */
   interactive?: boolean;
@@ -143,9 +146,12 @@ export interface WiringLabOptions {
   showBreak?: boolean;
   /** Voltage from which a net counts as "hot" (default 20). */
   hotVolts?: number;
-  /** CSS px below which the bench scrolls horizontally (default 0.82 × width). */
+  /** CSS px below which the bench scrolls horizontally (default 0.86 × width). */
   minWidth?: number;
-  /** Resistance of a wire the learner draws (default: the solver's 0.01 Ω). */
+  /**
+   * Resistance of the learner's wires: those drawn by hand and non-fixed ones created from code
+   * without an explicit `ohms` (default: the solver's 0.01 Ω).
+   */
   wireOhms?(a: string, b: string): number | undefined;
   /** Veto a connection the learner tries to make: return `true` or a zh-TW reason. */
   canConnect?(a: string, b: string): true | string;
@@ -258,7 +264,7 @@ export class LabDraw {
 // Standard drawings
 
 interface Place { top: number; side: TerminalSide | 'inline' | undefined; flip: boolean; opts: LabPlacement }
-interface Shape { w: number; h: number; terminals: BenchTerminal[]; bare?: boolean; info?: Record<string, number | boolean | string> }
+interface Shape { w: number; h: number; terminals: BenchTerminal[]; bare?: boolean; titleBottom?: boolean; info?: Record<string, number | boolean | string> }
 interface Visual { shape(d: Device, p: Place): Shape; subtitle?(d: Device): string; draw(c: LabDraw, d: Device): void }
 
 function visual<T extends Device>(v: { shape(d: T, p: Place): Shape; subtitle?(d: T): string; draw(c: LabDraw, d: T): void }): Visual {
@@ -298,7 +304,8 @@ const ABOVE_R = { lx: -9, ly: -10, anchor: 'end' } as const;
  * the line between them; otherwise both terminals share an edge and the symbol stands alone.
  * `info`: symbol centre (cx, cy) and the x range (x1..x2) its connecting line may use.
  */
-function twoTerminal(a: string, b: string, p: Place, baseW: number, bodyH: number, cyOff: number): Shape {
+function twoTerminal(a0: string, b0: string, p: Place, baseW: number, bodyH: number, cyOff: number): Shape {
+  const [a, b] = p.flip ? [b0, a0] : [a0, b0];
   const side = p.side ?? 'inline';
   const cy = p.top + cyOff;
   let w = baseW, h = p.top + bodyH, cx = baseW / 2;
@@ -677,13 +684,13 @@ const VISUALS: Record<string, Visual> = {
       const w = 160, h = p.top + 8 + 2 * P * d.channels;
       return { w, h, terminals: edge(d.terminals, side, w, h, p.top + 18), info: { right: side === 'right' } };
     },
-    subtitle: (d) => `AI ×${d.channels}・${d.mode === 'current' ? `4–20 mA（${trim(d.shuntOhms)} Ω）` : '0–10 V'}`,
+    subtitle: (d) => `AI ×${d.channels}・${d.mode === 'current' ? `4–20 mA・${trim(d.shuntOhms)} Ω` : '0–10 V'}`,
     draw(c, d) {
       const x = c.info.right === true ? 10 : 54;
       for (let i = 0; i < d.channels; i++) {
         const yc = c.top + 32 + 2 * P * i;
         c.text(x, yc - 2, d.mode === 'current' ? `${fmt(d.milliamps(i), 2)} mA` : `${fmt(d.volts(i), 2)} V`, 'd-b');
-        const bad = d.wireBreak(i) ? '斷線（< 3.6 mA）' : d.overRange(i) ? '超出範圍' : '';
+        const bad = d.wireBreak(i) ? '斷線 < 3.6 mA' : d.overRange(i) ? '超出範圍' : '';
         c.text(x, yc + 15, bad || `原始值 ${d.raw(i)}`, bad ? 'd-s d-warn' : 'd-s');
       }
     },
@@ -761,15 +768,17 @@ const VISUALS: Record<string, Visual> = {
     shape(d, p) {
       if (p.side === 'left' || p.side === 'right') {
         const w = 76, h = p.top + 36 + P * (d.ways - 1);
-        return { w, h, terminals: edge(d.terminals, p.side, w, h, p.top + 18), info: { vertical: true, x: p.side === 'left' ? 46 : w - 46 } };
+        return { w, h, terminals: edge(d.terminals, p.side, w, h, p.top + 18), info: { vertical: true, x: p.side === 'left' ? 46 : w - 46, y: 0 } };
       }
       const w = 26 + 30 * d.ways, h = p.top + 34;
-      return { w: Math.max(w, 110), h, terminals: edge(d.terminals, 'bottom', w, h, 28, 30), info: { vertical: false, x: 0 } };
+      // 'top': terminals on the upper edge (a 0 V rail under the devices it serves), title below.
+      if (p.side === 'top') return { w: Math.max(w, 110), h, terminals: edge(d.terminals, 'top', w, h, 28, 30), titleBottom: true, info: { vertical: false, x: 0, y: 31 } };
+      return { w: Math.max(w, 110), h, terminals: edge(d.terminals, 'bottom', w, h, 28, 30), info: { vertical: false, x: 0, y: h - 31 } };
     },
     draw(c, d) {
       // The jumper bar that joins all ways.
       if (c.info.vertical === true) c.line(c.info.x as number, c.top + 18, c.info.x as number, c.top + 18 + P * (d.ways - 1), 'd-line d-accent').setAttribute('style', 'stroke-width:4');
-      else c.line(28, c.h - 31, 28 + 30 * (d.ways - 1), c.h - 31, 'd-line d-accent').setAttribute('style', 'stroke-width:4');
+      else c.line(28, c.info.y as number, 28 + 30 * (d.ways - 1), c.info.y as number, 'd-line d-accent').setAttribute('style', 'stroke-width:4');
     },
   }),
 };
@@ -885,7 +894,7 @@ export class WiringLab {
         if (change.type === 'add') {
           // Re-create the wire through the normal path so bench and circuit share one id.
           this.bench.removeWire(change.wire.id);
-          this.batch(() => { this.wire(change.wire.a, change.wire.b, { ohms: opts.wireOhms?.(change.wire.a, change.wire.b) }); });
+          this.batch(() => { this.wire(change.wire.a, change.wire.b); });
         } else {
           this.circuit.disconnect(change.wire.id);
           this.forgetWire(change.wire.id);
@@ -947,7 +956,7 @@ export class WiringLab {
     const rec: Rec = { device, opts: place, title, visual, shape, top, html: null, pending: null };
     this.recs.set(device.id, rec);
     this.bench.addDevice({
-      id: device.id, title, subtitle, x: place.x, y: place.y, w: shape.w, h: shape.h, kind: device.kind, terminals, bare: shape.bare,
+      id: device.id, title, subtitle, x: place.x, y: place.y, w: shape.w, h: shape.h, kind: device.kind, terminals, bare: shape.bare, titleBottom: shape.titleBottom,
       render: (g, bench) => {
         const p = rec.pending;
         if (!p) return;
@@ -983,7 +992,9 @@ export class WiringLab {
    * (but `unwire()` works on them at any time).
    */
   wire(a: string, b: string, o: Omit<LabWireSpec, 'a' | 'b'> = {}): string {
-    const w = this.circuit.connect(a, b, { id: o.id, ohms: o.ohms, broken: o.broken, tag: o.fixed ? 'fixed' : 'user' });
+    // Wires that stand for the learner's own (answer wiring, restored scenes) get the same resistance as drawn ones.
+    const ohms = o.ohms ?? (o.fixed ? undefined : this.opts.wireOhms?.(a, b));
+    const w = this.circuit.connect(a, b, { id: o.id, ohms, broken: o.broken, tag: o.fixed ? 'fixed' : 'user' });
     try {
       this.bench.addWire(a, b, { id: w.id, fixed: !!o.fixed, color: o.color });
     } catch (e) {
@@ -1244,7 +1255,7 @@ export class WiringLab {
     const bench = this.bench;
     for (const w of this.circuit.wires) {
       const fa = sol.isFloating(w.a), fb = sol.isFloating(w.b);
-      const va = sol.voltage(w.a), vb = sol.voltage(w.b);
+      const va = sol.localVoltage(w.a), vb = sol.localVoltage(w.b);
       // A wire with one dead end (broken, or very high resistance) takes the colour of the live end.
       const volts = fa ? vb : fb || w.broken ? va : (va + vb) / 2;
       const amps = sol.wireCurrent(w.id);
@@ -1258,7 +1269,7 @@ export class WiringLab {
         label: clamped ? ampsText(mag) : '',
       });
     }
-    for (const ref of this.circuit.terminals) bench.setTerminalStyle(ref, { tone: this.tone(sol.voltage(ref), sol.isFloating(ref)) });
+    for (const ref of this.circuit.terminals) bench.setTerminalStyle(ref, { tone: this.tone(sol.localVoltage(ref), sol.isFloating(ref)) });
     for (const rec of this.recs.values()) this.paintDevice(rec, sol);
     this.paintStatus(sol);
   }

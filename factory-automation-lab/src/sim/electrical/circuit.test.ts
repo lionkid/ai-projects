@@ -371,4 +371,28 @@ describe('Circuit: state iteration', () => {
     expect(sol.iterations).toBe(5);
     expect(sol.converged).toBe(true);
   });
+  it('localVoltage: an unbonded second supply is measured from its own 0 V', () => {
+    const c = new Circuit();
+    c.addDevice(new PowerSupply('g1'));
+    c.addDevice(new PowerSupply('g2'));
+    const h = c.addDevice(new Lamp('h1'));
+    c.connect('g2.L+', 'h1.X1');
+    c.connect('h1.X2', 'g2.M');
+    let sol = c.solve();
+    // Electrically complete: the lamp is on its own supply…
+    expect(h.lit).toBe(true);
+    expect(sol.voltageBetween('g2.L+', 'g2.M')).toBeCloseTo(24, 1);
+    expect(sol.isFloating('g2.L+')).toBe(false);
+    // …but against g1.M the island has no defined potential (only GMIN holds it somewhere).
+    expect(Math.abs(sol.voltage('g2.M'))).toBeGreaterThan(1);
+    expect(sol.localVoltage('g2.M')).toBe(0);
+    expect(sol.localVoltage('g2.L+')).toBeCloseTo(24, 1);
+    expect(sol.localVoltage('h1.X1')).toBeCloseTo(24, 1);
+    expect(sol.localVoltage('g1.L+')).toBeCloseTo(24, 6);
+    // Bond the two 0 V rails: one island, local and absolute voltages agree.
+    c.connect('g1.M', 'g2.M');
+    sol = c.solve();
+    expect(sol.voltage('g2.L+')).toBeCloseTo(24, 1);
+    expect(sol.localVoltage('g2.L+')).toBe(sol.voltage('g2.L+'));
+  });
 });

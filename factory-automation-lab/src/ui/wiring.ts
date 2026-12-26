@@ -76,6 +76,8 @@ export interface BenchDevice {
   onClick?(): void;
   /** Do not draw the standard body and header: `render` draws everything. */
   bare?: boolean;
+  /** Put the title at the bottom edge instead of the top (for devices with terminals on top). */
+  titleBottom?: boolean;
 }
 
 export interface BenchWire {
@@ -122,7 +124,7 @@ export interface WiringBenchOptions {
   height: number;
   /** May the learner add and remove wires? Default true. */
   editable?: boolean;
-  /** CSS px below which the bench scrolls horizontally instead of shrinking (default 0.82 × width). */
+  /** CSS px below which the bench scrolls horizontally instead of shrinking (default 0.86 × width). */
   minWidth?: number;
   /** Show the line of contextual help under the bench (default true). */
   hint?: boolean;
@@ -250,7 +252,7 @@ export class WiringBench {
       class: 'fa-bench fa-surface mode-wire', viewBox: `0 0 ${opts.width} ${opts.height}`,
       role: 'group', 'aria-label': opts.label ?? '接線工作台',
     });
-    this.svg.style.minWidth = `${Math.round(opts.minWidth ?? opts.width * 0.82)}px`;
+    this.svg.style.minWidth = `${Math.round(opts.minWidth ?? opts.width * 0.86)}px`;
     this.svg.style.maxWidth = `${Math.round(opts.width * 1.25)}px`;
     this.svg.classList.toggle('editable', this._editable);
 
@@ -311,8 +313,9 @@ export class WiringBench {
     let subEl: SVGTextElement | null = null;
     if (!spec.bare) {
       g.appendChild(node('rect', { class: 'body', x: 0, y: 0, width: spec.w, height: spec.h, rx: 8 }));
-      titleEl = node('text', { class: 'title', x: 9, y: 16.5 }, spec.title);
-      subEl = node('text', { class: 'sub', x: 9, y: 31 }, spec.subtitle ?? '');
+      const ty = spec.titleBottom ? spec.h - (spec.subtitle ? 21 : 7.5) : 16.5;
+      titleEl = node('text', { class: 'title', x: 9, y: ty }, spec.title);
+      subEl = node('text', { class: 'sub', x: 9, y: ty + 14.5 }, spec.subtitle ?? '');
       g.append(titleEl, subEl);
     }
     const art = node('g', { class: 'fa-bench-art' });
@@ -626,10 +629,23 @@ export class WiringBench {
     rec.labelEl.style.display = style.label ? '' : 'none';
     if (rec.labelEl.textContent !== style.label) rec.labelEl.textContent = style.label;
     // Keep the label clear of the arrow / break mark: above a flat wire, beside a steep one.
+    // …and inside the bench: next to the right or top edge it moves to the other side.
     const steep = Math.abs(Math.sin((geo.angle * Math.PI) / 180)) > 0.7;
-    rec.labelEl.setAttribute('x', String(r1(geo.mx + (steep ? 11 : 0))));
-    rec.labelEl.setAttribute('y', String(r1(geo.my + (steep ? 4 : -11))));
-    rec.labelEl.setAttribute('text-anchor', steep ? 'start' : 'middle');
+    const len = style.label.length * 7.5;
+    let x = geo.mx, y = geo.my - 14;
+    let anchor = 'middle';
+    if (steep) {
+      const left = geo.mx + 15 + len > this.width - 3;
+      x = geo.mx + (left ? -15 : 15);
+      y = geo.my + 4;
+      anchor = left ? 'end' : 'start';
+    } else {
+      x = Math.min(Math.max(geo.mx, len / 2 + 3), this.width - len / 2 - 3);
+      if (y < 13) y = geo.my + 23;
+    }
+    rec.labelEl.setAttribute('x', String(r1(x)));
+    rec.labelEl.setAttribute('y', String(r1(y)));
+    rec.labelEl.setAttribute('text-anchor', anchor);
   }
 
   private syncWireFocus(rec: WireRec): void {
@@ -882,35 +898,50 @@ export class WiringBench {
 
   private makeProbe(color: 'red' | 'black'): SVGGElement {
     const g = node('g', { class: `fa-bench-probe ${color}` });
-    g.append(
-      node('path', { class: 'outline', d: 'M0,0 L10,-17 M10,-17 L19,-33' }),
-      node('path', { class: 'tip', d: 'M0,0 L10,-17' }),
-      node('path', { class: 'handle', d: 'M10,-17 L19,-33' }),
-      node('text', { x: 24, y: -31 }, color === 'red' ? '＋' : '－'),
-    );
+    g.append(node('path', { class: 'outline' }), node('path', { class: 'tip' }), node('path', { class: 'handle' }), node('text', { 'text-anchor': 'middle' }, color === 'red' ? '＋' : '－'));
     return g;
   }
 
+  /**
+   * Probes point away from the device body (outward from the terminal's side) and lean to one
+   * side, so they cover neither the terminal label (inside the body) nor the wire that leaves
+   * straight out. Two probes on neighbouring terminals lean apart; near an edge of the bench a
+   * probe leans back into view. Default lean: red up / left, black down / right.
+   */
   private paintProbes(): void {
+    const LEAN = (38 * Math.PI) / 180, TIP = 16, END = 37, SIGN = 48, NEAR = 64, EDGE = 44;
+    const { red, black } = this.probeState;
     for (const color of ['red', 'black'] as const) {
       const ref = this.probeState[color];
       const t = ref !== null ? this.terms.get(ref) : undefined;
       const g = this.probeEls[color];
       g.style.display = t ? '' : 'none';
       if (!t) continue;
-      // Red leans right, black leans left; near the top edge both point downwards.
-      const sx = color === 'red' ? 1 : -1;
-      const sy = t.y < 46 ? -1 : 1;
-      g.setAttribute('transform', `translate(${r1(t.x)},${r1(t.y)}) scale(${sx},${sy})`);
+      const otherRef = color === 'red' ? black : red;
+      const other = otherRef !== null && otherRef !== ref ? this.terms.get(otherRef) : undefined;
+      const [ox, oy] = DIRS[t.spec.side];
+      const vertical = ox !== 0; // left/right terminal: the probe leans up or down
+      const pos = vertical ? t.y : t.x, size = vertical ? this.height : this.width;
+      let lean = color === 'red' ? -1 : 1;
+      const otherPos = other ? (vertical ? other.y : other.x) : pos;
+      if (other && Math.hypot(other.x - t.x, other.y - t.y) < NEAR && otherPos !== pos) lean = pos < otherPos ? -1 : 1;
+      else if (pos < EDGE) lean = 1;
+      else if (pos > size - EDGE) lean = -1;
+      const c = Math.cos(LEAN), k = Math.sin(LEAN) * lean;
+      const dx = vertical ? ox * c : k, dy = vertical ? k : oy * c;
+      const at = (d: number): string => `${r1(dx * d)},${r1(dy * d)}`;
+      g.setAttribute('transform', `translate(${r1(t.x)},${r1(t.y)})`);
+      const [outline, tip, handle] = Array.from(g.querySelectorAll('path'));
+      outline.setAttribute('d', `M0,0 L${at(END)}`);
+      tip.setAttribute('d', `M0,0 L${at(TIP)}`);
+      handle.setAttribute('d', `M${at(TIP)} L${at(END)}`);
       const text = g.querySelector('text')!;
-      text.setAttribute('transform', `scale(${sx},${sy})`);
-      text.setAttribute('x', String(sx * 24));
-      text.setAttribute('y', String(sy * -31 + (sy < 0 ? 9 : 0)));
-      text.setAttribute('text-anchor', sx > 0 ? 'start' : 'end');
+      text.setAttribute('x', String(r1(dx * SIGN)));
+      text.setAttribute('y', String(r1(dy * SIGN + 4.5)));
     }
     for (const t of this.terms.values()) {
-      t.g.classList.toggle('probe-red', t.ref === this.probeState.red);
-      t.g.classList.toggle('probe-black', t.ref === this.probeState.black);
+      t.g.classList.toggle('probe-red', t.ref === red);
+      t.g.classList.toggle('probe-black', t.ref === black);
     }
   }
 

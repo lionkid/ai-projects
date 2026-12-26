@@ -545,6 +545,75 @@ describe('loads', () => {
     m.polarized = false;
     expect(m.active).toBe(true);
   });
+
+  it('generic load: can be switched off without rewiring', () => {
+    const { c, psu } = rig();
+    const m = c.addDevice(new Load('m1', { ohms: 48 }));
+    c.connect('psu.L+', 'm1.+');
+    c.connect('m1.-', 'psu.M');
+    c.solve();
+    expect(m.amps).toBeCloseTo(0.5, 2);
+    m.enabled = false;
+    c.solve();
+    expect(m.active).toBe(false);
+    expect(m.amps).toBeCloseTo(0, 4);
+    expect(psu.amps).toBeCloseTo(0, 4);
+    expect(m.volts).toBeCloseTo(24, 2); // the voltage is still there, only the consumer is off
+    expect(() => new Load('bad', {})).toThrow(/ohms or amps/);
+  });
+
+  it('constant-current load reproduces the textbook cable drop ΔV = 2·L·I·ρ/A', () => {
+    const { c } = rig();
+    const m = c.addDevice(new Load('m1', { amps: 2 }));
+    // 60 m of 0.75 mm² copper each way: 0.0175 · 60 / 0.75 = 1.4 Ω per conductor.
+    c.connect('psu.L+', 'm1.+', { ohms: wireOhms(60, 0.75) });
+    c.connect('m1.-', 'psu.M', { ohms: wireOhms(60, 0.75) });
+    const sol = c.solve();
+    expect(sol.converged).toBe(true);
+    expect(m.amps).toBe(2);
+    // 2 · 1.4 Ω · 2 A = 5.6 V lost in the cable, whatever the supply's own regulation does.
+    expect(sol.voltageBetween('psu.L+', 'psu.M') - m.volts).toBeCloseTo(5.6, 6);
+    expect(m.volts).toBeCloseTo(24 - 0.05 * 2 - 5.6, 6); // 18.3 V: below the 19 V the load needs
+    expect(m.active).toBe(false);
+    expect(m.starved).toBe(false);
+    // 2.5 mm² instead: 2 · 0.42 Ω · 2 A = 1.68 V.
+    for (const w of c.wires) c.setWireOhms(w.id, wireOhms(60, 2.5));
+    c.solve();
+    expect(m.volts).toBeCloseTo(24 - 0.1 - 1.68, 6);
+    expect(m.active).toBe(true);
+    m.enabled = false;
+    c.solve();
+    expect(m.amps).toBeCloseTo(0, 4);
+    expect(m.active).toBe(false);
+  });
+
+  it('constant-current load: starved by too much cable, nothing with reversed polarity', () => {
+    const { c } = rig();
+    const m = c.addDevice(new Load('m1', { amps: 2 }));
+    const a = c.connect('psu.L+', 'm1.+', { ohms: 6 });
+    const b = c.connect('m1.-', 'psu.M', { ohms: 6 });
+    let sol = c.solve();
+    // 2 A would need 24 V in the cable alone; what flows is (24 − 1) / (12 + 0.05 + 0.05).
+    expect(sol.converged).toBe(true);
+    expect(m.starved).toBe(true);
+    expect(m.amps).toBeCloseTo(23 / 12.1, 6);
+    expect(m.volts).toBeCloseTo(1 + (23 / 12.1) * 0.05, 6);
+    expect(m.active).toBe(false);
+    c.setWireOhms(a.id, 0.5);
+    c.setWireOhms(b.id, 0.5);
+    c.solve();
+    expect(m.starved).toBe(false);
+    expect(m.amps).toBe(2);
+    expect(m.volts).toBeCloseTo(24 - 0.1 - 2, 6);
+    c.disconnect(a.id);
+    c.disconnect(b.id);
+    c.connect('psu.L+', 'm1.-');
+    c.connect('m1.+', 'psu.M');
+    sol = c.solve();
+    expect(sol.converged).toBe(true);
+    expect(Math.abs(m.amps)).toBeLessThan(1e-4);
+    expect(m.active).toBe(false);
+  });
 });
 
 describe('digital I/O modules', () => {

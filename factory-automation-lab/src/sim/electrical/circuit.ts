@@ -399,6 +399,7 @@ export class Solution {
   private netList: CircuitNet[] | null = null;
   private netByTerminal: Map<string, CircuitNet> | null = null;
   private floatingNode: Uint8Array | null = null;
+  private islandOffset: Float64Array | null = null;
 
   /** @internal Built by `Circuit`; lesson code never constructs a Solution. */
   constructor(
@@ -411,6 +412,7 @@ export class Solution {
     private readonly seedNodes: readonly number[],
     private readonly refNode: number,
     private readonly bridgePairs: readonly (readonly [string, string])[] = [],
+    private readonly localRefNodes: readonly number[] = [],
   ) {}
 
   private nodeOf(ref: string): number {
@@ -474,6 +476,20 @@ export class Solution {
     return this.floatingNode![this.nodeOf(ref)] === 1;
   }
 
+  /**
+   * Voltage relative to the 0 V of the terminal's own "island". Circuits normally have one
+   * island and this equals `voltage()`. A part that has its own source but no conductive
+   * connection to the reference (a second, unbonded power supply; the auxiliary supply of a
+   * drive) has no defined potential against the reference, yet inside it "+24 V" and "0 V" are
+   * perfectly meaningful: this method measures from that island's own reference terminal (the
+   * first `Device.referenceTerminal` found in it). The wiring lab colours wires with it.
+   */
+  localVoltage(ref: string): number {
+    if (!this.islandOffset) this.buildFloating();
+    const i = this.nodeOf(ref);
+    return this.volts[i] - this.islandOffset![i];
+  }
+
   /** Convenience for lesson checks: `sol.hasWarning('psu-overload')`. */
   hasWarning(code: string, deviceId?: string): boolean {
     return this.warnings.some((w) => w.code === code && (deviceId === undefined || w.deviceId === deviceId));
@@ -493,6 +509,13 @@ export class Solution {
     const out = new Uint8Array(n);
     for (let i = 0; i < n; i++) out[i] = driven[find(i)] ? 0 : 1;
     this.floatingNode = out;
+    // Islands without a conductive path to the reference measure from their own 0 V terminal.
+    const offsetOf = new Map<number, number>();
+    if (this.refNode >= 0) offsetOf.set(find(this.refNode), 0);
+    for (const c of this.localRefNodes) { const r = find(c); if (!offsetOf.has(r)) offsetOf.set(r, this.volts[c]); }
+    const offset = new Float64Array(n);
+    for (let i = 0; i < n; i++) offset[i] = offsetOf.get(find(i)) ?? 0;
+    this.islandOffset = offset;
   }
 
   private buildNets(): void {
@@ -833,6 +856,11 @@ export class Circuit {
     for (let i = 0; i < nodes; i++) { const m = mi(i); volts[i] = m < 0 ? 0 : b[m]; }
     // The assembler lives for one solve() call and its lists are only rewritten by the next pass,
     // by which time the previous Solution is no longer used: sharing them is safe.
-    return new Solution(asm.index, volts, this.wireList, terminalList, asm.ea, asm.eb, asm.seeds, ref, bridges);
+    const localRefs: number[] = [];
+    for (const d of this.devs) {
+      const i = d.referenceTerminal !== undefined ? asm.index.get(`${d.id}.${d.referenceTerminal}`) : undefined;
+      if (i !== undefined) localRefs.push(i);
+    }
+    return new Solution(asm.index, volts, this.wireList, terminalList, asm.ea, asm.eb, asm.seeds, ref, bridges, localRefs);
   }
 }
