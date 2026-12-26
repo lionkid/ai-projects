@@ -127,7 +127,7 @@ export function isDottedQuad(v: string): boolean {
 /** Text field that only accepts an IPv4 dotted quad such as `192.168.1.10`. */
 export function ipField(parent: HTMLElement, o: Omit<TextFieldOpts, 'validate' | 'mono'> & { allowEmpty?: boolean }): FieldHandle<string> {
   return textField(parent, {
-    width: '15ch', placeholder: '0.0.0.0', maxLength: 15, ...o, mono: true,
+    width: '18ch', placeholder: '0.0.0.0', maxLength: 15, ...o, mono: true,
     validate: (v) => (v === '' && o.allowEmpty ? null : isDottedQuad(v) ? null : '格式應為 a.b.c.d，每段 0–255'),
   });
 }

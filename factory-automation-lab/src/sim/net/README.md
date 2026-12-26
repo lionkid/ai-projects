@@ -180,7 +180,7 @@ job.rttMs; job.detail; job.stage;                // stage of a timeout: 'arp' | 
 captures and on the moving frame in `NetDiagram` (`TCP 192.168.10.200:49152 → 192.168.10.10:502 Modbus FC03`).
 `refused` = the host is there but nothing listens on the port (TCP reset; UDP: ICMP port unreachable);
 `timeout` = nobody there, a firewall dropped it, or the answer could not get back.
-`unlisten(proto, port)`, `listening` (`['tcp/502']`).
+`unlisten(proto, port)`, `listening` (`['tcp:502']`).
 
 **Packet capture** (promiscuous: everything that reaches the host, whoever it is addressed to)
 
@@ -358,6 +358,20 @@ least 22 CSS px at the smallest scale (cables have a 28-unit wide invisible hit 
 follow `prefers-reduced-motion`: with reduced motion (or a hidden / detached diagram) `animate` and
 `playTrace` complete instantly and still report every event, so task logic never depends on animation.
 
+**Selectors for Playwright / smoke checks** (scope them to one diagram: `page.locator('.fa-netdiag').nth(0).locator(…)`)
+
+| Selector | What |
+|---|---|
+| `.fa-netdiag-box` / `svg.fa-netdiag.fa-surface` | Scroll container / the drawing (`role="group"`, `aria-label` = `ariaLabel`) |
+| `[data-node="plc1"]` | A device (`.fa-netdiag__node`, `.is-icon` or `.is-chassis`). State classes: `.is-selected`, `.is-off`, `.is-pending`. Click it, or `focus()` + Enter |
+| `[data-node="sw1"] [data-port="3"]` | A port box. `.is-on` = link LED lit, `.is-blocked` = amber LED, `.is-free` = no cable, `.is-pending` = first end of a cable being plugged |
+| `[data-link="L2"]` | A cable. `.is-ethernet` `.is-fiber` `.is-serial` `.is-wireless`; `.is-up` `.is-down` `.is-blocked` `.is-active`; `.is-selected`. Click the middle of `[data-link="L2"] .fa-netdiag__linkline`, or `focus()` + Space |
+| `[data-link="ring3"] .fa-netdiag__block`, `.fa-netdiag__break`, `.fa-netdiag__linklabel` | The ⊘ marker, the break mark, the label of a cable |
+| `.fa-netdiag__pkt` | A frame in flight (count them mid-animation; none are left when `playTrace` has resolved) |
+| `.fa-netdiag__drop`, `.fa-netdiag__pulse` | ✕ marks of dropped frames; the pulse on a device that accepted a frame |
+| `.fa-netdiag__badge`, `.fa-netdiag__status.is-st-ok` (`-warn` `-error` `-off`) | Badges and status dots (drawn in a layer above the cables, not inside the node group) |
+| `.fa-netdiag__zone`, `.fa-netdiag__rubber` | Zones; the rubber-band line while a cable is being plugged |
+
 **Cabling mode** (`connectable: true`): free port boxes get a dashed outline and become buttons. The
 learner clicks a free port, then another free port or a device without port boxes; Escape cancels.
 `onConnect(a, b)` receives the two endpoints; **the diagram does not add the cable**. The lesson
@@ -441,7 +455,7 @@ Check the **simulation**, never the drawing.
 | "Cable the devices to the switch" | `net.probeBroadcast('eng1').reached.includes('plc1')` (no frames, no time) |
 | "Put the cameras in VLAN 20, separate from the PLCs" | `!net.probeBroadcast('cam1').reached.includes('plc1')` and `sw.portConfig(5).pvid === 20` |
 | "Configure the trunk" | `sw.portConfig(8).mode === 'trunk'` and a ping between two hosts of the same VLAN on different switches is `ok` |
-| "Mirror the PLC port to the laptop" | `sw.mirror?.destination === 8`; after some traffic `laptop.capture.frames.some((f) => f.type === 'ipv4' && f.frame.payload.dport === 502)` |
+| "Mirror the PLC port to the laptop" | `sw.mirror?.destination === 8`; after some traffic `laptop.capture.frames.some((f) => f.frame.type === 'ipv4' && f.frame.payload.dport === 502)` |
 | "Allow Modbus TCP from the office, block the rest" | `r.evaluate({ src: '10.20.0.50', dst: '192.168.10.10', proto: 'tcp', dport: 502 }).action === 'allow'` and `r.evaluate({ …, dport: 80 }).action === 'deny'`; or really send: `request(…).status` is `ok` / `timeout`, `r.firewall.rules[i].hits` |
 | "Open the service" | `job.status === 'ok'`; `refused` means the port is closed, `timeout` that nothing came back |
 | "No loop" / "there is a loop" | `findForwardingLoop(net) === null`, `net.probeBroadcast('sw1').loop`, after traffic `net.stats.storm` |
@@ -466,18 +480,18 @@ All rows are covered by unit tests.
 | Mask too narrow on one side (`/25`) | That side: no route to neighbours in the other half. The other side: timeout | `no-route` / `timeout` |
 | Target address not in use (same subnet) | "Host unreachable" after the ARP wait (1 s) | `unreachable`, `code: 'host-unreachable'`, `from` = own address |
 | Duplicate IP address | Both devices notice at once; other devices reach sometimes one, sometimes the other | `host.ipConflict` on both; `ip-conflict` trace events; ARP caches of others flip (`arp-update` with `oldMac`) |
-| Host without an IP address | Does not answer ARP, cannot ping | `iface().configured === false`; `no-ip` |
+| Host without an IP address | Does not answer ARP (others: unreachable), cannot ping (`no-route`) | `iface().configured === false`; `ignore` with `no-ip` |
 | Far host has no gateway (path through a router) | Request arrives, the answer cannot return: timeout | `timeout`; drop `no-route` at the far host |
 | Router has no route / no route back | "Network unreachable" from the router / timeout | `unreachable`, `code: 'net-unreachable'`, `from` = router; or `timeout` |
 | Absent host behind a router | Timeout (the router's ARP stays unanswered) | drop `arp-timeout` at the router; `request` → `timeout`, `stage: 'connect'` |
 | Cable unplugged | Link LEDs off, "host unreachable" | `host.linkUp()` false, `link.operational` false, drop `link-down` |
 | Device without power | Its link goes down; a sender with a cached MAC address sees timeouts | `powered = false`; `link.up` true but `operational` false |
 | Access ports in different VLANs | ARP is never answered: unreachable | `probeBroadcast().reached` does not contain the peer |
-| VLAN missing from the trunk's allowed list | That VLAN is cut between the switches, the others work | drop at the trunk port (`vlan-mismatch` / `no-egress`) |
+| VLAN missing from the trunk's allowed list | That VLAN is cut between the switches, the others work: unreachable | drop `no-egress` at the switch that cannot pass the VLAN on |
 | Native VLAN differs at the two ends of a trunk | Two VLANs are joined: devices that should be separate see each other | `probeBroadcast` reaches the other VLAN |
-| One end trunk, other end access | Tagged frames are discarded at the access port | drop `vlan-mismatch` |
+| One end trunk, other end access | Tagged frames are discarded at the access port: unreachable | drop `vlan-mismatch` at the access port |
 | Host plugged into a trunk port | Cannot use the tagged VLANs | — |
-| Laptop on the mirror destination port tries to communicate | Nothing: the port only carries copies | drop `mirror-port` |
+| Laptop on the mirror destination port tries to communicate | Nothing gets through: the port only carries copies | drop `mirror-port` at the switch; the laptop's ping is `unreachable` |
 | Loop without redundancy protocol | Works until the first broadcast, then everything stops | `net.stats.storm`, `storm` trace event, switches `congested`, cyclic connections trip |
 | Ring without a manager / with two managers | Loop (storm) / a stretch of the ring is cut off | `ring.status.issues`: `no-manager` / `multiple-managers` |
 | Watchdog shorter than the redundancy recovery time | I/O connection drops at every ring failure, outputs go to the safe state, reconnects about 1 s later | `io.failure === 'watchdog'`, `io.deviceState === 'safe'`, `simulateFailover().watchdogTripped` |
