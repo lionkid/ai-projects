@@ -14,6 +14,10 @@
  *    `Canvas2D` triggers that redraw itself).
  *  - All functions are stateless and cheap enough to call every frame. Animation is driven by
  *    the caller through the `angle` / `phase` / `beltPhase` arguments.
+ *  - Layout: symbols, tags and labels keep their pixel size, so on a narrow canvas they take a
+ *    larger share of the world. Leave room around them, check the scene at 360 px width, and
+ *    where something must sit a fixed number of pixels from a scaled object (a tag under a
+ *    conveyor), convert with the scale: `const px = 1 / cv.scale; drawTag(cv, { y: -60 * px, … })`.
  *
  * ```ts
  * const scene = new ProcessScene(host, {
@@ -121,8 +125,10 @@ export interface TankGraphic {
   h: number;
   /** Fill level 0…1 (fraction of the height), e.g. `tank.fill`. */
   level: number;
-  /** Tag drawn above the tank, e.g. 'T-101'. */
+  /** Tag of the tank, e.g. 'T-101'. */
   label?: string;
+  /** Where the tag goes: above the top-left corner (default) or below the bottom-left corner. */
+  labelPos?: 'top' | 'bottom';
   /** Liquid colour: CSS colour or custom property. Default `--series-6`. */
   liquid?: string;
   /** Level switches on the right wall; `at` is 0…1 up the wall. A switch that is on shows green. */
@@ -196,7 +202,10 @@ export function drawTank(cv: Canvas2D, o: TankGraphic): void {
     c.beginPath(); c.roundRect(x0 + w + 4, y - 4.5, 9, 9, 2); c.fill(); c.stroke();
     if (sw.label) text(c, p, sw.label, x0 + w + 17, y, { align: 'left', color: sw.on ? p.fg : p.muted });
   }
-  if (o.label) text(c, p, o.label, x0 + 1, yt - 5, { align: 'left', baseline: 'bottom', size: 12, color: p.fg });
+  if (o.label) {
+    if (o.labelPos === 'bottom') text(c, p, o.label, x0 + 1, yb + 6, { align: 'left', baseline: 'top', size: 12, color: p.fg });
+    else text(c, p, o.label, x0 + 1, yt - 5, { align: 'left', baseline: 'bottom', size: 12, color: p.fg });
+  }
   c.restore();
 }
 
@@ -579,6 +588,8 @@ export interface GaugeGraphic {
   value: number;
   min: number;
   max: number;
+  /** Unit, shown under the value (in the caption on dials smaller than about 76 px). */
+  /** Unit, shown under the value (in the caption on dials smaller than about 76 px across). */
   unit?: string;
   /** Caption under the dial. */
   label?: string;
@@ -614,19 +625,26 @@ export function drawGauge(cv: Canvas2D, o: GaugeGraphic): void {
     c.moveTo(x + Math.cos(t) * r0, y + Math.sin(t) * r0); c.lineTo(x + Math.cos(t) * r1, y + Math.sin(t) * r1);
   }
   c.stroke();
+  // Value under the hub (the needle is drawn over it). The unit sits below the value on dials that
+  // have the room, and moves into the caption on small ones; tiny dials show everything in the caption.
+  const shown = Number.isFinite(o.value) ? o.value.toFixed(o.digits ?? 1) : '–';
+  const inside = R >= 20, unitInside = R >= 38;
+  if (inside) text(c, p, shown, x, y + R * 0.42, { mono: true, bold: true, size: unitInside ? 12 : 11, color: p.fg });
+  if (unitInside && o.unit) text(c, p, o.unit, x, y + R * 0.42 + 12.5);
   const t = Number.isFinite(o.value) ? ang(o.value) : A0;
   c.strokeStyle = p.fg; c.lineWidth = 2; c.lineCap = 'round';
   c.beginPath(); c.moveTo(x - Math.cos(t) * R * 0.12, y - Math.sin(t) * R * 0.12); c.lineTo(x + Math.cos(t) * R * 0.66, y + Math.sin(t) * R * 0.66); c.stroke();
   c.fillStyle = p.fg; c.beginPath(); c.arc(x, y, Math.max(2, R * 0.07), 0, Math.PI * 2); c.fill();
   c.restore();
-  const shown = Number.isFinite(o.value) ? o.value.toFixed(o.digits ?? 1) : '–';
-  text(c, p, o.unit ? `${shown} ${o.unit}` : shown, x, y + R * 0.52, { mono: true, bold: true, size: R >= 34 ? 12 : 11, color: p.fg });
-  if (R >= 30) {
-    const lr = rt - band / 2 - 9;
-    text(c, p, String(o.min), x + Math.cos(A0) * lr, y + Math.sin(A0) * lr - 3, { size: 11 });
-    text(c, p, String(o.max), x + Math.cos(A0 + SWEEP) * lr, y + Math.sin(A0 + SWEEP) * lr - 3, { size: 11 });
+  if (R >= 30) {                       // scale ends, outside the dial so that nothing overlaps
+    const lx = R * 0.72 + 5, ly = R * 0.72 + 7;
+    text(c, p, String(o.min), x - lx, y + ly, { align: 'right' });
+    text(c, p, String(o.max), x + lx, y + ly, { align: 'left' });
   }
-  if (o.label) text(c, p, o.label, x, y + R + 5, { baseline: 'top' });
+  const caption = unitInside ? o.label
+    : inside ? (o.unit ? (o.label ? `${o.label} (${o.unit})` : o.unit) : o.label)
+      : [o.label, o.unit ? `${shown} ${o.unit}` : shown].filter(Boolean).join(' ');
+  if (caption) text(c, p, caption, x, y + R + 6, { baseline: 'top' });
 }
 
 export interface SensorBeamGraphic {
@@ -759,6 +777,7 @@ export interface ConveyorGraphic {
   running?: boolean;
   /** Draw legs under the frame. Default true. */
   legs?: boolean;
+  /** Caption under the infeed end. */
   label?: string;
 }
 
@@ -852,13 +871,25 @@ export function drawConveyor(cv: Canvas2D, o: ConveyorGraphic): void {
   for (let m = wrap01((o.beltPhase * s) / pitch) * pitch; m < L; m += pitch) { c.moveTo(px(m, 0), py(0, 0)); c.lineTo(px(m, 1), py(1, 0)); }
   c.stroke(); c.restore();
 
-  // Everything standing on the belt, painted from the infeed end towards the discharge end
-  // (the viewer looks from the right, so what is further right hides what is further left).
+  // Pusher cylinders stand behind the belt: nothing on the belt can be hidden by them.
+  for (const pu of pushers) {
+    const u = pu.x * s, zc = hItem * 0.5;
+    c.save();
+    c.lineCap = 'butt'; c.strokeStyle = p.line; c.lineWidth = 11 * k;
+    c.beginPath(); c.moveTo(px(u, 1.3), py(1.3, zc)); c.lineTo(px(u, 2.05), py(2.05, zc)); c.stroke();
+    c.strokeStyle = p.body; c.lineWidth = 11 * k - 2.5;
+    c.beginPath(); c.moveTo(px(u, 1.33), py(1.33, zc)); c.lineTo(px(u, 2.02), py(2.02, zc)); c.stroke();
+    c.restore();
+  }
+
+  // Everything standing on the belt, painted from the infeed end towards the discharge end: depth
+  // is drawn towards the upper right, so of two things at the same depth the right one is in front.
+  // A retracted pusher plate is behind the whole belt and is therefore painted first.
   type Entry = { key: number; kind: 0 | 1 | 2 | 3; i: number };       // 0 beam, 1 stopper, 2 pusher, 3 item
   const list: Entry[] = [];
   sensors.forEach((se, i) => { if (!se.blocked) list.push({ key: se.x, kind: 0, i }); });
   stoppers.forEach((st, i) => list.push({ key: st.x, kind: 1, i }));
-  pushers.forEach((pu, i) => list.push({ key: pu.x - (pu.widthM ?? 0.2) / 2, kind: 2, i }));
+  pushers.forEach((pu, i) => list.push({ key: plateDepth(pu.extension) >= ITEM_FAR ? -Infinity : pu.x - (pu.widthM ?? 0.2) / 2, kind: 2, i }));
   o.items.forEach((it, i) => list.push({ key: it.x + (it.lengthM ?? 0.2) / 2, kind: 3, i }));
   list.sort((a, b) => a.key - b.key || a.kind - b.kind);
 
@@ -894,9 +925,6 @@ export function drawConveyor(cv: Canvas2D, o: ConveyorGraphic): void {
       c.lineCap = 'butt';
       c.strokeStyle = p.line; c.lineWidth = 3 * k;                                                // rod
       c.beginPath(); c.moveTo(px(u, 1.3), py(1.3, zc)); c.lineTo(px(u, pd), py(pd, zc)); c.stroke();
-      c.lineWidth = 11 * k; c.beginPath(); c.moveTo(px(u, 1.3), py(1.3, zc)); c.lineTo(px(u, 2.05), py(2.05, zc)); c.stroke();   // barrel
-      c.strokeStyle = p.body; c.lineWidth = 11 * k - 2.5;
-      c.beginPath(); c.moveTo(px(u, 1.33), py(1.33, zc)); c.lineTo(px(u, 2.02), py(2.02, zc)); c.stroke();
       c.restore();
       quad(px(u - half, pd), py(pd, 0), px(u + half, pd), py(pd, 0), px(u + half, pd), py(pd, hItem), px(u - half, pd), py(pd, hItem));
       c.fillStyle = p.body; c.fill();
@@ -943,7 +971,7 @@ export function drawConveyor(cv: Canvas2D, o: ConveyorGraphic): void {
     const hz = (se.type === 'height' ? 0.7 : 0.2) * W;
     text(c, p, lab, px(se.x * s, 1), py(1, hz) - 5 * k - 4, { baseline: 'bottom', color: se.blocked ? p.fg : p.muted, bg: true });
   }
-  if (o.label) text(c, p, o.label, X0 + 2, Y0 + fh + 5, { align: 'left', baseline: 'top' });
+  if (o.label) text(c, p, o.label, X0 + 2, Y0 + fh + (o.legs !== false ? 16 * k + 8 : 5), { align: 'left', baseline: 'top' });
 }
 
 // ------------------------------------------------------------------ scene

@@ -149,14 +149,15 @@ describe('connecting', () => {
     expect(cut.io.failure).toBe('no-response');
     // The controller keeps trying in the background; the visible state stays "failed" meanwhile.
     const states: string[] = [];
-    cut.io.onChange = (c) => states.push(c.state);
+    cut.io.onChange = (c) => states.push(`${c.state}/${c.deviceState}`);
     cut.net.run(5000);
     expect(states).toEqual([]);
     expect(cut.io.history.filter((h) => h.state === 'failed')).toHaveLength(1);
     cut.net.setLinkUp('L1', true);
     cut.net.run(6200);
     expect(cut.io.state).toBe('running');
-    expect(states).toEqual(['failed', 'running'].slice(1));
+    // The device side comes up first (it accepts the connect request), the controller one hop later.
+    expect(states).toEqual(['failed/running', 'running/running']);
   });
 
   it('no response: controller and device in different VLANs, or behind a router', () => {

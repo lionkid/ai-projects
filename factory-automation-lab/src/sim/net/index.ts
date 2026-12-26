@@ -13,3 +13,4 @@ export * from './router';
 export * from './redundancy';
 export * from './cyclic';
 export * from './describe';
+export * from './playback';

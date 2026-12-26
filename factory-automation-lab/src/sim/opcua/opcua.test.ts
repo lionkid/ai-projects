@@ -810,19 +810,20 @@ describe('subscriptions', () => {
     expect(seen).toEqual(['Good', 'BadNodeIdUnknown']);
   });
   it('monitors the sample line: a deadband thins out the noisy speed signal', () => {
-    const run = (deadband?: number): number => {
+    const run = (deadband?: number): { queued: number; publishResponses: number; keepAlives: number } => {
       const server = createFillingLineServer({ seed: 7 });
       const sub = anonymous(server).createSubscription({ publishingIntervalMs: 500 });
       const item = sub.createMonitoredItem(N.Speed, { samplingIntervalMs: 100, queueSize: 10, deadband: deadband === undefined ? undefined : { type: 'absolute', value: deadband } });
-      server.tick(30000);
-      expect(sub.stats.publishResponses).toBe(60);
-      return item.stats.queued;
+      server.tick(30000); // 60 publishing intervals
+      return { queued: item.stats.queued, publishResponses: sub.stats.publishResponses, keepAlives: sub.stats.keepAlives };
     };
     const raw = run();
     const filtered = run(1); // the noise is ±0.4 bottles/min, so a deadband of 1 hides all of it
-    expect(raw).toBeGreaterThan(200);
-    expect(filtered).toBe(1);
-    expect(run()).toBe(raw); // same seed, same signal
+    expect(raw.queued).toBeGreaterThan(200);
+    expect(raw).toMatchObject({ publishResponses: 60, keepAlives: 0 }); // something to report in every interval
+    // Only the initial value gets through; after that one keep-alive per 10 quiet intervals (at 5.5 s, 10.5 s … 25.5 s).
+    expect(filtered).toEqual({ queued: 1, publishResponses: 6, keepAlives: 5 });
+    expect(run()).toEqual(raw); // same seed, same signal
   });
 });
 
@@ -852,10 +853,13 @@ describe('statistics and call log', () => {
     expect(poller.stats.bytesSent + poller.stats.bytesReceived).toBeGreaterThan(3 * sub.stats.bytes);
 
     // When nothing changes the difference is larger still: polling costs the same, the subscription only sends keep-alives.
+    server.tick(1500); // the last change (sampled at t = 1 s) goes out with the publish at 1.5 s
+    expect(session.stats).toMatchObject({ publishResponses: 3, valueNotifications: 11 });
     session.resetStats();
-    server.tick(11000); // 10 quiet seconds
-    expect(session.stats).toMatchObject({ publishResponses: 2, keepAlives: 2, valueNotifications: 0 }); // at 5.5 s and 10.5 s (keep-alive count 10)
-    expect(session.stats.bytesSent + session.stats.bytesReceived).toBe(86 + 89 + 78 + 89);
+    server.tick(11500); // 10 quiet seconds
+    expect(session.stats).toMatchObject({ publishResponses: 2, keepAlives: 2, valueNotifications: 0 }); // at 6.5 s and 11.5 s (keep-alive count 10)
+    // Keep-alive: request 78 (+8 while it acknowledges the last data message), response 89 (+4 for the acknowledgement result).
+    expect(session.stats.bytesSent + session.stats.bytesReceived).toBe(86 + 93 + 78 + 89);
   });
   it('adds signature and padding overhead on secure channels', () => {
     expect([messageBytes('None', 'request', 0), messageBytes('Sign', 'request', 0), messageBytes('SignAndEncrypt', 'request', 0)]).toEqual([74, 106, 122]);

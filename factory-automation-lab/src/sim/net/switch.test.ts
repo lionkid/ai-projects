@@ -134,7 +134,7 @@ describe('MAC learning', () => {
     const net = new Network();
     const a = host(net, 'a', 1);
     const b = host(net, 'b', 2);
-    const sw = net.addDevice(new Switch({ id: 'sw', ports: 4 }));
+    net.addDevice(new Switch({ id: 'sw', ports: 4 }));
     net.addDevice(new Switch({ id: 'mini', ports: 5, managed: false }));
     net.connect('mini:1', 'a');
     net.connect('mini:2', 'b');

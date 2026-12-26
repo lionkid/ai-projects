@@ -1,0 +1,84 @@
+/* Lesson ch03-01: block diagram of one PLC scan, read-outs and small tables. Theme variables only. */
+
+/* ---- field device | PLC | field device ---- */
+.l31-io { position: relative; display: grid; grid-template-columns: minmax(64px, 92px) minmax(0, 1fr) minmax(64px, 92px); gap: 0.55rem; margin: 0.2rem 0 0.4rem; }
+.l31-side { display: flex; flex-direction: column; min-width: 0; }
+.l31-side.out { justify-content: flex-end; }
+.l31-dev { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.4rem 0.2rem 0.45rem; border: 1px dashed var(--dev-stroke); border-radius: var(--radius-sm); font-size: 0.74rem; color: var(--fg-muted); text-align: center; line-height: 1.3; }
+.l31-dev b { color: var(--fg); font-size: 0.8rem; font-weight: 600; }
+.l31-dev .cap { font-size: 0.7rem; }
+.l31-pb { width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--dev-stroke); background: var(--dev-body-2); color: var(--fg); font: 700 0.85rem var(--font); cursor: pointer; transition: transform 0.06s, background 0.1s, border-color 0.1s; }
+.l31-pb:hover { border-color: var(--accent); }
+.l31-pb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.l31-pb.on { background: var(--led-green); border-color: var(--ok); color: var(--accent-fg); transform: scale(0.93); }
+.l31-lamp { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--dev-stroke); background: var(--led-off); transition: background 0.08s, box-shadow 0.08s; }
+.l31-lamp.on { background: var(--led-green); border-color: var(--ok); box-shadow: 0 0 14px var(--led-green); }
+.l31-lamp.red.on { background: var(--led-red); border-color: var(--danger); box-shadow: 0 0 14px var(--led-red); }
+.l31-wires { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.l31-wire { fill: none; stroke: var(--wire-float); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.l31-wire.hot { stroke: var(--wire-hot); }
+
+.l31-plc { border: 2px solid var(--dev-stroke); border-radius: var(--radius-sm); background: var(--bg-elev); overflow: hidden; min-width: 0; }
+.l31-plc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; padding: 0.3rem 0.5rem; background: var(--dev-body-2); font-size: 0.76rem; color: var(--fg-muted); }
+.l31-plc-head b { color: var(--fg); font-size: 0.86rem; }
+.l31-plc-head .grow { flex: 1; }
+.l31-plc-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.7rem; padding: 0.28rem 0.5rem; border-top: 1px solid var(--border); background: var(--dev-body); font-size: 0.72rem; color: var(--fg-muted); }
+.l31-row { display: grid; grid-template-columns: 4.4em minmax(0, 1fr) auto; gap: 0.4rem; align-items: center; padding: 0.3rem 0.5rem; min-height: 36px; border-top: 1px solid var(--border); font-size: 0.8rem; }
+.l31-row .mod { color: var(--fg-muted); font-size: 0.72rem; }
+.l31-row .what { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.35rem; }
+.l31-row code { font-family: var(--mono); font-size: 0.8rem; background: none; padding: 0; color: var(--fg); font-weight: 600; }
+.l31-lag { color: var(--warn); font-size: 0.72rem; font-weight: 600; }
+.l31-bit { display: inline-grid; place-items: center; min-width: 1.8em; height: 1.6em; border-radius: 5px; border: 1.5px solid var(--dev-stroke); font: 700 0.85rem var(--mono); background: var(--bg-sunken); color: var(--fg-muted); }
+.l31-bit.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.l31-bit.lag { outline: 2px dashed var(--warn); outline-offset: 2px; }
+.l31-phase { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.5rem; padding: 0.2rem 0.5rem 0.2rem 0.9rem; min-height: 28px; border-top: 1px solid var(--border); border-left: 4px solid transparent; background: var(--dev-body); font-size: 0.78rem; color: var(--fg-muted); transition: background 0.12s, color 0.12s; }
+.l31-phase .sub { font-size: 0.72rem; }
+.l31-phase .l31-rung { font-family: var(--mono); font-size: 0.74rem; white-space: nowrap; color: var(--fg-muted); }
+.l31-phase .l31-rung.on { color: var(--ok); font-weight: 700; }
+.l31-phase.busy { background: var(--accent-soft); color: var(--accent); }
+.l31-phase.active { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.l31-phase.next { border-left-color: var(--accent); color: var(--fg); }
+.l31-plc.stopped .l31-phase { opacity: 0.45; }
+.l31-plc.stopped .l31-row.cpu { opacity: 0.6; }
+
+/* ---- explanation line ---- */
+.l31-msg { margin: 0.35rem 0; padding: 0.4rem 0.65rem; border-radius: var(--radius-sm); border-left: 4px solid var(--accent); background: var(--accent-soft); font-size: 0.84rem; line-height: 1.5; min-height: 2.6em; }
+.l31-msg.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.l31-msg.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.l31-msg.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+.l31-msg code { background: none; padding: 0; font-weight: 600; }
+
+/* ---- delay strip: one dot per measurement between 0 and 2.2 scan times ---- */
+.l31-strip { position: relative; height: 44px; margin: 0.25rem 0 0.1rem; border-bottom: 2px solid var(--grid-strong); }
+.l31-strip .band { position: absolute; left: 45.4545%; width: 45.4545%; top: 4px; bottom: 0; background: var(--warn-soft); border-left: 1.5px dashed var(--warn); border-right: 1.5px dashed var(--warn); }
+.l31-strip .tick { position: absolute; top: -3px; transform: translateX(-50%); font-size: 0.7rem; color: var(--warn); white-space: nowrap; }
+.l31-strip .zero { position: absolute; left: 0; bottom: 2px; font-size: 0.7rem; color: var(--fg-muted); }
+.l31-strip .dot { position: absolute; bottom: 5px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--series-1); opacity: 0.55; }
+.l31-strip .dot.last { opacity: 1; background: var(--series-2); width: 12px; height: 12px; margin-left: -6px; bottom: 4px; }
+
+/* ---- big counters (pulse scene) ---- */
+.l31-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 0.4rem; margin: 0.35rem 0; }
+.l31-count { padding: 0.35rem 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); }
+.l31-count .k { display: block; font-size: 0.72rem; color: var(--fg-muted); }
+.l31-count .v { font: 700 1.25rem var(--mono); font-variant-numeric: tabular-nums; }
+.l31-count.bad .v { color: var(--danger); }
+.l31-count.good .v { color: var(--ok); }
+
+/* ---- what each rung wrote (double-coil scene) ---- */
+.l31-exec { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin: 0.3rem 0; }
+.l31-exec th { text-align: left; font-weight: 600; color: var(--fg-muted); font-size: 0.72rem; padding: 0.15rem 0.4rem; border-bottom: 1px solid var(--border); }
+.l31-exec td { padding: 0.25rem 0.4rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.l31-exec tr.over td { background: var(--warn-soft); }
+.l31-exec tr.final td { font-weight: 600; }
+.l31-exec .mono { font-family: var(--mono); }
+.l31-inputs { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.3rem 0; }
+.l31-sw { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.7rem; border-radius: 999px; border: 1.5px solid var(--border); background: var(--bg-elev); color: var(--fg); font-size: 0.82rem; cursor: pointer; }
+.l31-sw:hover { border-color: var(--accent); }
+.l31-sw .state { font: 700 0.8rem var(--mono); min-width: 1.4em; height: 1.5em; display: inline-grid; place-items: center; border-radius: 4px; background: var(--bg-sunken); color: var(--fg-muted); }
+.l31-sw.on { border-color: var(--accent); background: var(--accent-soft); }
+.l31-sw.on .state { background: var(--accent); color: var(--accent-fg); }
+.l31-warnline { font-size: 0.8rem; color: var(--warn); margin: 0.2rem 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .l31-pb, .l31-lamp, .l31-phase { transition: none; }
+}

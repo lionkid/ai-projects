@@ -642,7 +642,7 @@ describe('two hosts on one cable, hosts with several interfaces', () => {
       { name: 'x2', ip: '192.168.20.40', mask: '255.255.255.0' },
     ] }));
     const a = net.addDevice(new Host({ id: 'a', ip: '192.168.10.5', mask: '255.255.255.0', gateway: '192.168.10.40' }));
-    const b = net.addDevice(new Host({ id: 'b', ip: '192.168.20.5', mask: '255.255.255.0' }));
+    net.addDevice(new Host({ id: 'b', ip: '192.168.20.5', mask: '255.255.255.0' }));
     net.connect('gw1:x1', 'a');
     net.connect('gw1:x2', 'b');
     expect(gw.role).toBe('gateway');

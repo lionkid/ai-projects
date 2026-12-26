@@ -797,3 +797,55 @@ describe('zh-TW descriptions', () => {
     expect(packetLabel(broker.log.find((p) => p.type === 'PUBLISH')!)).toBe('PUBLISH q1 #2 R t');
   });
 });
+
+describe('DISCONNECT keeps the order of the TCP stream', () => {
+  it('handles a PUBLISH sent just before the DISCONNECT first, even on a slow link', () => {
+    const broker = new MqttBroker();
+    const pub = join(broker, { clientId: 'pub', link: { latencyMs: 200 }, will: { topic: 'status', payload: 'gone' } });
+    const sub = join(broker, { clientId: 'sub' });
+    sub.subscribe('#');
+    broker.log.length = 0;
+    expect(pub.publish('t', 'last words').ok).toBe(true);
+    pub.disconnect(); // the PUBLISH is still 200 ms away from the broker
+    expect(pub.connected).toBe(false);
+    expect(pub.publish('t', 'too late')).toMatchObject({ ok: false, reason: 'not-connected' });
+    expect(broker.isConnected('pub')).toBe(true); // the broker has not seen the DISCONNECT yet
+    broker.tick(199);
+    expect(sub.received).toHaveLength(0);
+    broker.tick(200);
+    expect(sub.received.map((m) => [m.topic, m.payload])).toEqual([['t', 'last words']]);
+    expect(broker.isConnected('pub')).toBe(false);
+    expect(trace(broker.log)).toEqual(['→ pub PUBLISH q0 t', '→ pub DISCONNECT', '← sub PUBLISH q0 t']);
+    expect(broker.log.map((p) => [p.tMs, p.arrivedAtMs])).toEqual([[0, 200], [0, 200], [200, 200]]);
+    broker.tick(60000);
+    expect(sub.received).toHaveLength(1); // a DISCONNECT discards the will
+    expect(broker.stats.willsPublished).toBe(0);
+  });
+  it('loses the DISCONNECT too when the cable is pulled while it is on its way', () => {
+    const broker = new MqttBroker();
+    const pub = join(broker, { clientId: 'pub', keepAliveS: 10, link: { latencyMs: 200 }, will: { topic: 'status', payload: 'gone' } });
+    const sub = join(broker, { clientId: 'sub' });
+    sub.subscribe('#');
+    pub.publish('t', 'x');
+    pub.disconnect();
+    pub.dropConnection();
+    broker.tick(14999);
+    expect(sub.received).toHaveLength(0);
+    broker.tick(15000); // the broker never saw the DISCONNECT: keep-alive time-out, will published
+    expect(sub.received.map((m) => m.payload)).toEqual(['gone']);
+    expect(broker.log.find((p) => p.type === 'DISCONNECT')).toMatchObject({ lost: true });
+  });
+  it('lets a client disconnect from inside its own message handler', () => {
+    const broker = new MqttBroker();
+    const a = join(broker, { clientId: 'a' });
+    const b = join(broker, { clientId: 'b' });
+    const seen: string[] = [];
+    b.subscribe('#', 1);
+    b.onMessage((m) => seen.push(m.payload));
+    a.subscribe('cmd');
+    a.onMessage(() => { a.publish('status', 'bye', { qos: 1 }); a.disconnect(); });
+    b.publish('cmd', 'stop');
+    expect(seen).toEqual(['stop', 'bye']);
+    expect([a.connected, broker.isConnected('a')]).toEqual([false, false]);
+  });
+});

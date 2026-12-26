@@ -357,10 +357,15 @@ interface Connection {
   /** FIFO guards: a later packet never overtakes an earlier one on the same connection. */
   arriveC2b: number;
   arriveB2c: number;
+  /** PUBLISH / acknowledgement packets from the client that have not reached the broker yet. */
+  c2bInFlight: number;
+  /** The client has sent DISCONNECT, but packets it sent before are still on their way. */
+  closing: boolean;
 }
 
 type SimEvent =
   | { kind: 'arrive'; conn: Connection; packet: MqttPacket; msg?: AppMessage }
+  | { kind: 'disconnect'; conn: Connection; packet: MqttPacket }
   | { kind: 'keepalive'; conn: Connection }
   | { kind: 'ping'; conn: Connection }
   | { kind: 'retry'; side: 'client' | 'broker'; conn: Connection; packetId: number; gen: number };
@@ -449,7 +454,7 @@ class ClientImpl implements MqttClient {
     this.rng = createRng(seed);
   }
 
-  get connected(): boolean { return this.conn !== null && this.linkUp; }
+  get connected(): boolean { return this.conn !== null && this.linkUp && !this.conn.closing; }
   get inflight(): number { return this.out.size; }
 
   publish(topic: string, payload: string, o: { qos?: QoS; retain?: boolean } = {}): MqttPublishResult { return this.broker._clientPublish(this, topic, payload, o.qos ?? 0, o.retain ?? false); }
@@ -703,6 +708,7 @@ export class MqttBroker {
       client = reuse as ClientImpl;
       // Reconnecting under another client id while the old socket is still healthy: the client
       // closes that socket without DISCONNECT, which the broker treats like any connection loss.
+      if (client.conn?.closing && client.linkUp) this.closeConnection(client.conn, 'client-disconnect', false); // its DISCONNECT was already on the way
       if (client.conn && client.conn.open && client.linkUp && client.conn.session !== session) this.closeConnection(client.conn, 'connection-lost', true);
       client.clientId = clientId;
       client.options = resolved;
@@ -714,7 +720,7 @@ export class MqttBroker {
 
     const conn: Connection = {
       session, client, open: true, keepAliveMs: keepAliveS * 1000, cleanSession, will, username: options.username ?? null,
-      lastRxMs: this.now, arriveC2b: this.now, arriveB2c: this.now,
+      lastRxMs: this.now, arriveC2b: this.now, arriveB2c: this.now, c2bInFlight: 0, closing: false,
     };
     session.conn = conn;
     client.conn = conn;
@@ -747,7 +753,7 @@ export class MqttBroker {
     const check = validateTopicName(topic);
     if (!check.ok) return { ok: false, reason: 'invalid-topic', check };
     const conn = client.conn;
-    if (!conn || !client.linkUp) return { ok: false, reason: 'not-connected' };
+    if (!conn || !client.linkUp || conn.closing) return { ok: false, reason: 'not-connected' };
     const msg: AppMessage = { topic, payload, qos, retain };
     let packet: MqttPacket;
     let packetId: number | undefined;
@@ -768,7 +774,7 @@ export class MqttBroker {
     const check = validateTopicFilter(filter);
     if (!check.ok) return { ok: false, reason: 'invalid-filter', check };
     const conn = client.conn;
-    if (!conn || !client.linkUp || !conn.open) return { ok: false, reason: 'not-connected' };
+    if (!conn || !client.linkUp || !conn.open || conn.closing) return { ok: false, reason: 'not-connected' };
     const packetId = client.allocId();
     this.send(conn, 'c2b', { type: 'SUBSCRIBE', topic: filter, qos, packetId });
     conn.lastRxMs = this.now;
@@ -798,7 +804,7 @@ export class MqttBroker {
     const check = validateTopicFilter(filter);
     if (!check.ok) return { ok: false, reason: 'invalid-filter', check };
     const conn = client.conn;
-    if (!conn || !client.linkUp || !conn.open) return { ok: false, reason: 'not-connected' };
+    if (!conn || !client.linkUp || !conn.open || conn.closing) return { ok: false, reason: 'not-connected' };
     const packetId = client.allocId();
     this.send(conn, 'c2b', { type: 'UNSUBSCRIBE', topic: filter, packetId });
     conn.lastRxMs = this.now;
@@ -813,10 +819,19 @@ export class MqttBroker {
     const client = c as ClientImpl;
     const conn = client.conn;
     if (!conn) return;
+    if (conn.closing) return;
     if (client.linkUp && conn.open) {
-      this.send(conn, 'c2b', { type: 'DISCONNECT' });
-      // DISCONNECT tells the broker to discard the will [MQTT-3.14.4-3].
-      this.closeConnection(conn, 'client-disconnect', false);
+      const p = this.send(conn, 'c2b', { type: 'DISCONNECT' });
+      if (conn.c2bInFlight > 0) {
+        // TCP keeps the order: what the client sent before the DISCONNECT is handled before it.
+        const at = Math.max(this.now, conn.arriveC2b);
+        conn.closing = true;
+        p.arrivedAtMs = at;
+        this.queue.push(at, { kind: 'disconnect', conn, packet: p });
+      } else {
+        // DISCONNECT tells the broker to discard the will [MQTT-3.14.4-3].
+        this.closeConnection(conn, 'client-disconnect', false);
+      }
     } else {
       // The link is already dead: nothing can be sent; the broker keeps waiting for the keep-alive.
       if (client.conn === conn) client.conn = null;
@@ -849,6 +864,12 @@ export class MqttBroker {
         this.handle(ev.item);
         if (++sameInstant >= MAX_EVENTS_PER_INSTANT) {
           this.queue.clear();
+          for (const session of Array.from(this.sessions.values())) {
+            const conn = session.conn;
+            if (!conn) continue;
+            conn.c2bInFlight = 0;
+            if (conn.closing) this.closeConnection(conn, 'client-disconnect', false); // its DISCONNECT was among the discarded events
+          }
           this.emit({ kind: 'event-storm', detail: `More than ${MAX_EVENTS_PER_INSTANT} events without time advancing: probably a publish loop. Packets in flight were discarded.` });
           this.rearmTimers();
           break;
@@ -873,11 +894,18 @@ export class MqttBroker {
       case 'arrive': {
         const { conn, packet } = ev;
         const client = conn.client;
+        if (packet.dir === 'c2b') conn.c2bInFlight--;
         // The connection may have ended while the packet was in flight.
         if (!conn.open || client.conn !== conn || !client.linkUp) { packet.lost = true; return; }
         packet.arrivedAtMs = this.now;
         if (packet.dir === 'c2b') { conn.lastRxMs = this.now; this.stats.bytesReceived += packet.bytes; this.brokerReceive(conn, packet, ev.msg); }
         else { client.stats.bytesReceived += packet.bytes; this.clientReceive(conn, packet, ev.msg); }
+        return;
+      }
+      case 'disconnect': {
+        const { conn, packet } = ev;
+        if (!conn.open || conn.client.conn !== conn || !conn.client.linkUp) { packet.lost = true; delete packet.arrivedAtMs; return; }
+        this.closeConnection(conn, 'client-disconnect', false);
         return;
       }
       case 'keepalive': {
@@ -892,7 +920,7 @@ export class MqttBroker {
       case 'ping': {
         const conn = ev.conn;
         const client = conn.client;
-        if (!conn.open || client.conn !== conn || !client.linkUp) return;
+        if (!conn.open || client.conn !== conn || !client.linkUp || conn.closing) return;
         const due = client.lastTxMs + conn.keepAliveMs;
         if (this.now < due) { this.queue.push(due, { kind: 'ping', conn }); return; }
         this.send(conn, 'c2b', { type: 'PINGREQ' });
@@ -906,7 +934,7 @@ export class MqttBroker {
         const owner = side === 'client' ? conn.client : conn.session;
         const entry = owner.out.get(ev.packetId);
         if (!entry || entry.gen !== ev.gen) return;
-        const alive = side === 'client' ? conn.client.conn === conn && conn.client.linkUp : conn.open && conn.session.conn === conn;
+        const alive = side === 'client' ? conn.client.conn === conn && conn.client.linkUp && !conn.closing : conn.open && conn.session.conn === conn;
         if (!alive) return; // re-sent when the session is resumed
         this.transmitEntry(side, conn, entry, true);
         return;
@@ -947,7 +975,7 @@ export class MqttBroker {
     }
     if (client.takeForcedDrop(p.type, dir) || (client.link.lossRate > 0 && client.rng.next() < client.link.lossRate)) { p.lost = true; return p; }
     let at = this.now + client.link.latencyMs;
-    if (dir === 'c2b') { at = Math.max(at, conn.arriveC2b); conn.arriveC2b = at; } else { at = Math.max(at, conn.arriveB2c); conn.arriveB2c = at; }
+    if (dir === 'c2b') { at = Math.max(at, conn.arriveC2b); conn.arriveC2b = at; conn.c2bInFlight++; } else { at = Math.max(at, conn.arriveB2c); conn.arriveB2c = at; }
     this.queue.push(at, { kind: 'arrive', conn, packet: p, msg });
     return p;
   }

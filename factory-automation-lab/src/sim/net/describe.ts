@@ -11,6 +11,7 @@ import type { FirewallVerdict } from './router';
 import type { PortState } from './switch';
 import type { RingIssue, StpRole } from './redundancy';
 import type { CyclicConnection, CyclicFailure } from './cyclic';
+import type { TraceStep } from './playback';
 
 type AnyFrame = Pick<Frame, 'type' | 'payload'>;
 
@@ -117,6 +118,11 @@ export const REASON_ZH: Record<TraceReason, string> = {
  * ```
  */
 export function describeTrace(e: TraceEvent, o: DescribeOptions = {}): string {
+  return traceText(e, o);
+}
+
+/** `floodPorts`: text that replaces the single port in a flood sentence (` port 2、3、8`). */
+function traceText(e: TraceEvent, o: DescribeOptions, floodPorts?: string): string {
   const dev = o.network?.device(e.device);
   const name = dev?.name ?? e.device;
   const isRouter = dev ? dev.type === 'router' : e.kind === 'forward' && e.vlan === undefined;
@@ -143,7 +149,7 @@ export function describeTrace(e: TraceEvent, o: DescribeOptions = {}): string {
     case 'flood': {
       const dst = e.frame?.dst ?? '';
       const why = isBroadcastMac(dst) ? '這是廣播訊框' : isMulticastMac(dst) ? '這是群播訊框' : `MAC 位址表裡沒有 ${dst}`;
-      return `${name}：${why}，從${portName(e.port)} 泛洪 (flood) 出去${vlanText}　${frame}`;
+      return `${name}：${why}，從${floodPorts ?? portName(e.port)} 泛洪 (flood) 出去${vlanText}　${frame}`;
     }
     case 'mirror': return `${name} 把訊框複製一份到鏡射埠${portName(e.port)} (port mirroring)　${frame}`;
     case 'learn':
@@ -171,6 +177,46 @@ export function describeTrace(e: TraceEvent, o: DescribeOptions = {}): string {
     case 'ignore':
       return describeDiscard(e, name, at, portName, o);
   }
+}
+
+export interface StepLine {
+  /** One zh-TW sentence. */
+  text: string;
+  /** The event the sentence is about (the first one, when several were merged): use its `kind` to pick a log level. */
+  event: TraceEvent;
+}
+
+/**
+ * The log lines for one step of `traceSteps()`: like `describeTrace()` per event, but shorter.
+ * The copies a switch floods out of several ports become one sentence
+ * (`SW1：這是廣播訊框，從 port 2、3、8 泛洪 (flood) 出去`), and `receive` events are left out
+ * because the sentence about the transmission already says where the frame went
+ * (`verbose: true` keeps them).
+ *
+ * ```ts
+ * await diagram.playTrace(events, {
+ *   onStep: (step) => { for (const line of describeStep(step, { network: net })) log.log(line.text); },
+ * });
+ * ```
+ */
+export function describeStep(step: TraceStep, o: DescribeOptions & { verbose?: boolean } = {}): StepLine[] {
+  const floods = new Map<string, TraceEvent[]>();
+  for (const e of step.events) {
+    if (e.kind !== 'flood') continue;
+    const group = floods.get(e.device);
+    if (group) group.push(e);
+    else floods.set(e.device, [e]);
+  }
+  const lines: StepLine[] = [];
+  for (const e of step.events) {
+    if (e.kind === 'receive' && !o.verbose) continue;
+    const group = e.kind === 'flood' ? floods.get(e.device) : undefined;
+    if (group && group.length > 1) {
+      if (group[0] !== e) continue;
+      lines.push({ text: traceText(e, o, ` port ${group.map((x) => x.port).join('、')}`), event: e });
+    } else lines.push({ text: traceText(e, o), event: e });
+  }
+  return lines;
 }
 
 function isManagedVlan(network: Network | undefined, e: TraceEvent): boolean {

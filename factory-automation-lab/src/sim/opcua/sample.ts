@@ -160,7 +160,7 @@ export class FillingLineServer extends UaServer {
     const running = this.state === 'Running';
     const target = running ? Number(this.getValue(n.SetSpeed).value ?? 0) : 0;
     this.speed += (target - this.speed) * (1 - Math.exp(-dtS / 1.5)); // first-order lag, 1.5 s
-    if (Math.abs(target - this.speed) < 0.01) this.speed = target;
+    if (Math.abs(target - this.speed) < 0.05) this.speed = target; // below the display resolution: settled
     this.bottles += (this.speed / 60) * dtS;
     const noise = (amp: number): number => (this.rng.next() * 2 - 1) * amp;
     this.setValue(n.Speed, this.speed > 0.5 ? Math.round((this.speed + noise(0.4)) * 10) / 10 : 0);

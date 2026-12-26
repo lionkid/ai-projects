@@ -2,3 +2,6 @@
 export * from './topic';
 export * from './broker';
 export * from './describe';
+export * from './edgeGateway';
+export * from './uns';
+export * from './sparkplug';
