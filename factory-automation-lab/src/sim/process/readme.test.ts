@@ -61,13 +61,18 @@ describe('README section 4: tanks', () => {
 describe('README section 5: heated zone reference results', () => {
   const model = { gain: 2.5, tau: 40, deadTime: 3 };      // °C per % of controller output
 
-  /** Closed loop on the default zone; returns the metrics of a setpoint step `from` → `to` °C. */
+  /**
+   * Closed loop on the default zone; returns the metrics of a setpoint step `from` → `to` °C.
+   * The controller is in auto and settled at `from` before the step: a setpoint changed in the
+   * same cycle as the manual → auto switch would be absorbed by the bumpless transfer.
+   */
   const closedLoop = (tu: PidTuning, from: number, to: number) => {
     const zone = new HeatedZone({ temperature: from });
     const u0 = (from - 25) / 2.5;
     const pid = new Pid({ kp: tu.kp, ti: tu.ti, td: tu.td, mode: 'manual', manualOutput: u0 });
     for (let k = 0; k < 3000; k++) { pid.update(from, zone.measured, 0.1); zone.step(u0 / 100, 0.1); }
     pid.mode = 'auto';
+    for (let k = 0; k < 600; k++) zone.step(pid.update(from, zone.measured, 0.1) / 100, 0.1);
     const t: number[] = [], y: number[] = [];
     for (let k = 0; k < 6000; k++) {
       zone.step(pid.update(to, zone.measured, 0.1) / 100, 0.1);
@@ -87,27 +92,34 @@ describe('README section 5: heated zone reference results', () => {
     expect(fit.deadTime).toBeCloseTo(2.98, 1);
   });
 
+  // [rule, tuning, [Kp, Ti, Td], [overshoot %, settling s] for 25 → 150 °C, the same for 140 → 150 °C]
   it.each([
-    ['ZN PI', tuneZieglerNichols(model, 'PI'), [4.8, 10, 0], 0.2, 42],
-    ['ZN PID', tuneZieglerNichols(model, 'PID'), [6.4, 6, 1.5], 1.7, 30],
-    ['Cohen–Coon PID', tuneCohenCoon(model, 'PID'), [7.21, 7.2, 1.08], 0.5, 30],
-    ['IMC PI λ=10', tuneImc(model, 10, 'PI'), [1.23, 40, 0], 0, 107],
-    ['IMC PI λ=40', tuneImc(model, 40, 'PI'), [0.37, 40, 0], 0, 159],
-  ] as const)('%s on a 25 → 150 °C step', (_name, tu, [kp, ti, td], overshoot, settling) => {
+    ['ZN PI', tuneZieglerNichols(model, 'PI'), [4.8, 10, 0], [0.2, 42], [56, 45]],
+    ['ZN PID', tuneZieglerNichols(model, 'PID'), [6.4, 6, 1.5], [1.7, 30], [21, 30]],
+    ['Cohen–Coon PID', tuneCohenCoon(model, 'PID'), [7.21, 7.2, 1.08], [0.5, 30], [32, 34]],
+    ['IMC PI λ=3', tuneImc(model, 3, 'PI'), [2.67, 40, 0], [0, 98], [4.6, 18]],
+    ['IMC PI λ=10', tuneImc(model, 10, 'PI'), [1.23, 40, 0], [0, 107], [0, 40]],
+    ['IMC PI λ=40', tuneImc(model, 40, 'PI'), [0.37, 40, 0], [0, 159], [0, 159]],
+  ] as const)('%s: large and small setpoint step', (_name, tu, [kp, ti, td], large, small) => {
     expect(tu.kp).toBeCloseTo(kp, 2);
     expect(tu.ti).toBeCloseTo(ti, 1);
     expect(tu.td).toBeCloseTo(td, 2);
-    const m = closedLoop(tu, 25, 150);
-    expect(Math.abs(m.overshootPct - overshoot)).toBeLessThan(0.4);
-    expect(Math.abs(m.settlingTime - settling)).toBeLessThan(4);
+    for (const [from, [overshoot, settling]] of [[25, large], [140, small]] as const) {
+      const m = closedLoop(tu, from, 150);
+      expect(Math.abs(m.overshootPct - overshoot)).toBeLessThan(overshoot > 5 ? 1.5 : 0.4);
+      expect(Math.abs(m.settlingTime - settling)).toBeLessThan(2);
+    }
   });
 
-  it('small step 140 → 150 °C: ZN PID overshoots about 10 %, ZN PI under 1 %, IMC not at all', () => {
-    const pidZn = closedLoop(tuneZieglerNichols(model, 'PID'), 140, 150).overshootPct;
-    expect(pidZn).toBeGreaterThan(8);
-    expect(pidZn).toBeLessThan(13);
-    expect(closedLoop(tuneZieglerNichols(model, 'PI'), 140, 150).overshootPct).toBeLessThan(1.2);
-    expect(closedLoop(tuneImc(model, 10, 'PI'), 140, 150).overshootPct).toBeLessThan(0.1);
+  it('a setpoint changed in the same cycle as manual → auto is absorbed (no proportional kick)', () => {
+    const zone = new HeatedZone({ temperature: 140 });
+    const pid = new Pid({ ...tuneZieglerNichols(model, 'PI'), mode: 'manual', manualOutput: 46 });
+    for (let k = 0; k < 3000; k++) { pid.update(140, zone.measured, 0.1); zone.step(0.46, 0.1); }
+    pid.mode = 'auto';
+    expect(pid.update(150, zone.measured, 0.1)).toBeCloseTo(46, 9);      // output continues, Kp·e = 48 % is swallowed
+    let peak = 0;
+    for (let k = 0; k < 6000; k++) { zone.step(pid.update(150, zone.measured, 0.1) / 100, 0.1); peak = Math.max(peak, zone.temperature); }
+    expect(peak).toBeLessThan(150.5);                                    // against 155.6 °C for the step made in auto
   });
 
   it('on/off control with a 4 K band swings between about 139 and 161 °C', () => {
@@ -133,31 +145,42 @@ describe('README section 6: level loop of the demo', () => {
     const pid = new Pid({ kp, ti, mode: 'manual', manualOutput: 50 * Math.sqrt(0.3) });
     pid.update(30, 30, 0.05); pid.mode = 'auto';
     const loop = (sp: number): void => { tank.setInlet('LV', pid.update(sp, tank.transmitter.percent, 0.05) / 100); tank.step(0.05); };
+    for (let k = 0; k < 400; k++) loop(30);               // in auto at the old setpoint first
     const t: number[] = [], y: number[] = [];
-    for (let k = 0; k < 4000; k++) { loop(50); t.push(k * 0.05); y.push(tank.level * 100); }
+    for (let k = 0; k < 6000; k++) { loop(50); t.push(k * 0.05); y.push(tank.level * 100); }
     const step = stepMetrics(t, y, 50, { y0: 30 });
     tank.setOutlet(0.9);                                  // the disturbance
-    let dip = 100;
-    for (let k = 0; k < 6000; k++) { loop(50); dip = Math.min(dip, tank.level * 100); }
-    return { step, dip, final: tank.level * 100 };
+    let dip = 100, peak = 0, lastOutside = -1;
+    for (let k = 0; k < 8000; k++) {
+      loop(50);
+      const l = tank.level * 100;
+      dip = Math.min(dip, l); peak = Math.max(peak, l);
+      if (Math.abs(l - 50) > 1) lastOutside = k;
+    }
+    return { step, dip, peak, backWithin1Pct: (lastOutside + 1) * 0.05, final: tank.level * 100 };
   };
 
-  it('Kp 4, Ti 30: no overshoot, settles in about 100 s, dips to 45 % and recovers', () => {
+  it('Kp 4, Ti 30: 6 % overshoot, settles in about 70 s; dips to 45 % and is back within 1 % after about 65 s', () => {
     const r = run(4, 30);
-    expect(r.step.overshootPct).toBeLessThan(1);
-    expect(r.step.settlingTime).toBeGreaterThan(90);
-    expect(r.step.settlingTime).toBeLessThan(110);
+    expect(r.step.overshootPct).toBeCloseTo(6, 0);
+    expect(Math.abs(r.step.settlingTime - 70)).toBeLessThan(4);
     expect(r.dip).toBeCloseTo(45.2, 0);
+    expect(Math.abs(r.backWithin1Pct - 65)).toBeLessThan(4);
     expect(r.final).toBeCloseTo(50, 1);
   });
-  it('Kp 10, Ti 12: about 37 s, dips to 48 %', () => {
+  it('Kp 10, Ti 12: 2 % overshoot, about 23 s; dips to 48 %, back after about 16 s', () => {
     const r = run(10, 12);
-    expect(r.step.overshootPct).toBeLessThan(1);
-    expect(Math.abs(r.step.settlingTime - 37)).toBeLessThan(5);
+    expect(r.step.overshootPct).toBeCloseTo(2.4, 0);
+    expect(Math.abs(r.step.settlingTime - 23)).toBeLessThan(3);
     expect(r.dip).toBeCloseTo(47.9, 0);
+    expect(Math.abs(r.backWithin1Pct - 16)).toBeLessThan(3);
   });
-  it('Kp 4, Ti 1.5: about 26 % overshoot', () => {
-    expect(Math.abs(run(4, 1.5).step.overshootPct - 26)).toBeLessThan(3);
+  it('Kp 4, Ti 1.5: about 26 % overshoot, rings for about 60 s; swings past 51 % after the disturbance', () => {
+    const r = run(4, 1.5);
+    expect(Math.abs(r.step.overshootPct - 26)).toBeLessThan(3);
+    expect(Math.abs(r.step.settlingTime - 60)).toBeLessThan(5);
+    expect(r.dip).toBeCloseTo(47.6, 0);
+    expect(r.peak).toBeGreaterThan(51);
   });
   it('P only (bias 0): stops 8 % short and settles at 36 % after the disturbance', () => {
     const r = run(4, 0);

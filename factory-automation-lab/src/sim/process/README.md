@@ -203,21 +203,28 @@ duty, as with an SSR and time-proportioning; for a contactor-switched heater cal
 `zone.step(on ? 1 : 0, dt)`.
 
 Reference results for the default zone, PID output 0…100 % → `duty = out / 100` (so K = 2.5 °C/%),
-sample time 0.1 s, setpoint step 25 → 150 °C:
+sample time 0.1 s, controller in auto and settled before the setpoint is stepped. Each cell is
+overshoot (in % of the step) and 2 % settling time:
 
-| Rule | Kp | Ti (s) | Td (s) | Overshoot | Settling (2 %) |
+| Rule | Kp | Ti (s) | Td (s) | 25 → 150 °C | 140 → 150 °C |
 |---|---|---|---|---|---|
-| `tuneZieglerNichols(m, 'PI')` | 4.80 | 10 | – | 0.2 % | 42 s |
-| `tuneZieglerNichols(m, 'PID')` | 6.40 | 6 | 1.5 | 1.7 % | 30 s |
-| `tuneCohenCoon(m, 'PID')` | 7.21 | 7.2 | 1.08 | 0.5 % | 30 s |
-| `tuneImc(m, 10, 'PI')` | 1.23 | 40 | – | 0 % | 107 s |
-| `tuneImc(m, 40, 'PI')` | 0.37 | 40 | – | 0 % | 159 s |
+| `tuneZieglerNichols(m, 'PI')` | 4.80 | 10 | – | 0.2 %, 42 s | 56 %, 45 s |
+| `tuneZieglerNichols(m, 'PID')` | 6.40 | 6 | 1.5 | 1.7 %, 30 s | 21 %, 30 s |
+| `tuneCohenCoon(m, 'PID')` | 7.21 | 7.2 | 1.08 | 0.5 %, 30 s | 32 %, 34 s |
+| `tuneImc(m, 3, 'PI')` | 2.67 | 40 | – | 0 %, 98 s | 5 %, 18 s |
+| `tuneImc(m, 10, 'PI')` | 1.23 | 40 | – | 0 %, 107 s | 0 %, 40 s |
+| `tuneImc(m, 40, 'PI')` | 0.37 | 40 | – | 0 %, 159 s | 0 %, 159 s |
 
-The heater is saturated at 100 % for much of such a large step, which hides the lively character
-of the Ziegler–Nichols settings (anti-windup does the rest). On a small step, 140 → 150 °C, the
-ZN PID overshoots by 10 %, the ZN PI by 0.6 %, IMC not at all. An `OnOff` thermostat with a 4 K
-band around 150 °C swings between 139 and 161 °C: the dead time carries the temperature far
-beyond the switching points.
+Read the two columns together. On the large step the heater sits at 100 % for 20–25 s, so the
+plant sets the pace and anti-windup keeps the overshoot small — the tuning hardly shows. (The
+IMC settings then creep in over the last degrees: the integral has to build up the 50 % holding
+power with Ti = 40 s.) The small step shows the character of each rule: Ziegler–Nichols and
+Cohen–Coon are tuned for fast disturbance rejection and overshoot a setpoint change by a fifth to
+a half of the step; IMC with λ between θ and τ is the calm choice. Without output limits the ZN PI
+loop would overshoot by 78 %.
+
+An `OnOff` thermostat with a 4 K band around 150 °C swings between 139 and 161 °C: the dead time
+carries the temperature far beyond the switching points.
 
 ## 6. `pid.ts`
 
@@ -252,7 +259,11 @@ Behaviour worth knowing:
   integrating while the error pushes further into the limit, `'back-calculation'` bleeds the
   integral off with time constant `tt` (default Ti, or √(Ti·Td) with a D term).
 * **Manual → auto** preloads the integral so the output continues from the manual value. A
-  controller without I term cannot do that and jumps to `bias + Kp·e`.
+  controller without I term cannot do that and jumps to `bias + Kp·e`. The preload happens in the
+  first `update()` after the switch and uses that call's error — so a setpoint changed in the
+  same cycle is absorbed too (no proportional kick; the loop then closes in on integral action
+  alone, much more slowly). To record a setpoint *step response*, switch to auto first, let at
+  least one `update()` pass, then change the setpoint.
 * **Switching the I term off** (`ti = 0`) drops the integral, so the output jumps. To show "P-only
   leaves an offset" without that jump, park the integral in the bias first — the classic *manual
   reset*: `pid.bias += pid.i; pid.ti = 0;` (the demo does this).
@@ -290,10 +301,12 @@ damping 0.5 s), setpoint 30 → 50 %, then the outlet valve opened from 50 to 90
 
 | Kp | Ti (s) | Setpoint step | After the disturbance |
 |---|---|---|---|
-| 4 | 30 | no overshoot, settles in ≈ 100 s | dips to 45 %, back at 50 % |
-| 10 | 12 | no overshoot, ≈ 37 s | dips to 48 % |
-| 4 | 1.5 | 26 % overshoot, oscillates | returns, ringing |
+| 4 | 30 | 6 % overshoot, settles (2 %) in ≈ 70 s | dips to 45 %, within 1 % again after ≈ 65 s |
+| 10 | 12 | 2 % overshoot, ≈ 23 s | dips to 48 %, ≈ 16 s |
+| 4 | 1.5 | 26 % overshoot, rings for ≈ 60 s | dips to 48 %, swings back past 51 % |
 | 4 | off | stops 8 % short (bias 0) | settles at 36 % |
+
+(The valve is fully open for the first seconds of these setpoint steps: Kp·e = 80 %.)
 
 ## 7. `drive.ts`
 
@@ -698,7 +711,10 @@ Stated plainly, so a lesson does not promise more than the model shows:
 
 ## 12. Tests
 
-`npx vitest run src/sim/process` — 152 tests in 7 files, with hand-checked numbers: 63.2 % at
+`npx vitest run src/sim/process` — 179 tests in 8 files. `readme.test.ts` recomputes the reference
+tables and worked examples of sections 3–8 of this README (the overload trip times are checked in
+`drive.test.ts`), so the document cannot silently drift from the models.
+The module tests use hand-checked numbers: 63.2 % at
 one time constant for `dt` from 1 ms to 5 s; exact dead time; tank mass balance, equilibrium and
 Torricelli drain time; P-only offset, wind-up with each anti-windup mode, bumpless transfer,
 direct / reverse action; FOPDT fit and every tuning table; step metrics against analytic first-
