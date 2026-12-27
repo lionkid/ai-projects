@@ -1,0 +1,64 @@
+/* Lesson ch06-04: dispatch cards, shift strip, OEE form, improvement list, live pyramid. Theme variables only. */
+
+/* ---- step 1: ERP / MES / PLC side by side ---- */
+.l64-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.6rem; margin-bottom: 0.6rem; }
+.l64-card { display: flex; flex-direction: column; align-items: stretch; gap: 0.45rem; min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); padding: 0.55rem 0.65rem; }
+.l64-card header { display: flex; flex-direction: column; font-size: 0.74rem; color: var(--fg-muted); line-height: 1.35; }
+.l64-card header b { font-size: 0.95rem; color: var(--fg); }
+.l64-card > .fa-pill { align-self: flex-start; }
+.l64-card .fa-note { margin: 0; }
+.l64-progress { height: 8px; border-radius: 4px; background: var(--bg-sunken); overflow: hidden; }
+.l64-progress > span { display: block; height: 100%; width: 0; background: var(--accent); }
+
+/* ---- shift strip ---- */
+.l64-strip { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.3rem 0; }
+.l64-striprow svg { display: block; width: 100%; height: 28px; border-radius: 4px; background: var(--bg-sunken); }
+.l64-striprow rect { cursor: inherit; }
+.l64-ticks { display: flex; justify-content: space-between; font: 0.7rem var(--mono); color: var(--fg-muted); }
+.l64-striptitle { font-size: 0.8rem; color: var(--fg-muted); margin-top: 0.7rem; }
+
+/* ---- step 2: record beside the answer form ---- */
+.l64-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.8rem; align-items: start; margin-top: 0.5rem; }
+.l64-form { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; }
+.l64-form label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.12rem; font-size: 0.84rem; }
+.l64-entryhead { display: flex; justify-content: space-between; gap: 0.4rem; }
+.l64-form input { box-sizing: border-box; min-width: 0; width: 100%; padding: 0.3rem 0.45rem; font-family: var(--mono); font-size: 0.82rem; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.l64-value { font: 0.78rem var(--mono); color: var(--fg-muted); }
+.l64-verdict { font-size: 0.74rem; line-height: 1.35; color: var(--fg-muted); }
+.l64-verdict.ok { color: var(--ok); }
+.l64-verdict.bad { color: var(--danger); }
+
+/* ---- step 4: factor tiles and the four options ---- */
+.l64-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0.4rem; margin: 0.5rem 0; }
+.l64-tile { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); padding: 0.35rem 0.5rem; }
+.l64-tile span { display: block; font-size: 0.72rem; color: var(--fg-muted); white-space: nowrap; }
+.l64-tile b { font: 700 1.02rem var(--mono); }
+.l64-tile.low { border-color: var(--warn); background: var(--warn-soft); }
+.l64-tile.total { border-color: var(--accent); }
+.l64-status { border-radius: var(--radius-sm); background: var(--bg-sunken); padding: 0.4rem 0.6rem; font-size: 0.82rem; line-height: 1.5; margin: 0.4rem 0; }
+.l64-status.ok { background: var(--ok-soft); color: var(--ok); }
+.l64-status.bad { background: var(--danger-soft); color: var(--danger); }
+.l64-options { display: flex; flex-direction: column; gap: 0.4rem; }
+.l64-option { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); padding: 0.4rem 0.6rem; }
+.l64-optiontext { flex: 1 1 170px; font-size: 0.75rem; line-height: 1.4; }
+.l64-optiontext b, .l64-optiontext span { display: block; }
+.l64-optiontext b { font-size: 0.86rem; }
+.l64-optiontext span { color: var(--fg-muted); }
+.l64-gain { flex: 1 1 150px; }
+.l64-option.taken { border-color: var(--ok); background: var(--ok-soft); }
+.l64-gaintrack { display: block; height: 8px; border-radius: 4px; background: var(--bg-sunken); overflow: hidden; }
+.l64-gaintrack > span { display: block; height: 100%; background: var(--accent); }
+.l64-gainvalue { font: 0.76rem var(--mono); }
+.l64-gainvalue.muted { color: var(--fg-muted); }
+.l64-acts { display: flex; gap: 0.35rem; }
+
+/* ---- step 6: live pyramid ---- */
+.l64-time { font: 0.78rem var(--mono); color: var(--fg-muted); }
+.l64-pyramid { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.6rem; }
+.l64-band { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-sm); background: var(--bg-elev); padding: 0.4rem 0.65rem; }
+.l64-bandhead { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.84rem; }
+.l64-bandhead span, .l64-bandwhat { font-size: 0.73rem; color: var(--fg-muted); }
+.l64-bandvalue { font: 0.86rem/1.6 var(--mono); min-height: 1.6em; }
+.l64-bit { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 0.5rem; vertical-align: -1px; background: var(--led-off); border: 1px solid var(--border); }
+.l64-bit.on { background: var(--led-green); }
+.l64-bit.blur { background: var(--led-green); opacity: 0.45; }

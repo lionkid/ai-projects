@@ -1,0 +1,28 @@
+/* ch05-05: lesson-local styles. Everything is scoped with the l0505- prefix. */
+.l0505-alarm { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; font-size: 0.85rem; }
+
+.l0505-result { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); padding: 0.6rem 0.7rem; margin: 0.5rem 0; min-height: 190px; }
+.l0505-bar { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) 4rem; align-items: center; gap: 0.5rem; font-size: 0.82rem; margin: 0.25rem 0; }
+.l0505-bar b { font-family: var(--mono); text-align: right; }
+.l0505-track { position: relative; height: 14px; background: var(--bg-sunken); border-radius: 3px; }
+.l0505-track i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--fg-muted); }
+.l0505-track i.dog { background: var(--accent); }
+.l0505-track i.ok { background: var(--ok); }
+.l0505-track i.bad { background: var(--danger); }
+.l0505-axis { color: var(--fg-muted); font-size: 0.74rem; }
+.l0505-axis .l0505-track { background: none; }
+.l0505-axis small { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.l0505-axis small:first-child { transform: none; }
+.l0505-axis small:last-child { transform: translateX(-100%); }
+
+.l0505-cells-title, .l0505-key { font-size: 0.78rem; color: var(--fg-muted); margin-top: 0.4rem; }
+.l0505-cells { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; margin-top: 0.3rem; }
+.l0505-cells span { text-align: center; font-size: 0.78rem; font-weight: 700; line-height: 22px; border: 1px solid var(--border); border-radius: 3px; background: var(--bg-sunken); color: var(--fg-muted); animation: l0505-in 0.2s both; }
+.l0505-cells .ok { color: var(--ok); border-color: var(--ok); }
+.l0505-cells .lost { color: var(--warn); border-color: var(--warn); }
+.l0505-cells .trip { color: var(--danger); border: 2px solid var(--danger); line-height: 20px; }
+.l0505-verdict { font-size: 0.86rem; margin: 0.5rem 0 0; }
+.l0505-verdict.ok { color: var(--ok); }
+.l0505-verdict.bad { color: var(--danger); }
+@keyframes l0505-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .l0505-cells span { animation: none; } }

@@ -1,0 +1,108 @@
+/* Sequence diagram (see sequenceDiagram.ts). --fa-seq-n = number of actors, --fa-seq-g = width of the time margin. */
+.fa-seq {
+  --fa-seq-n: 2;
+  --fa-seq-g: 0rem;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--sim-bg);
+  margin: 0.3rem 0; overflow: hidden; font-size: 0.78rem; color: var(--fg);
+}
+.fa-seq.has-time { --fa-seq-g: 3.4rem; }
+.fa-seq-scroll { overflow: auto; overscroll-behavior: contain; }
+/* Lanes never get narrower than ~70 px: with many actors on a phone the diagram scrolls sideways. */
+.fa-seq-inner { min-width: calc(var(--fa-seq-g) + var(--fa-seq-n) * 4.4rem); }
+
+.fa-seq-head {
+  position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: var(--fa-seq-g) minmax(0, 1fr);
+  background: var(--bg-sunken); border-bottom: 1px solid var(--border);
+}
+.fa-seq-actors { display: grid; grid-template-columns: repeat(var(--fa-seq-n), minmax(0, 1fr)); }
+.fa-seq-actor {
+  display: flex; flex-direction: column; align-items: center; gap: 0.05rem; min-width: 0;
+  padding: 0.3rem 0.15rem 0.25rem; text-align: center; font-weight: 600; font-size: 0.76rem; line-height: 1.2;
+}
+.fa-seq-actor > span {
+  max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  overflow: hidden; overflow-wrap: anywhere;
+}
+
+.fa-seq-rows { padding: 0.35rem 0 0.6rem; min-height: 3.2rem; }
+.fa-seq-empty { padding: 0.8rem 0.6rem; text-align: center; color: var(--fg-muted); font-style: italic; }
+.fa-seq-row { display: grid; grid-template-columns: var(--fa-seq-g) minmax(0, 1fr); }
+.fa-seq-lane { grid-column: 2; min-width: 0; }
+.fa-seq-time {
+  grid-column: 1; align-self: end; overflow: hidden; white-space: nowrap; padding: 0 0.2rem 0.05rem 0.35rem;
+  font-family: var(--mono); font-size: 0.64rem; line-height: 1.2; color: var(--fg-muted); font-variant-numeric: tabular-nums;
+}
+
+/* ---- message rows */
+.fa-seq-msg { --fa-seq-c: var(--fg); --fa-seq-chip: var(--sim-bg); padding: 0.2rem 0 0.3rem; min-height: 26px; outline: none; }
+.fa-seq.selectable .fa-seq-msg { cursor: pointer; }
+.fa-seq.selectable .fa-seq-msg:hover { background: color-mix(in srgb, var(--fg-muted) 11%, transparent); --fa-seq-chip: color-mix(in srgb, var(--fg-muted) 11%, var(--sim-bg)); }
+.fa-seq-msg:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.fa-seq .fa-seq-msg.selected { background: color-mix(in srgb, var(--accent) 16%, transparent); --fa-seq-chip: color-mix(in srgb, var(--accent) 16%, var(--sim-bg)); }
+.fa-seq-msg.tone-request { --fa-seq-c: var(--series-1); }
+.fa-seq-msg.tone-response { --fa-seq-c: var(--series-3); }
+.fa-seq-msg.tone-error, .fa-seq-msg.tone-lost { --fa-seq-c: var(--danger); }
+.fa-seq-msg.tone-note { --fa-seq-c: var(--fg-muted); }
+
+.fa-seq-labelrow { display: grid; }
+.fa-seq-label {
+  grid-column: 2; min-width: 0; padding: 0 0.25rem; border-radius: 3px; text-align: center; line-height: 1.25;
+  background: var(--fa-seq-chip);
+}
+.fa-seq-text {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.74rem;
+}
+.fa-seq-msg.tone-error .fa-seq-text, .fa-seq-msg.tone-lost .fa-seq-text { color: var(--danger); }
+.fa-seq-msg.tone-note .fa-seq-text { color: var(--fg-muted); }
+.fa-seq-detail { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.68rem; color: var(--fg-muted); }
+
+.fa-seq-arrow { position: relative; height: 9px; margin-top: 1px; color: var(--fa-seq-c); }
+.fa-seq-arrow::before { content: ''; position: absolute; left: 0; right: 7px; top: 3.75px; border-top: 1.5px solid currentColor; }
+.fa-seq-arrow::after {
+  content: ''; position: absolute; right: 0; top: 0;
+  border-left: 8px solid currentColor; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent;
+}
+.fa-seq-msg.rtl .fa-seq-arrow::before { left: 7px; right: 0; }
+.fa-seq-msg.rtl .fa-seq-arrow::after { right: auto; left: 0; border-left: none; border-right: 8px solid currentColor; }
+.fa-seq-msg.dashed .fa-seq-arrow::before { border-top-style: dashed; }
+/* A lost message stops halfway and ends in a cross. */
+.fa-seq-msg.lost .fa-seq-arrow::before { border-top-style: dashed; right: 9px; }
+.fa-seq-msg.lost.rtl .fa-seq-arrow::before { left: 9px; right: 0; }
+.fa-seq-msg.lost .fa-seq-arrow::after {
+  content: '✕'; border: none; top: -3px; right: -4px; width: 14px; height: 14px;
+  font: 700 12px/14px var(--font); text-align: center;
+}
+.fa-seq-msg.lost.rtl .fa-seq-arrow::after { right: auto; left: -4px; border: none; }
+/* Self message: a loop that leaves the lifeline and comes back. */
+.fa-seq-loop {
+  position: relative; width: 1.7rem; height: 15px; margin-top: 2px; color: var(--fa-seq-c);
+  border: 1.5px solid currentColor; border-left: none; border-radius: 0 5px 5px 0;
+}
+.fa-seq-loop::after {
+  content: ''; position: absolute; left: 0; bottom: -5.25px;
+  border-right: 8px solid currentColor; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent;
+}
+.fa-seq-msg.dashed .fa-seq-loop { border-style: dashed; border-left: none; }
+
+/* ---- notes and dividers */
+.fa-seq-note { padding: 0.2rem 0; }
+.fa-seq-notegrid { display: grid; padding: 0 0.3rem; }
+.fa-seq-notebox {
+  min-width: 0; padding: 0.2rem 0.5rem; border: 1px solid var(--border); border-radius: 4px; text-align: center;
+  font-size: 0.74rem; line-height: 1.35; overflow-wrap: anywhere; background: var(--bg-sunken); color: var(--fg-muted);
+}
+.fa-seq-note.tone-ok .fa-seq-notebox { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.fa-seq-note.tone-warn .fa-seq-notebox { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.fa-seq-note.tone-danger .fa-seq-notebox { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+.fa-seq-note.tone-accent .fa-seq-notebox { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.fa-seq-divider { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.5rem; color: var(--fg-muted); font-size: 0.72rem; }
+.fa-seq-divider::before, .fa-seq-divider::after { content: ''; flex: 1; border-top: 1px dashed var(--grid-strong); }
+.fa-seq-divider > span { padding: 0 0.3rem; background: var(--sim-bg); border-radius: 3px; overflow-wrap: anywhere; text-align: center; }
+
+/* ---- new rows slide in */
+.fa-seq-in:not(.fa-seq-divider) > *, .fa-seq-divider.fa-seq-in { animation: fa-seq-in 0.22s ease-out; }
+@keyframes fa-seq-in { from { opacity: 0; transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .fa-seq-in:not(.fa-seq-divider) > *, .fa-seq-divider.fa-seq-in { animation: none; }
+}

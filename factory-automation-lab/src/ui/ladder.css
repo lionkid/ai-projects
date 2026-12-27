@@ -1,0 +1,87 @@
+/* LadderView: SVG ladder diagram with power flow (see ladder.ts). */
+.fa-ladder { position: relative; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--sim-bg); margin: 0.35rem 0; }
+.fa-ladder-scroll { overflow-x: auto; overflow-y: hidden; border-radius: var(--radius-sm); }
+.fa-ladder-canvas { position: relative; min-width: 100%; }
+.fa-ladder-svg { display: block; user-select: none; -webkit-user-select: none; }
+.fa-ladder-foot { padding: 0.15rem 0.5rem 0.5rem; }
+/* edge shades: the diagram continues beyond the visible part (set by updateScrollHint) */
+.fa-ladder::before, .fa-ladder::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 18px; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 1;
+}
+.fa-ladder::before { left: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm); background: linear-gradient(to right, color-mix(in srgb, var(--fg) 22%, transparent), transparent); }
+.fa-ladder::after { right: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: linear-gradient(to left, color-mix(in srgb, var(--fg) 22%, transparent), transparent); }
+.fa-ladder.more-left::before, .fa-ladder.more-right::after { opacity: 1; }
+
+/* wires and rails */
+.fa-ld-wire { stroke: var(--fg-muted); stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.fa-ld-wire.on { stroke: var(--ok); stroke-width: 3.4; }
+.fa-ld-dot { fill: var(--fg-muted); stroke: none; }
+.fa-ld-dot.on { fill: var(--ok); r: 3.6px; }
+.fa-ld-rail { stroke: var(--fg); stroke-width: 3.5; stroke-linecap: round; }
+.fa-ld-rail.on { stroke: var(--ok); }
+.fa-ld-band { fill: transparent; }
+.fa-ld-band.hl { fill: var(--accent-soft); }
+
+/* symbols */
+.fa-ld-sym { stroke: var(--fg-muted); stroke-width: 2; fill: none; stroke-linecap: round; }
+.fa-ld-sym.on { stroke: var(--ok); stroke-width: 3.2; }
+.fa-ld-fbbox { fill: var(--bg-elev); }
+.fa-ld-state { fill: transparent; stroke: none; }
+.fa-ld-state.true { fill: var(--accent); fill-opacity: 0.38; }
+.fa-ld-name { font: 12.5px var(--mono); fill: var(--fg); }
+.fa-ld-name.true { fill: var(--accent); font-weight: 700; }
+.fa-ld-name.unknown { fill: var(--danger); text-decoration: underline wavy; }
+.fa-ld-sub { font: 11px var(--font); fill: var(--fg-muted); }
+.fa-ld-num { font: 11px var(--mono); fill: var(--fg-muted); }
+.fa-ld-comment { font: 12px var(--font); fill: var(--fg-muted); font-style: italic; }
+.fa-ld-letter { font: 700 11px var(--mono); fill: var(--fg-muted); stroke: none; }
+.fa-ld-letter.on { fill: var(--ok); }
+.fa-ld-boxtext { font: 11.5px var(--mono); fill: var(--fg); }
+.fa-ld-fbtitle { font: 700 11.5px var(--mono); fill: var(--fg); }
+.fa-ld-lamp { fill: var(--led-off); stroke: var(--dev-stroke); stroke-width: 1; }
+.fa-ld-lamp.true { fill: var(--accent); stroke: var(--accent); }
+.fa-ld-track { fill: var(--bg-sunken); }
+.fa-ld-bar { fill: var(--accent); }
+.fa-ld-empty { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.fa-ld-q { font: 700 14px var(--mono); fill: var(--warn); }
+.fa-ld-slotbox { fill: none; stroke: none; }
+.fa-ld-el.slot .fa-ld-slotbox { stroke: var(--warn); stroke-width: 1.4; stroke-dasharray: 4 3; }
+
+/* interaction */
+.fa-ld-hit { fill: transparent; stroke: none; }
+.fa-ld-el { outline: none; }
+.fa-ld-el.interactive { cursor: pointer; }
+.fa-ld-el.interactive:hover .fa-ld-hit { fill: var(--accent-soft); fill-opacity: 0.55; }
+.fa-ld-el.interactive:focus-visible .fa-ld-hit { stroke: var(--accent); stroke-width: 2; }
+.fa-ld-el.selected .fa-ld-hit { fill: var(--accent-soft); fill-opacity: 0.8; stroke: var(--accent); stroke-width: 1.5; }
+.fa-ladder-rungbtn {
+  position: absolute; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-elev);
+  color: var(--fg-muted); font-size: 11px; line-height: 1; cursor: pointer; display: grid; place-items: center;
+}
+.fa-ladder-rungbtn:hover, .fa-ladder-rungbtn:focus-visible { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+
+/* popover */
+.fa-ld-pop {
+  position: absolute; z-index: 8; width: min(21rem, calc(100% - 8px)); padding: 0.45rem 0.6rem 0.55rem; border-radius: var(--radius-sm);
+  background: var(--bg-elev); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 0.82rem;
+}
+.fa-ld-pop-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.15rem; }
+.fa-ld-pop-head .mono { color: var(--fg-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fa-ld-pop-close { margin-left: auto; width: 26px; height: 26px; border: none; background: none; border-radius: 50%; cursor: pointer; font-size: 1.05rem; line-height: 1; color: var(--fg-muted); }
+.fa-ld-pop-close:hover, .fa-ld-pop-close:focus-visible { background: var(--bg-sunken); color: var(--fg); }
+.fa-ld-pop-sec { margin-top: 0.35rem; }
+.fa-ld-pop-label { display: block; color: var(--fg-muted); font-size: 0.74rem; margin-bottom: 0.15rem; }
+.fa-ld-pop-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; max-height: 9.5rem; overflow-y: auto; }
+.fa-ld-chip {
+  font-family: var(--mono); font-size: 0.78rem; min-height: 28px; padding: 0.15rem 0.6rem; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--bg-elev); color: var(--fg); cursor: pointer; line-height: 1.3; white-space: nowrap;
+}
+.fa-ld-chip:hover { background: var(--bg-sunken); }
+.fa-ld-chip.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.fa-ld-pop-input { font: inherit; font-family: var(--mono); width: 6.5rem; padding: 0.2rem 0.4rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-elev); color: var(--fg); }
+select.fa-ld-pop-input { width: auto; font-family: var(--font); }
+.fa-ld-pop-note { color: var(--fg-muted); font-size: 0.78rem; }
+.fa-ld-pop-value { font-family: var(--mono); font-weight: 700; color: var(--fg-muted); }
+.fa-ld-pop-value.true { color: var(--accent); }
+.fa-ld-danger { color: var(--danger); }
+.fa-ld-pop button:focus-visible, .fa-ld-pop input:focus-visible, .fa-ld-pop select:focus-visible, .fa-ladder-rungbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

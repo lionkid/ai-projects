@@ -1,0 +1,75 @@
+/* Lesson ch01-01: the pyramid diagram with clickable bands, its side panel and the message cards. Theme variables only. */
+
+/* ---- diagram beside its panel on a wide pane, above it on a narrow one ---- */
+.l11-cols { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-start; }
+.l11-cols > .l11-plant { flex: 1 1 352px; min-width: 0; max-width: 484px; }
+.l11-cols > .l11-side { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+
+/* ---- bands are buttons ---- */
+.l11-plant .fa-netdiag__zone { cursor: pointer; outline: none; }
+.l11-plant .fa-netdiag__zone:hover rect { fill-opacity: 0.14; }
+.l11-plant .fa-netdiag__zone.is-picked rect { fill-opacity: 0.2; stroke-opacity: 1; stroke-width: 2.2; stroke-dasharray: none; }
+.l11-plant .fa-netdiag__zone:focus-visible rect { stroke-opacity: 1; stroke-width: 2.2; }
+
+/* ---- hardwired signals and power cables: thin solid line in the colour of a 24 V wire ---- */
+.l11-plant .fa-netdiag__link[data-link^="w-"] { --nd-wire: var(--wire-hot); }
+.l11-plant .fa-netdiag__link[data-link^="w-"] .fa-netdiag__linkline { stroke-dasharray: none; stroke-width: 1.7; }
+
+/* ---- corner mark of a band ---- */
+.l11-marks { pointer-events: none; }
+.l11-mark rect { stroke-width: 1.2; }
+.l11-mark text { font-size: 11px; font-weight: 700; }
+.l11-mark.is-new rect { fill: var(--accent); stroke: var(--accent); }
+.l11-mark.is-new text { fill: var(--accent-fg); }
+.l11-mark.is-seen rect { fill: var(--ok-soft); stroke: var(--ok); }
+.l11-mark.is-seen text { fill: var(--ok); }
+
+/* ---- side panel: who is it, how fast, what does it speak ---- */
+.l11-info { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); padding: 0.5rem 0.65rem 0.6rem; font-size: 0.82rem; line-height: 1.5; }
+.l11-info-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.5rem; margin-bottom: 0.3rem; }
+.l11-info-head b { font-size: 0.95rem; }
+.l11-info-head span { color: var(--fg-muted); font-size: 0.76rem; }
+.l11-info dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.6rem; margin: 0; }
+.l11-info dt { color: var(--fg-muted); white-space: nowrap; }
+.l11-info dd { margin: 0; }
+.l11-info p { margin: 0; color: var(--fg-muted); }
+.l11-info.is-empty { border-style: dashed; }
+
+/* ---- find-the-level questions ---- */
+.l11-hunt { border: 1px solid var(--accent); border-radius: var(--radius-sm); background: var(--accent-soft); padding: 0.5rem 0.65rem; font-size: 0.84rem; line-height: 1.5; display: flex; flex-direction: column; gap: 0.35rem; }
+.l11-hunt-count { font-size: 0.74rem; font-weight: 700; color: var(--accent); }
+.l11-hunt-q { font-weight: 600; }
+.l11-hunt-feedback { font-size: 0.8rem; min-height: 1.3em; color: var(--fg-muted); }
+.l11-hunt-feedback.ok { color: var(--ok); }
+.l11-hunt-feedback.bad { color: var(--danger); }
+.l11-hunt.is-done { border-color: var(--ok); background: var(--ok-soft); }
+.l11-hunt.is-done .l11-hunt-count { color: var(--ok); }
+
+/* ---- messages of one level ---- */
+.l11-msgs { display: flex; flex-direction: column; gap: 0.35rem; }
+.l11-msg { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-sm); background: var(--bg-elev); padding: 0.3rem 0.55rem 0.4rem; font-size: 0.8rem; line-height: 1.45; }
+.l11-msg.up { border-left-color: var(--ok); }
+.l11-msg.internal { border-left-color: var(--fg-muted); }
+.l11-msg-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.5rem; }
+.l11-msg-head b { font-size: 0.84rem; }
+.l11-msg-head span { color: var(--fg-muted); font-size: 0.74rem; }
+.l11-msg-body { font-family: var(--mono); font-size: 0.78rem; margin: 0.1rem 0; overflow-wrap: anywhere; }
+.l11-msg-meta { color: var(--fg-muted); font-size: 0.72rem; }
+.l11-result { border-radius: var(--radius-sm); padding: 0.35rem 0.6rem; font-size: 0.82rem; line-height: 1.45; background: var(--bg-sunken); }
+.l11-result.ok { background: var(--ok-soft); color: var(--ok); }
+.l11-result.bad { background: var(--warn-soft); color: var(--warn); }
+
+/* ---- order controls ---- */
+.l11-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin-bottom: 0.5rem; }
+
+/* ---- step 7: where may the decision live? ---- */
+.l11-beyond { max-width: 500px; margin: 0 auto; }
+.l11-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 0.4rem; margin: 0.5rem 0; }
+.l11-path { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); color: var(--fg); padding: 0.4rem 0.55rem 0.5rem; font: inherit; font-size: 0.78rem; line-height: 1.45; text-align: left; cursor: pointer; }
+.l11-path b, .l11-path span { display: block; }
+.l11-path b { font-size: 0.84rem; }
+.l11-path span { color: var(--fg-muted); }
+.l11-path:hover { border-color: var(--accent); }
+.l11-path[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.l11-belt { display: block; width: 100%; height: auto; margin: 0.3rem 0; }
+.l11-belt text { font-size: 11px; fill: var(--fg-muted); }

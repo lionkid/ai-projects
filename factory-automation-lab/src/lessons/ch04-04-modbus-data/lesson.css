@@ -1,0 +1,45 @@
+/* Lesson-local styles of ch04-04 (prefix l0404-). */
+.l0404-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; padding: 0.4rem 0.6rem; margin-bottom: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); font-size: 0.82rem; }
+.l0404-panel .dev { font-weight: 600; }
+.l0404-panel .num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.02rem; }
+.l0404-cap { font-size: 0.78rem; color: var(--fg-muted); margin: 0.5rem 0 0.2rem; }
+.l0404-result { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.7rem; margin: 0.45rem 0 0.2rem; font-size: 0.82rem; }
+.l0404-result .lbl, .l0404-bytes .lbl, .l0404-ops .lbl, .l0404-tag .lbl { color: var(--fg-muted); font-size: 0.78rem; }
+.l0404-big { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.1rem; font-weight: 600; }
+.l0404-explain { font-size: 0.82rem; margin: 0.25rem 0 0.4rem; min-height: 1.3em; }
+.l0404-custom { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; margin-bottom: 0.5rem; }
+
+/* ---- explorer: bytes */
+.l0404-bytes { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin: 0.3rem 0 0.5rem; min-height: 3.2rem; }
+.l0404-bytes > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.l0404-reg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-sunken); }
+.l0404-reg.off { opacity: 0.45; }
+.l0404-byte { display: inline-flex; flex-direction: column; align-items: center; min-width: 2.1rem; padding: 0.1rem 0.25rem; border-radius: 4px; border-bottom: 3px solid transparent; background: var(--bg-elev); font-family: var(--mono); font-size: 0.92rem; line-height: 1.25; }
+.l0404-byte small { font-size: 0.7rem; color: var(--fg-muted); }
+.l0404-byte.bA { border-bottom-color: var(--series-1); }
+.l0404-byte.bB { border-bottom-color: var(--series-2); }
+.l0404-byte.bC { border-bottom-color: var(--series-3); }
+.l0404-byte.bD { border-bottom-color: var(--series-4); }
+
+/* ---- status word */
+.l0404-bits { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; margin: 0.3rem 0; }
+.l0404-bit { display: flex; flex-direction: column; align-items: center; padding: 0.25rem 0; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-elev); color: var(--fg); font-family: var(--mono); cursor: pointer; }
+.l0404-bit small { font-size: 0.68rem; color: var(--fg-muted); }
+.l0404-bit b { font-size: 1rem; }
+.l0404-bit.on { background: var(--ok-soft); border-color: var(--ok); }
+.l0404-bit.on b { color: var(--ok); }
+.l0404-bit.sel { outline: 2px solid var(--accent); outline-offset: 0; }
+.l0404-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.4rem; }
+
+/* ---- tag table */
+.l0404-tags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 0.6rem; }
+.l0404-tag { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; min-width: 0; padding: 0.45rem 0.55rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.l0404-tag .name { font-size: 0.82rem; font-weight: 600; }
+.l0404-tag .l0404-big { overflow-wrap: anywhere; font-size: 1rem; }
+.l0404-tag.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+@media (max-width: 560px) {
+  .l0404-bits { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .l0404-tags { grid-template-columns: 1fr; }
+  .l0404-tag { flex-flow: row wrap; align-items: center; gap: 0.15rem 0.6rem; }
+}

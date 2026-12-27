@@ -1,0 +1,31 @@
+.mv-param td:first-child { font-family: var(--mono); white-space: nowrap; width: 3.2rem; }
+.mv-param td:last-child { width: 48%; }
+.mv-param tr { cursor: pointer; }
+.mv-param .mv-cell { display: flex; align-items: center; gap: 0.35rem; }
+.mv-param .mv-cell input { width: 6.5rem; font-family: var(--mono); }
+.mv-param .mv-cell select { width: 100%; }
+.mv-param .mv-unit { color: var(--fg-muted); font-size: 0.76rem; white-space: nowrap; }
+.mv-lock { color: var(--fg-muted); font-size: 0.72rem; margin-left: 0.3rem; }
+.mv-help { font-size: 0.8rem; min-height: 3.9em; margin: 0.3rem 0; padding: 0.35rem 0.55rem; border-left: 3px solid var(--accent); background: var(--bg-sunken); }
+.mv-help.bad { border-left-color: var(--danger); background: var(--danger-soft); }
+.mv-msg { font-size: 0.84rem; min-height: 2.9em; margin: 0.35rem 0; padding: 0.35rem 0.55rem; border-radius: var(--radius-sm); background: var(--bg-sunken); }
+.mv-msg.ok { background: var(--ok-soft); }
+.mv-msg.warn { background: var(--warn-soft); }
+.mv-msg.danger { background: var(--danger-soft); }
+.mv-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 0.6rem; }
+.mv-plate { font-size: 0.78rem; margin: 0.3rem 0; padding: 0.3rem 0.6rem; border: 1px solid var(--dev-stroke); border-radius: var(--radius-sm); background: var(--dev-body); }
+.mv-diagram { display: block; width: 100%; max-width: 470px; margin: 0 auto; }
+.mv-diagram text { font-size: 12px; fill: var(--fg); }
+.mv-diagram .t { font-weight: 700; font-size: 13px; }
+.mv-diagram .s { fill: var(--fg-muted); font-size: 11px; }
+.mv-diagram .bad { fill: var(--danger); }
+.mv-diagram .good { fill: var(--ok); }
+.mv-diagram .box { fill: var(--dev-body); stroke: var(--dev-stroke); stroke-width: 1.5; }
+.mv-diagram .hot { stroke: var(--wire-hot); stroke-width: 2.2; fill: none; }
+.mv-diagram .shield { stroke: var(--fg-muted); stroke-width: 1.5; stroke-dasharray: 5 3; fill: none; }
+.mv-diagram .pe { stroke: var(--wire-pe); stroke-width: 2; fill: none; }
+.mv-diagram .cap { stroke: var(--danger); stroke-width: 2; fill: none; }
+.mv-status { margin-top: 0.45rem; }
+.mv-status .fa-pill { min-width: 4.4rem; justify-content: center; }
+.mv-status { column-gap: 0.7rem; }
+.fa-config .fa-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }

@@ -1,0 +1,22 @@
+.mq-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 4px; }
+.mq-cell { border: 1px solid var(--border); border-radius: 5px; text-align: center; font-size: 0.78rem; line-height: 1.75; font-variant-numeric: tabular-nums; color: var(--fg-muted); }
+.mq-cell.ok { background: color-mix(in srgb, var(--ok) 20%, transparent); border-color: var(--ok); color: var(--fg); }
+.mq-cell.dup { background: color-mix(in srgb, var(--warn) 28%, transparent); border-color: var(--warn); color: var(--fg); font-weight: 700; }
+.mq-cell.lost { background: color-mix(in srgb, var(--danger) 20%, transparent); border-color: var(--danger); color: var(--fg); font-weight: 700; }
+.mq-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; }
+.mq-card { border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.6rem; min-width: 0; }
+.mq-card h4 { margin: 0 0 0.25rem; font-size: 0.82rem; color: var(--fg-muted); font-weight: 600; }
+.mq-card .big { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mq-card .sub { font-size: 0.75rem; color: var(--fg-muted); overflow-wrap: anywhere; }
+.mq-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; font-size: 0.85rem; }
+.mq-checks li { display: flex; gap: 0.45rem; }
+.mq-checks li::before { content: '○'; color: var(--fg-muted); }
+.mq-checks li.ok::before { content: '✓'; color: var(--ok); font-weight: 700; }
+.mq-msg { margin: 0; font-size: 0.85rem; min-height: 1.5em; overflow-wrap: anywhere; }
+.mq-code { margin: 0; padding: 0.45rem 0.6rem; font-size: 0.76rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 190px; overflow: auto; }
+/* Phones: keep all four columns of the topic table in view. */
+.mq-topics { min-width: 0; }
+@media (max-width: 480px) {
+  .mq-topics .fa-table { font-size: 0.74rem; }
+  .mq-topics .fa-table th, .mq-topics .fa-table td { padding-left: 0.2rem; padding-right: 0.2rem; }
+}

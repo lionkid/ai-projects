@@ -1,0 +1,164 @@
+/* NetDiagram (src/ui/netDiagram.ts). Sizes inside the SVG are viewBox units. */
+
+.fa-netdiag-box {
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--sim-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  -webkit-overflow-scrolling: touch;
+}
+
+.fa-netdiag {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  font-family: var(--font);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------------------------------------------------------------- tones */
+.fa-netdiag .is-ok { --nd-tone: var(--ok); --nd-soft: var(--ok-soft); }
+.fa-netdiag .is-warn { --nd-tone: var(--warn); --nd-soft: var(--warn-soft); }
+.fa-netdiag .is-danger { --nd-tone: var(--danger); --nd-soft: var(--danger-soft); }
+.fa-netdiag .is-accent { --nd-tone: var(--accent); --nd-soft: var(--accent-soft); }
+.fa-netdiag .is-muted { --nd-tone: var(--fg-muted); --nd-soft: var(--bg-sunken); }
+.fa-netdiag .is-data { --nd-tone: var(--wire-data); --nd-soft: var(--bg-elev); }
+
+/* ---------------------------------------------------------------- zones */
+.fa-netdiag__zone rect {
+  fill: var(--nd-tone);
+  fill-opacity: 0.07;
+  stroke: var(--nd-tone);
+  stroke-opacity: 0.55;
+  stroke-width: 1.2;
+  stroke-dasharray: 6 4;
+}
+.fa-netdiag__zonelabel { font-size: 12.5px; font-weight: 600; fill: var(--nd-tone); }
+
+/* ---------------------------------------------------------------- nodes */
+.fa-netdiag__node { cursor: pointer; outline: none; }
+.fa-netdiag__hit, .fa-netdiag__porthit { fill: transparent; }
+.fa-netdiag__ring { fill: transparent; stroke: transparent; stroke-width: 2; }
+.fa-netdiag__node:hover .fa-netdiag__ring { fill: var(--bg-sunken); }
+.fa-netdiag__node.is-selected .fa-netdiag__ring { fill: var(--accent-soft); stroke: var(--accent); }
+.fa-netdiag__node:focus-visible .fa-netdiag__ring { stroke: var(--accent); stroke-dasharray: 5 3; }
+.fa-netdiag__body { fill: var(--dev-body); stroke: var(--dev-stroke); stroke-width: 1.4; }
+.fa-netdiag__label,
+.fa-netdiag__sublabel {
+  paint-order: stroke;
+  stroke: var(--sim-bg);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+.fa-netdiag__label { font-size: 13.5px; font-weight: 650; fill: var(--fg); }
+.fa-netdiag__sublabel { font-size: 11.5px; font-family: var(--mono); fill: var(--fg-muted); }
+.fa-netdiag__node.is-chassis .fa-netdiag__label,
+.fa-netdiag__node.is-chassis .fa-netdiag__sublabel { stroke: none; }
+.fa-netdiag__node.is-selected.is-icon .fa-netdiag__label,
+.fa-netdiag__node.is-selected.is-icon .fa-netdiag__sublabel { stroke: var(--sim-bg); }
+.fa-netdiag__node.is-off .fa-icon,
+.fa-netdiag__node.is-off .fa-netdiag__body,
+.fa-netdiag__node.is-off .fa-netdiag__port { opacity: 0.42; }
+
+.fa-netdiag__decos { pointer-events: none; }
+.fa-netdiag__status { stroke: var(--sim-bg); stroke-width: 1.8; fill: var(--led-off); }
+.fa-netdiag__status.is-st-ok { fill: var(--led-green); }
+.fa-netdiag__status.is-st-warn { fill: var(--led-amber); }
+.fa-netdiag__status.is-st-error { fill: var(--led-red); }
+
+.fa-netdiag__badge rect { fill: var(--nd-soft); stroke: var(--nd-tone); stroke-width: 1; }
+.fa-netdiag__badgetext { font-size: 11px; font-weight: 650; fill: var(--nd-tone); }
+
+/* ---------------------------------------------------------------- ports */
+.fa-netdiag__portbox { fill: var(--terminal); stroke: var(--dev-stroke); stroke-width: 1.2; }
+.fa-netdiag__portnum { font-size: 11px; font-family: var(--mono); fill: var(--fg); }
+.fa-netdiag__led { fill: var(--led-off); }
+.fa-netdiag__port.is-on .fa-netdiag__led { fill: var(--led-green); }
+.fa-netdiag__port.is-blocked .fa-netdiag__led { fill: var(--led-amber); }
+.fa-netdiag__port.is-blink .fa-netdiag__led { animation: fa-netdiag-blink 0.45s steps(2, jump-none) infinite; }
+.fa-netdiag__port { outline: none; }
+.fa-netdiag.is-connectable .fa-netdiag__port.is-free .fa-netdiag__portbox { stroke: var(--accent); stroke-dasharray: 3 2; }
+.fa-netdiag.is-connectable .fa-netdiag__port.is-free:hover .fa-netdiag__portbox { fill: var(--accent-soft); }
+.fa-netdiag__port.is-pending .fa-netdiag__portbox,
+.fa-netdiag.is-connectable .fa-netdiag__port.is-pending .fa-netdiag__portbox {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-dasharray: none;
+}
+.fa-netdiag__port:focus-visible .fa-netdiag__portbox { stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: none; }
+.fa-netdiag__rubber { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: round; pointer-events: none; }
+
+/* ---------------------------------------------------------------- links */
+.fa-netdiag__link { cursor: pointer; outline: none; --nd-wire: var(--fg-muted); }
+.fa-netdiag__link path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.fa-netdiag__linkhit { stroke: transparent; stroke-width: 28; pointer-events: stroke; }
+.fa-netdiag__linkhalo { stroke: transparent; stroke-width: 10; }
+.fa-netdiag__link:hover .fa-netdiag__linkhalo { stroke: var(--bg-sunken); }
+.fa-netdiag__link.is-selected .fa-netdiag__linkhalo { stroke: var(--accent-soft); }
+.fa-netdiag__link:focus-visible .fa-netdiag__linkhalo { stroke: var(--accent); stroke-opacity: 0.45; }
+.fa-netdiag__linkline { stroke: var(--nd-wire); stroke-width: 2.2; }
+.fa-netdiag__link.is-selected .fa-netdiag__linkline { stroke-width: 3; }
+.fa-netdiag__linkflow { stroke: none; }
+
+.fa-netdiag__link.is-fiber { --nd-wire: var(--wire-mid); }
+.fa-netdiag__link.is-fiber .fa-netdiag__linkline { stroke-width: 4.6; }
+.fa-netdiag__linkcore { stroke: var(--sim-bg); stroke-width: 1.5; }
+.fa-netdiag__link.is-serial { --nd-wire: var(--wire-data); }
+.fa-netdiag__link.is-serial .fa-netdiag__linkline { stroke-dasharray: 10 3.5 2 3.5; }
+.fa-netdiag__link.is-wireless .fa-netdiag__linkline { stroke-dasharray: 0.1 5.5; stroke-width: 2.8; }
+
+.fa-netdiag__link.is-active { --nd-wire: var(--accent); }
+.fa-netdiag__link.is-active .fa-netdiag__linkline { stroke-width: 3.4; }
+.fa-netdiag__link.is-active.is-fiber .fa-netdiag__linkline { stroke-width: 5; }
+.fa-netdiag__link.is-active .fa-netdiag__linkflow {
+  stroke: var(--accent-fg);
+  stroke-width: 1.3;
+  stroke-dasharray: 4 10;
+  animation: fa-netdiag-flow 0.7s linear infinite;
+}
+.fa-netdiag__link.is-down { --nd-wire: var(--danger); }
+.fa-netdiag__link.is-down .fa-netdiag__linkline { stroke-dasharray: 7 6; stroke-opacity: 0.8; }
+.fa-netdiag__link.is-blocked { --nd-wire: var(--warn); }
+.fa-netdiag__link.is-blocked .fa-netdiag__linkline { stroke-dasharray: 3 5; }
+.fa-netdiag__link.is-down .fa-netdiag__linkcore,
+.fa-netdiag__link.is-blocked .fa-netdiag__linkcore { stroke: none; }
+
+.fa-netdiag__linklabel {
+  font-size: 11.5px;
+  fill: var(--fg-muted);
+  paint-order: stroke;
+  stroke: var(--sim-bg);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+.fa-netdiag__break rect { fill: var(--sim-bg); }
+.fa-netdiag__break line { stroke: var(--danger); stroke-width: 2.4; stroke-linecap: round; }
+.fa-netdiag__block circle { fill: var(--sim-bg); stroke: var(--warn); stroke-width: 2.4; }
+.fa-netdiag__block line { stroke: var(--warn); stroke-width: 2.4; stroke-linecap: round; }
+
+/* ---------------------------------------------------------------- frames in motion and marks */
+.fa-netdiag__packets, .fa-netdiag__marks { pointer-events: none; }
+.fa-netdiag__pktdot { fill: var(--nd-tone); stroke: var(--sim-bg); stroke-width: 1.8; }
+.fa-netdiag__pktpill { fill: var(--bg-elev); stroke: var(--nd-tone); stroke-width: 1.3; }
+.fa-netdiag__pkttext { font-size: 11.5px; font-weight: 650; fill: var(--fg); }
+.fa-netdiag__drop { animation: fa-netdiag-pop 0.25s ease-out; }
+.fa-netdiag__drop circle { fill: var(--sim-bg); stroke: var(--danger); stroke-width: 2; }
+.fa-netdiag__drop path { fill: none; stroke: var(--danger); stroke-width: 2.6; stroke-linecap: round; }
+.fa-netdiag__pulse { fill: none; stroke: var(--ok); stroke-width: 3; opacity: 0; animation: fa-netdiag-pulse 0.6s ease-out; }
+
+@keyframes fa-netdiag-flow { to { stroke-dashoffset: -14; } }
+@keyframes fa-netdiag-blink { from { opacity: 1; } to { opacity: 0.25; } }
+@keyframes fa-netdiag-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fa-netdiag-pulse { from { opacity: 0.9; stroke-width: 5; } to { opacity: 0; stroke-width: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fa-netdiag__link.is-active .fa-netdiag__linkflow,
+  .fa-netdiag__port.is-blink .fa-netdiag__led,
+  .fa-netdiag__drop,
+  .fa-netdiag__pulse { animation: none; }
+}

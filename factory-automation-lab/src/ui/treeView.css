@@ -1,0 +1,49 @@
+/* Tree view (see treeView.ts). */
+.fa-tree {
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--sim-bg);
+  margin: 0.3rem 0; padding: 0.2rem 0; overflow: auto; overscroll-behavior: contain; font-size: 0.82rem; color: var(--fg);
+}
+.fa-tree-empty { padding: 0.6rem 0.8rem; color: var(--fg-muted); font-style: italic; }
+.fa-tree-item { outline: none; }
+.fa-tree-row {
+  display: flex; align-items: center; gap: 0.3rem; min-height: 26px; padding-right: 0.45rem;
+  border-left: 3px solid transparent; cursor: pointer; user-select: none;
+}
+.fa-tree-row:hover { background: var(--bg-sunken); }
+.fa-tree-item.selected > .fa-tree-row { background: var(--accent-soft); border-left-color: var(--accent); }
+.fa-tree-item:focus-visible > .fa-tree-row { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* The arrow is its own hit target (at least 22 px wide, full row height). */
+.fa-tree-twisty { flex: none; align-self: stretch; display: grid; place-items: center; width: 1.4rem; color: var(--fg-muted); }
+.fa-tree-twisty::before { content: '▸'; display: inline-block; font-size: 0.85rem; line-height: 1; transition: transform 0.12s; }
+.fa-tree-twisty.open::before { transform: rotate(90deg); }
+.fa-tree-twisty.leaf { cursor: default; }
+.fa-tree-twisty.leaf::before { content: ''; }
+.fa-tree-twisty:not(.leaf):hover { color: var(--accent); }
+
+.fa-tree-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.fa-tree-icon.glyph {
+  min-width: 1.25rem; height: 1.15rem; padding: 0 0.2rem; border-radius: 4px; border: 1px solid var(--border);
+  font-family: var(--mono); font-size: 0.66rem; font-weight: 700; line-height: 1; background: var(--bg-sunken); color: var(--fg-muted);
+}
+.fa-tree-icon.glyph.tone-ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.fa-tree-icon.glyph.tone-warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.fa-tree-icon.glyph.tone-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+.fa-tree-icon.glyph.tone-accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+.fa-tree-label { flex: 0 1 auto; min-width: 2.5ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fa-tree-sub {
+  flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-family: var(--mono); font-size: 0.74rem; color: var(--fg-muted); font-variant-numeric: tabular-nums;
+}
+.fa-tree-badge { flex: none; margin-left: auto; font-size: 0.66rem; }
+
+/* flash(): two identical keyframes, swapped to restart the animation. */
+.fa-tree-row.flash-a { animation: fa-tree-flash-a 0.8s ease-out; }
+.fa-tree-row.flash-b { animation: fa-tree-flash-b 0.8s ease-out; }
+@keyframes fa-tree-flash-a { from { background: color-mix(in srgb, var(--led-amber) 55%, transparent); } }
+@keyframes fa-tree-flash-b { from { background: color-mix(in srgb, var(--led-amber) 55%, transparent); } }
+@media (prefers-reduced-motion: reduce) {
+  .fa-tree-row.flash-a, .fa-tree-row.flash-b { animation: none; }
+  .fa-tree-twisty::before { transition: none; }
+}

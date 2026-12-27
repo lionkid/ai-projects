@@ -1,0 +1,63 @@
+/* Lesson-local styles of ch04-01 (UART). Theme colours only. */
+.ch0401-row { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; align-items: flex-end; margin: 0.3rem 0; }
+.ch0401-row .fa-field { flex: 0 1 auto; }
+.ch0401-info { font-size: 0.84rem; margin: 0.25rem 0; line-height: 1.6; }
+.ch0401-info .mono { font-weight: 600; }
+.ch0401-panel { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); padding: 0.5rem 0.6rem 0.6rem; margin: 0.6rem 0 0.3rem; }
+.ch0401-heading { font-size: 0.86rem; font-weight: 700; margin-bottom: 0.3rem; }
+.ch0401-feedback { font-size: 0.84rem; margin: 0.4rem 0 0; padding: 0.35rem 0.55rem; border-radius: var(--radius-sm); background: var(--bg-sunken); border-left: 3px solid var(--border); line-height: 1.55; }
+.ch0401-feedback.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.ch0401-feedback.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.ch0401-feedback.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+.ch0401-feedback:empty { display: none; }
+
+/* row of boxes under a timing diagram */
+.ch0401-strip { display: grid; margin-top: -0.15rem; margin-bottom: 0.3rem; }
+.ch0401-strip .idle { min-width: 0; }
+.ch0401-strip .cell {
+  min-width: 0; margin: 0; padding: 0.22rem 0; text-align: center; font: 700 0.78rem/1.2 var(--mono);
+  border: 1px solid var(--border); border-left-width: 0; background: var(--bg-elev); color: var(--fg);
+}
+.ch0401-strip .idle + .cell { border-left-width: 1px; }
+.ch0401-strip .cell.start { color: var(--warn); }
+.ch0401-strip .cell.stop { color: var(--ok); }
+.ch0401-strip .cell.parity { color: var(--series-5); }
+.ch0401-strip button.cell { cursor: pointer; background: var(--bg-sunken); }
+.ch0401-strip button.cell:hover { background: var(--accent-soft); }
+.ch0401-strip button.cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ch0401-strip .cell.hit { background: var(--danger-soft); color: var(--danger); box-shadow: inset 0 -3px 0 var(--danger); }
+
+/* answer switches of the decode challenge: D7 on the left, the way a number is written */
+.ch0401-answer { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.25rem; margin: 0.45rem 0 0.35rem; }
+.ch0401-answer .ch0401-bit:nth-child(4) { margin-right: 0.35rem; }
+.ch0401-bit {
+  display: flex; flex-direction: column; align-items: center; gap: 0.05rem; min-width: 0; padding: 0.2rem 0 0.25rem; cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-sunken); color: var(--fg); font: inherit;
+}
+.ch0401-bit .w { font-size: 0.66rem; color: var(--fg-muted); line-height: 1.2; }
+.ch0401-bit .v { font: 700 1.05rem/1.15 var(--mono); }
+.ch0401-bit[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.ch0401-bit[aria-pressed="true"] .v { color: var(--accent); }
+.ch0401-bit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* interface sketches */
+.ch0401-sketch { display: block; width: 100%; max-width: 440px; height: auto; margin: 0.2rem auto; }
+.ch0401-sketch text { font-family: var(--font); fill: var(--fg); }
+.ch0401-sketch .small { font-size: 9.5px; fill: var(--fg-muted); }
+.ch0401-sketch .box { fill: var(--dev-body); stroke: var(--dev-stroke); stroke-width: 1.2; }
+.ch0401-facts { margin: 0.3rem 0 0; padding-left: 1.1rem; font-size: 0.84rem; line-height: 1.6; }
+.ch0401-facts li { margin: 0.1rem 0; }
+.ch0401-readout { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: baseline; font-size: 0.84rem; margin: 0.3rem 0; }
+.ch0401-readout b { font-family: var(--mono); }
+.ch0401-terminal .fa-console-body, .ch0401-terminal pre { font-size: 0.78rem; }
+.ch0401-break { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3rem; margin: 0.35rem 0; }
+.ch0401-break > div { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-sunken); padding: 0.3rem 0.2rem; text-align: center; min-width: 0; }
+.ch0401-break .big { font: 700 1.05rem/1.2 var(--mono); color: var(--accent); }
+.ch0401-break .cap { font-size: 0.7rem; color: var(--fg-muted); line-height: 1.3; }
+.ch0401-sketch .pa { fill: none; stroke: var(--wire-data); stroke-width: 2; }
+.ch0401-sketch .pb { fill: none; stroke: var(--wire-mid); stroke-width: 2; }
+.ch0401-sketch .pg { fill: none; stroke: var(--wire-0v); stroke-width: 2; }
+.ch0401-sketch .arrow { fill: var(--fg-muted); }
+.ch0401-sketch .term { fill: var(--bg-sunken); stroke: var(--fg-muted); stroke-width: 1.2; }
+.ch0401-sketch .da { fill: var(--wire-data); }
+.ch0401-sketch .db { fill: var(--wire-mid); }
