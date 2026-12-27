@@ -1,0 +1,53 @@
+/* ch07-02: lesson-local styles. Everything is scoped with the l0702- prefix. */
+.l0702-head { font-weight: 700; font-size: 0.86rem; margin: 0.6rem 0 0.25rem; }
+
+/* ---- conveyor strip (step 1) ---- */
+.l0702-belt { display: block; width: 100%; max-width: 560px; margin: 0.2rem auto; }
+.l0702-belt text { font: 600 13px var(--font); fill: var(--fg); }
+.l0702-belt .belt { fill: var(--dev-body-2); stroke: var(--border); }
+.l0702-belt .roller { fill: var(--fg-muted); }
+.l0702-belt .bottle { fill: var(--accent); opacity: 0.75; }
+.l0702-belt .stopped { fill: var(--danger); }
+
+/* ---- firewall rules (step 3) ---- */
+.l0702-rules { margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.l0702-rule { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; padding: 0.35rem 0.45rem; border: 1px solid var(--border); border-left: 4px solid var(--ok); border-radius: var(--radius-sm); background: var(--bg-elev); font-size: 0.8rem; }
+.l0702-rule.deny { border-left-color: var(--danger); }
+.l0702-rule select, .l0702-rule input { font: inherit; padding: 0.25rem 0.3rem; min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); color: var(--fg); }
+.l0702-rule .brk { flex-basis: 100%; }
+.l0702-rule .no { font-weight: 700; min-width: 1.1rem; }
+.l0702-rule .addr { flex: 1 1 9.5rem; }
+.l0702-rule .port { width: 5.6rem; font-family: var(--mono); }
+.l0702-rule .port.bad { border-color: var(--danger); background: var(--danger-soft); }
+.l0702-rule .hits { color: var(--fg-muted); margin-left: auto; white-space: nowrap; }
+.l0702-rule .msg { flex-basis: 100%; color: var(--warn); font-size: 0.76rem; }
+.l0702-rule .msg:empty { display: none; }
+.l0702-rule .msg.bad { color: var(--danger); }
+.l0702-rule.last { border-style: dashed; border-left-style: solid; }
+
+/* ---- test results ---- */
+.l0702-tests { list-style: none; margin: 0.35rem 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.l0702-tests li { display: grid; grid-template-columns: 1.3rem minmax(0, 1.4fr) minmax(0, 1fr); gap: 0.1rem 0.4rem; align-items: baseline; margin: 0; padding: 0.28rem 0.45rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.8rem; line-height: 1.4; }
+.l0702-tests .mark { font-weight: 700; text-align: center; color: var(--fg-muted); }
+.l0702-tests .want { margin-left: 0.4rem; padding: 0 0.35rem; border-radius: 999px; background: var(--bg-sunken); color: var(--fg-muted); font-size: 0.72rem; white-space: nowrap; }
+.l0702-tests .detail { color: var(--fg-muted); overflow-wrap: anywhere; }
+.l0702-tests .ok .mark { color: var(--ok); }
+.l0702-tests .bad { border-color: var(--danger); }
+.l0702-tests .bad .mark, .l0702-tests .bad .detail { color: var(--danger); }
+.l0702-tests .busy { border-color: var(--accent); }
+.l0702-sum { font-size: 0.82rem; line-height: 1.5; padding: 0.35rem 0.55rem; border-radius: var(--radius-sm); background: var(--bg-sunken); }
+.l0702-sum:empty { display: none; }
+.l0702-sum.ok { color: var(--ok); font-weight: 600; }
+.l0702-sum.bad { color: var(--danger); }
+@media (max-width: 560px) {
+  .l0702-tests li { grid-template-columns: 1.3rem minmax(0, 1fr); }
+  .l0702-tests .detail { grid-column: 2; }
+}
+
+/* ---- hardening form (step 5), review (steps 6–7) ---- */
+.l0702-group { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; align-items: center; font-size: 0.82rem; }
+.l0702-group > .cap { flex-basis: 100%; color: var(--fg-muted); }
+.l0702-levels { margin: 0.4rem 0; padding-left: 0; list-style: none; font-size: 0.84rem; }
+.l0702-levels li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); margin: 0; padding: 0.4rem 0; border-bottom: 1px solid var(--border); }
+.l0702-check { display: flex; flex-direction: column; gap: 0.45rem; margin: 0.5rem 0; }
+.l0702-check small { display: block; margin-left: 1.5rem; color: var(--fg-muted); font-size: 0.78rem; }
