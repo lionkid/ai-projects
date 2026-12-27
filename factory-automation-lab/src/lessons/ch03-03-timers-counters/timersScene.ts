@@ -104,7 +104,7 @@ export function timersScene(variant: Variant): SceneFactory {
       buildChart();
       stopAtMs = null;
       sinceText = '–';
-      msg.set(`已下載：${isTon ? 'T1' : `T2 = ${fb}，`} PT = ${formatTimeLiteral(ptS * 1000)}。${isTon ? '按住 S1 試試。' : '啟動後再停止，看風扇。'}`);
+      msg.set(`已下載：${isTon ? 'T1 的 ' : `T2 = ${fb}，`}PT = ${formatTimeLiteral(ptS * 1000)}。${isTon ? '按住 S1 試試。' : '啟動後再停止，看風扇。'}`);
     }
 
     // ---- live evidence for the tasks

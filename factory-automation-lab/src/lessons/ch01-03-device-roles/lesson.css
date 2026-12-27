@@ -1,0 +1,52 @@
+/* Lesson ch01-03: device wall, selection questions and the connection map. Theme variables only. */
+.l13-cols { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-start; }
+.l13-cols > .l13-main { flex: 1 1 354px; min-width: 0; }
+.l13-cols > .l13-side { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.l13-cols > .l13-map { max-width: 490px; }
+
+.l13-group { font-size: 0.76rem; color: var(--fg-muted); margin: 0.45rem 0 0.25rem; }
+.l13-group:first-child { margin-top: 0; }
+.l13-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 0.4rem; }
+.l13-tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.4rem 0.25rem; font: inherit; font-size: 0.78rem;
+  color: var(--fg); background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; text-align: center;
+}
+.l13-tile:hover { border-color: var(--accent); }
+.l13-tile.is-open { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.l13-tile.is-seen::after { content: '✓'; position: absolute; top: 0.15rem; right: 0.35rem; font-size: 0.72rem; font-weight: 700; color: var(--ok); }
+
+.l13-card { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); padding: 0.55rem 0.7rem; font-size: 0.82rem; line-height: 1.5; }
+.l13-card p { margin: 0; }
+.l13-card h4 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.l13-card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.6rem; margin: 0; }
+.l13-card dt { color: var(--fg-muted); white-space: nowrap; }
+.l13-card dd { margin: 0; }
+.l13-card.is-empty { border-style: dashed; color: var(--fg-muted); }
+.l13-ask { border-color: var(--accent); background: var(--accent-soft); display: flex; flex-direction: column; gap: 0.35rem; }
+.l13-count { font-size: 0.74rem; font-weight: 700; color: var(--accent); }
+.l13-ask .fa-inline button { flex: none; }
+.l13-ok { color: var(--ok); }
+.l13-bad { color: var(--danger); }
+
+.l13-needs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+.l13-needs li::before { content: '○'; display: inline-block; width: 1.3em; color: var(--fg-muted); }
+.l13-needs li.is-ok::before { content: '✓'; color: var(--ok); font-weight: 700; }
+.l13-needs li.is-bad::before { content: '✕'; color: var(--danger); font-weight: 700; }
+
+.l13-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.l13-chip { font: inherit; font-size: 0.78rem; padding: 0.3rem 0.55rem; color: var(--fg); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+.l13-chip:hover { border-color: var(--accent); }
+.l13-chip.is-open { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.l13-chip.is-filled { background: var(--accent-soft); }
+.l13-chip.is-ok { border-color: var(--ok); color: var(--ok); }
+.l13-chip.is-bad { border-color: var(--danger); color: var(--danger); }
+
+.l13-conns { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0.4rem; }
+.l13-conns svg { color: var(--dev-stroke); }
+.l13-status { font-size: 0.84rem; }
+
+/* ---- keep the labels of steep cables beside the cable instead of on top of it ---- */
+.l13-links [data-link="l-scada"] .fa-netdiag__linklabel,
+.l13-links [data-link="l-lt1"] .fa-netdiag__linklabel { text-anchor: start; transform: translateX(16px); }
+.l13-links [data-link="l-s1"] .fa-netdiag__linklabel,
+.l13-links [data-link="l-pm1"] .fa-netdiag__linklabel { text-anchor: end; transform: translateX(-10px); }

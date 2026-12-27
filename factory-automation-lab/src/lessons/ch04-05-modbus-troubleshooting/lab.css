@@ -50,3 +50,15 @@
 .l45-issue b { display: block; }
 .l45-issue em { display: block; font-style: normal; color: var(--fg-muted); }
 .l45-explain ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
+
+/* Request form: four fields in one row of the desktop pane; the function code needs two columns. */
+.fa-config-body.l45-req { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
+.l45-req > .wide { grid-column: span 2; }
+
+/* Phones: the symptom columns are the point of the table, so all of them have to fit without scrolling. */
+@media (max-width: 480px) {
+  .l45-stats .fa-table th, .l45-stats .fa-table td { padding-left: 0.2rem; padding-right: 0.2rem; }
+  .l45-stats .fa-table th { white-space: normal; font-size: 0.68rem; }
+  .l45-stats .fa-table { font-size: 0.74rem; }
+  .l45-stats .l45-sub { white-space: normal; font-size: 0.64rem; }
+}

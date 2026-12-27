@@ -35,6 +35,25 @@ const TYPE_TEXT: Record<string, string> = {
 
 interface Shown { tx: RtuTransaction; unit: number; form: RequestForm }
 
+/**
+ * Keep the explanation box of a frame view from shrinking again once a long explanation made it
+ * taller. With a mouse, a box that grows and shrinks under the pointer makes the page jump back
+ * and forth (the narrower the column, the longer the explanations).
+ */
+function holdDetailHeight(frame: HTMLElement): () => void {
+  const detail = frame.querySelector<HTMLElement>('.fa-frame-detail');
+  if (!detail || typeof ResizeObserver === 'undefined') return () => undefined;
+  detail.style.boxSizing = 'border-box';
+  let max = 0;
+  const ro = new ResizeObserver(() => {
+    // The exact (fractional) height: a rounded one would resize the box again and loop.
+    const h = detail.getBoundingClientRect().height;
+    if (h > max + 0.5) { max = h; detail.style.minHeight = `${h}px`; }
+  });
+  ro.observe(detail);
+  return () => ro.disconnect();
+}
+
 /** Steps 2–5: a master tool on the demo bus. The learner builds requests from TC1's manual. */
 export function masterScene(host: HTMLElement, ctx: LessonContext): Scene {
   simTitle(host, 'Modbus 主站測試工具', 'ENG1 · 19200 8E1');
@@ -84,7 +103,7 @@ export function masterScene(host: HTMLElement, ctx: LessonContext): Scene {
       { key: 'ref', label: '參考編號', mono: true, render: (d) => d.reference },
       { key: 'addr', label: '位址', mono: true, render: (d) => addressText(d) },
       { key: 'name', label: '名稱／資料表／格式', render: (d) => el('span', {}, d.zh, el('span', { class: 'l0403-cell-sub' }, formatText(d))) },
-      { key: 'access', label: '存取', align: 'center', render: (d) => (d.access === 'RW' ? '讀寫' : '唯讀') },
+      { key: 'access', label: '存取', align: 'center', render: (d) => el('span', { class: 'l0403-nowrap' }, d.access === 'RW' ? '讀寫' : '唯讀') },
     ],
     rows: tc.registers,
   });
@@ -103,6 +122,9 @@ export function masterScene(host: HTMLElement, ctx: LessonContext): Scene {
     label: '狀態', value: 'on', onChange: () => onFormChange(),
     options: [{ value: 'on', label: 'ON（FF 00）' }, { value: 'off', label: 'OFF（00 00）' }],
   });
+  form.body.classList.add('l0403-form');
+  // The option texts are longer than one narrow column.
+  for (const f of [fcF, coilF]) f.el.classList.add('wide');
   const numberFields = [unitF, addrF, qtyF, valF];
   // Number fields report a change only on commit; the request preview should follow every keystroke.
   for (const f of numberFields) {
@@ -132,6 +154,7 @@ export function masterScene(host: HTMLElement, ctx: LessonContext): Scene {
     title: '回應（從站 → 主站）', bytes: [], fields: [], emptyText: '（尚未送出請求）',
     onSelect: (f) => { rspSel = f?.key ?? null; paintExplain(); check(); },
   });
+  const releaseFrames = [holdDetailHeight(reqView.el), holdDetailHeight(rspView.el)];
   const explainEl = el('p', { class: 'l0403-explain muted' });
   host.appendChild(explainEl);
 
@@ -427,7 +450,7 @@ export function masterScene(host: HTMLElement, ctx: LessonContext): Scene {
   loop.start();
 
   return {
-    destroy() { loop.stop(); clearTimers(); },
+    destroy() { loop.stop(); clearTimers(); releaseFrames.forEach((off) => off()); },
     solve,
     onStep(i) { stepIndex = i; paintGuide(); },
   };

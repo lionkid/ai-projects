@@ -62,12 +62,12 @@ describe('loop voltage budget', () => {
       const c = new Circuit();
       c.addDevice(new PowerSupply('G1'));
       c.addDevice(new Transmitter2Wire('LT1', { lo: 0, hi: 2, pv: 2, minVolts: 12 }));
-      c.addDevice(new Resistor('P1', 250));
+      c.addDevice(new Resistor('LI1', 250));
       const ai = c.addDevice(new AiModule('AI', { channels: 1 }));
       const r = wireOhms(1000, areaMm2);
       c.connect('G1.L+', 'LT1.+', { ohms: r });
-      c.connect('LT1.-', 'P1.1', { ohms: r });
-      c.connect('P1.2', 'AI.AI0+');
+      c.connect('LT1.-', 'LI1.1', { ohms: r });
+      c.connect('LI1.2', 'AI.AI0+');
       c.connect('AI.AI0-', 'G1.M');
       c.solve();
       return ai.milliamps(0);

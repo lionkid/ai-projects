@@ -22,7 +22,7 @@ import { boxStrip, ensureStyle, messageLine, opsRow, paramBox } from './widgets'
 type Variant = 'count' | 'kick';
 
 const BELT_W = 0.22;      // belt width in the drawing, m
-const TOP = 0.42;         // upper edge of the drawing, m (tags hang 16 px below it)
+const TOP = 0.42;         // upper edge of the drawing, m (tag captions need 25 px above the tag centre)
 
 export function lineScene(variant: Variant): SceneFactory {
   return (host, ctx): Scene => {
@@ -81,10 +81,10 @@ export function lineScene(variant: Variant): SceneFactory {
         const px = 1 / cv.scale;
         if (isCount) {
           drawLamp(cv, { x: LINE.sensorX + 0.55, y: TOP - 16 * px, on: sim.plc.getOutput('FullLamp') === true, color: 'amber', label: '滿箱燈', labelPos: 'right' });
-          drawTag(cv, { x: LINE.sensorX - 0.2, y: TOP - 16 * px, label: 'C1.CV', text: `${sim.cv} / ${pv}`, tone: sim.plc.tags.bool('C1.Q') ? 'warn' : 'neutral' });
+          drawTag(cv, { x: LINE.sensorX - 0.2, y: TOP - 28 * px, label: 'C1.CV', text: `${sim.cv} / ${pv}`, tone: sim.plc.tags.bool('C1.Q') ? 'warn' : 'neutral' });
         } else {
-          drawTag(cv, { x: LINE.sensorX - 0.2, y: TOP - 16 * px, label: 'C1.CV', text: `${sim.cv} / ${KICK_EVERY}` });
-          drawTag(cv, { x: LINE.pusherX + 0.42, y: TOP - 16 * px, label: 'Y2 推桿', text: sim.plc.getOutput('Pusher') === true ? '伸出' : '縮回', tone: sim.plc.getOutput('Pusher') === true ? 'ok' : 'neutral' });
+          drawTag(cv, { x: LINE.sensorX - 0.2, y: TOP - 28 * px, label: 'C1.CV', text: `${sim.cv} / ${KICK_EVERY}` });
+          drawTag(cv, { x: LINE.pusherX + 0.42, y: TOP - 28 * px, label: 'Y2 推桿', text: sim.plc.getOutput('Pusher') === true ? '伸出' : '縮回', tone: sim.plc.getOutput('Pusher') === true ? 'ok' : 'neutral' });
         }
       },
     });

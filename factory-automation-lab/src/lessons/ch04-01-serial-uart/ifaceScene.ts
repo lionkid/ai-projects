@@ -37,7 +37,7 @@ const IFACES: Iface[] = [
       <path class="pa" d="M172 34 V52"/><path class="pb" d="M188 34 V58"/><circle class="da" cx="172" cy="52" r="2.6"/><circle class="db" cx="188" cy="58" r="2.6"/>
       ${pin(88, 55, 'T±', 'end')}${pin(272, 55, 'R±', 'start')}${pin(88, 95, 'R±', 'end')}${pin(272, 95, 'T±', 'start')}
       <path class="arrow" d="M228 51 l8 4 l-8 4 z"/><path class="arrow" d="M132 91 l-8 4 l8 4 z"/>
-      <text class="small" x="120" y="46" text-anchor="middle">第 1 對：只有 A 送</text><text class="small" x="180" y="114" text-anchor="middle">第 2 對：只有 B 送</text>`,
+      <text class="small" x="180" y="73" text-anchor="middle">第 1 對：只有 A 送</text><text class="small" x="180" y="114" text-anchor="middle">第 2 對：只有 B 送</text>`,
     facts: [
       '差動：每個方向用一對雙絞線，接收端看的是兩條線的電壓差。',
       '一對線上只有一個驅動器，可以接多個接收器（標準為 10 個）。',
@@ -108,7 +108,7 @@ export function ifaceScene(host: HTMLElement, ctx: LessonContext): Scene {
     timeUnit: 'ms', labelWidth: 58, title: '同一個字元在 UART、RS-232 與差動線路上的電壓',
   });
   host.appendChild(el('div', { class: 'fa-note' },
-    'RS-232：閒置（邏輯 1）是負電壓。差動（RS-422／RS-485）：畫的是兩條線的電壓差，邏輯 1 為正、0 為負；圖中 ±6 V 與 ±2 V 是典型值。'));
+    'RS-232：閒置（邏輯 1）是負電壓。差動（RS-422／RS-485）：畫的是兩條線的電壓差，這裡以閒置（邏輯 1）為正、0 為負（正負號取決於用哪條減哪條）；圖中 ±6 V 與 ±2 V 是典型值。'));
 
   const cells = describeUartChar(0x41, CFG_9600_8N1);
   const T = bitTime(CFG_9600_8N1);

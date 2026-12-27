@@ -261,3 +261,55 @@ export class BusPoller {
 
   get stable(): boolean { return this.cleanStreak >= CLEAN_ROUNDS_NEEDED; }
 }
+
+/** The two ends of a finished line: the devices with only one neighbour. */
+export function lineEnds(links: readonly string[]): string[] {
+  const degree = new Map<string, number>();
+  for (const l of links) for (const d of l.split('|')) degree.set(d, (degree.get(d) ?? 0) + 1);
+  return [...degree].filter(([, n]) => n === 1).map(([d]) => d);
+}
+
+// ------------------------------------------------------------------ single-ended vs differential
+
+export const DEMO_BITS: readonly number[] = [1, 0, 1, 1, 0, 0, 1, 0];
+/** Threshold of the single-ended (0 / 5 V) receiver in the comparison, volts. */
+export const SINGLE_THRESHOLD_V = 2.5;
+/** The two wires of a twisted pair pick up almost, not exactly, the same noise. */
+const PICKUP_MISMATCH = 0.03;
+
+export interface NoiseDemo {
+  /** Time in bits. */
+  t: number[];
+  single: number[];
+  a: number[];
+  b: number[];
+  diff: number[];
+  /** Received bits; null = inside the undefined band. */
+  singleBits: number[];
+  diffBits: (number | null)[];
+}
+
+const noiseAt = (t: number): number => 0.6 * Math.sin(2 * Math.PI * 0.33 * t + 4) + 0.4 * Math.sin(2 * Math.PI * 1.13 * t + 1.6);
+
+/** The same bits and the same noise on a single-ended line and on a differential pair. */
+export function noiseDemo(noiseV: number, bits: readonly number[] = DEMO_BITS, perBit = 40): NoiseDemo {
+  const at = (t: number): { s: number; a: number; b: number } => {
+    const bit = bits[Math.min(bits.length - 1, Math.floor(t))];
+    const n = noiseV * noiseAt(t);
+    const half = bit ? 1 : -1; // B − A is +2 V for a 1 and −2 V for a 0, around a 2.5 V common mode
+    return { s: (bit ? 5 : 0) + n, a: 2.5 - half + n, b: 2.5 + half + n * (1 + PICKUP_MISMATCH) };
+  };
+  const out: NoiseDemo = { t: [], single: [], a: [], b: [], diff: [], singleBits: [], diffBits: [] };
+  for (let i = 0; i < bits.length * perBit; i++) {
+    const t = i / perBit;
+    const v = at(t);
+    out.t.push(t); out.single.push(v.s); out.a.push(v.a); out.b.push(v.b); out.diff.push(v.b - v.a);
+  }
+  bits.forEach((_, i) => {
+    const v = at(i + 0.5);
+    const d = v.b - v.a;
+    out.singleBits.push(v.s > SINGLE_THRESHOLD_V ? 1 : 0);
+    out.diffBits.push(d >= IDLE_MIN_V ? 1 : d <= -IDLE_MIN_V ? 0 : null);
+  });
+  return out;
+}

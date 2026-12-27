@@ -23,7 +23,7 @@ type InputChoice = keyof typeof INPUTS;
 /** Steps 6–7: a two-wire sensor in series with the input; its leakage current meets the input resistance. */
 export function twoWireScene(host: HTMLElement, _ctx: LessonContext): Scene {
   simTitle(host, '兩線式感測器', '漏電流與殘留電壓');
-  const lab = new WiringLab(host, { width: 440, height: 304, minWidth: 350, multimeter: true });
+  const lab = new WiringLab(host, { width: 440, height: 318, minWidth: 350, multimeter: true });
   lab.add(new PowerSupply('G1'), { x: 172, y: 8, title: 'G1 電源供應器', side: 'bottom' });
   const b5 = lab.add(new Sensor2Wire('B5'), { x: 12, y: 162, title: 'B5 兩線式感測器', targetLabel: '工件' });
   const di = lab.add(new TunableDi('DI', { channels: 2, type: 'sink' }), { x: 296, y: 162, title: 'PLC 輸入' });

@@ -27,6 +27,8 @@
 .l0403-panel .dev { font-weight: 600; }
 .l0403-panel .num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.02rem; min-width: 6.5ch; display: inline-block; }
 .l0403-panel .lbl { color: var(--fg-muted); margin-right: 0.3rem; }
+.fa-config-body.l0403-form { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
+.l0403-form > .wide { grid-column: span 2; }
 .l0403-result { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; margin: 0.45rem 0 0.2rem; font-size: 0.82rem; }
 .l0403-explain { font-size: 0.82rem; margin: 0.25rem 0 0.4rem; color: var(--fg); }
 .l0403-explain.muted { color: var(--fg-muted); }
@@ -52,3 +54,5 @@
 .l0403-feedback { font-size: 0.82rem; min-height: 1.3em; margin: 0.2rem 0; color: var(--fg-muted); }
 .l0403-feedback.bad { color: var(--danger); }
 .l0403-feedback.ok { color: var(--ok); }
+
+.l0403-nowrap { white-space: nowrap; }

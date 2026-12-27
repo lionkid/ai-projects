@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   analyze, BusPoller, checkDaisyChain, CLEAN_ROUNDS_NEEDED, initialInstall, installOk, polarityConsistent,
-  ruleOfThumbLengthM, wireNet, type Install, type NodeId, type WireLike,
+  DEMO_BITS, lineEnds, noiseDemo, ruleOfThumbLengthM, wireNet, type Install, type NodeId, type WireLike,
 } from './logic';
 
 const chain = (order: string[], nets = ['A', 'B', 'GND']): WireLike[] =>
@@ -170,7 +170,7 @@ describe('distance step', () => {
   const start = initialInstall('distance');
   it('rule of thumb', () => {
     expect(ruleOfThumbLengthM(9600)).toBe(1200);
-    expect(ruleOfThumbLengthM(57600)).toBeCloseTo(1736, 0);
+    expect(ruleOfThumbLengthM(57600)).toBe(1200); // 1736 m by the product, capped
     expect(ruleOfThumbLengthM(115200)).toBeCloseTo(868, 0);
   });
   it('at 900 m the highest baud rate inside the rule is 57600', () => {
@@ -186,4 +186,22 @@ describe('distance step', () => {
   it('another length does not count for the task', () => {
     expect(installOk('distance', { ...start, lengthM: 850, baud: 115200 })).toBe(false);
   });
+});
+
+describe('step 1 comparison', () => {
+  it('noise breaks the single-ended line but cancels on the pair', () => {
+    expect(noiseDemo(0).singleBits).toEqual(DEMO_BITS);
+    expect(noiseDemo(1.5).singleBits).toEqual(DEMO_BITS);
+    expect(noiseDemo(6).singleBits).not.toEqual(DEMO_BITS);
+    for (let v = 0; v <= 6; v += 0.5) expect(noiseDemo(v).diffBits).toEqual(DEMO_BITS);
+  });
+  it('stays inside the common-mode range of an RS-485 receiver (-7 to +12 V)', () => {
+    const d = noiseDemo(6);
+    expect(Math.min(...d.a, ...d.b)).toBeGreaterThan(-7);
+    expect(Math.max(...d.a, ...d.b)).toBeLessThan(12);
+  });
+});
+
+it('finds the two ends of a line', () => {
+  expect(lineEnds(checkDaisyChain(GOOD).nets.A.links).sort()).toEqual(['GW1', 'VFD1']);
 });

@@ -4,8 +4,8 @@
  */
 import { BatchTank } from '@/sim/process';
 import type { BatchRecord } from '@/sim/process';
-import { PlcRuntime, compileST } from '@/sim/plc';
-import type { StProgram, TagDef } from '@/sim/plc';
+import { PlcRuntime, compileST, ld } from '@/sim/plc';
+import type { LadderProgram, StProgram, TagDef } from '@/sim/plc';
 
 export const SCAN_MS = 10;
 
@@ -296,4 +296,24 @@ export function runOneBatch(src: string, maxS = 90): { cell: BatchCell; report: 
   cell.inputs.start = false;
   cell.run(maxS, () => cell.reports.length > 0);
   return { cell, report: cell.lastReport };
+}
+
+// ---------------------------------------------------------------- step 6: one circuit, several languages
+
+export const LANG_TAGS: TagDef[] = [
+  { name: 'Start', type: 'BOOL', kind: 'input', address: '%I0.0', comment: 'S1 啟動 (NO)' },
+  { name: 'StopPB', type: 'BOOL', kind: 'input', address: '%I0.1', comment: 'S2 停止 (NC)', initial: true },
+  { name: 'Motor', type: 'BOOL', kind: 'output', address: '%Q0.0', comment: '馬達' },
+];
+export const LANG_ST = `// 啟動／停止自保持
+Motor := (Start OR Motor) AND StopPB;
+`;
+export const langLadder = (): LadderProgram => ld(`
+// 啟動／停止自保持
+(Start | Motor) & StopPB => Motor
+`);
+export function langSt(): StProgram {
+  const r = compileST(LANG_ST, { tags: new PlcRuntime({ tags: LANG_TAGS, scanMs: SCAN_MS }).tags });
+  if (!r.ok) throw new Error(r.errors[0].message);
+  return r.program;
 }

@@ -28,7 +28,6 @@ export function scaleScene(host: HTMLElement, ctx: LessonContext): Scene {
     options: [{ value: 'ok', label: '正常' }, { value: 'low', label: '回報故障：3.6 mA' }, { value: 'high', label: '回報故障：21 mA' }],
     onChange: (v) => { lt.fault = v === 'ok' ? null : v; lab.update(); },
   });
-  const strip = signalStrip(box);
 
   // The PLC side. A learner who jumps straight to the wire-break step finds a correctly scaled input.
   let lo = 0;
@@ -38,6 +37,8 @@ export function scaleScene(host: HTMLElement, ctx: LessonContext): Scene {
   const loField = numberField(plc.body, { label: '工程下限 LO（4 mA 時）', value: lo, unit: 'm', width: '10ch', onChange: () => apply() });
   const hiField = numberField(plc.body, { label: '工程上限 HI（20 mA 時）', value: hi, unit: 'm', width: '10ch', onChange: () => apply() });
   const view = kv(plc.footer, ['AI0 電流', '原始值', 'PLC 顯示液位', '水槽實際液位']);
+  // Below the PLC panel, so that the level, the parameters and the displayed value fit on one screen.
+  const strip = signalStrip(box);
   function apply(): void {
     if (!loField.valid || !hiField.valid) return;
     lo = loField.value;

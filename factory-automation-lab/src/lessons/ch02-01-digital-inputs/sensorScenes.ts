@@ -32,7 +32,7 @@ interface Bench {
 
 /** The bench of steps 2–4: supply on top, a three-wire sensor on the left, the input module on the right. */
 function sensorBench(host: HTMLElement, o: BenchSpec): Bench {
-  const lab = new WiringLab(host, { width: 440, height: 304, minWidth: 350, multimeter: true });
+  const lab = new WiringLab(host, { width: 440, height: 318, minWidth: 350, multimeter: true });
   lab.add(new PowerSupply('G1'), { x: 172, y: 8, title: 'G1 電源供應器', side: 'bottom' });
   const b = lab.add(new Sensor3Wire(o.id, { output: o.output, logic: 'NO' }), { x: 12, y: 162, title: o.sensorTitle, targetLabel: o.target });
   const di = lab.add(new DiModule('DI', { channels: 2, type: o.diType }), { x: 296, y: 162, title: 'PLC 輸入' });

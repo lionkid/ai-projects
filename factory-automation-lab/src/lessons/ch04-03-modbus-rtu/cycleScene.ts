@@ -84,7 +84,7 @@ export function cycleScene(host: HTMLElement, ctx: LessonContext): Scene {
       { key: 'points', label: '讀到的點', render: (t) => (t.status === 'ok' ? pointsOf(t.poll).map((p) => p.label).join('、') : '（被拒絕，什麼都沒讀到）') },
       {
         key: 'time', label: '時間', align: 'right', mono: true,
-        render: (t) => el('span', {}, `${t.slotMs.toFixed(1)} ms`,
+        render: (t) => el('span', { class: 'l0403-nowrap' }, `${t.slotMs.toFixed(1)} ms`,
           t.status === 'ok' ? null : el('span', { class: 'l0403-cell-sub' }, t.status === 'exception' ? `例外碼 ${String(t.exceptionCode ?? 0).padStart(2, '0')}` : '沒有回應')),
       },
     ],

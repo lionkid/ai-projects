@@ -50,6 +50,7 @@ describe('step 4: count to six', () => {
   it('fails without a reset, and with a reset that never lets it count', () => {
     expect(test(6, '').reason).toContain('沒有歸零');
     expect(test(6, 'BoxAtB1').reason).toContain('一直被歸零');
+    expect(runLineTest({ program: countProgram(6, { tag: 'BoxAtB1', mode: 'N' }), everyS: COUNT_EVERY_S }, countVerdict).reason).toContain('還沒數到 6 就被歸零');
     expect(runLineTest({ program: countProgram(6, { tag: 'C1.Q', mode: 'NC' }), everyS: COUNT_EVERY_S }, countVerdict).ok).toBe(false);
   });
   it('the counter really starts again from zero', () => {
@@ -89,9 +90,10 @@ describe('step 5: push off every third box', () => {
 });
 
 describe('step 6: scan time limits timing', () => {
-  it('a TON takes its preset plus one to two scans from input to output', () => {
+  it('a TON takes its preset plus one to three scans from input to output', () => {
     expect(tonDelayTrial(10, 100, 0).delayMs).toBe(120);
     expect(tonDelayRange(10, 100)).toEqual({ minMs: 110, maxMs: 120 });
+    expect(tonDelayRange(30, 100)).toEqual({ minMs: 150, maxMs: 180 });
     expect(tonDelayRange(40, 100)).toEqual({ minMs: 160, maxMs: 200 });
   });
   it('pulses shorter than the scan get lost', () => {

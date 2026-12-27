@@ -1,0 +1,37 @@
+/* ch05-01: lesson-local styles. Everything is scoped with the l0501- prefix. */
+.l0501-target { max-width: 100%; }
+.l0501-chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0.3rem 0; font-size: 0.8rem; color: var(--fg-muted); }
+
+/* ---- packet log ---- */
+.l0501-log { height: 270px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-sunken); padding: 0.35rem; }
+.l0501-empty { color: var(--fg-muted); font-size: 0.82rem; }
+.l0501-line { font-size: 0.8rem; line-height: 1.5; margin: 0.2rem 0; overflow-wrap: anywhere; }
+.l0501-line.ok { color: var(--ok); }
+.l0501-line.warn { color: var(--warn); }
+.l0501-line.error { color: var(--danger); }
+.l0501-line.muted { color: var(--fg-muted); }
+.l0501-run { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); padding: 0.3rem 0.45rem; margin-bottom: 0.4rem; }
+.l0501-run > header { font-family: var(--mono); font-size: 0.8rem; font-weight: 700; margin-bottom: 0.2rem; overflow-wrap: anywhere; }
+.l0501-frame { border: 1px solid var(--border); border-radius: 4px; margin: 0.2rem 0; font-size: 0.8rem; }
+.l0501-frame > summary { cursor: pointer; padding: 0.25rem 0.4rem; }
+.l0501-frame > summary:hover { background: var(--bg-sunken); }
+.l0501-frame > :not(summary) { margin-inline: 0.45rem; }
+.l0501-frame b.arp { color: var(--warn); }
+.l0501-frame b.icmp { color: var(--accent); }
+.l0501-hops-title { font-weight: 700; font-size: 0.76rem; color: var(--fg-muted); margin-top: 0.3rem; }
+.l0501-hops { margin-bottom: 0.3rem; }
+
+/* ---- key/value facts (device panel, frame fields) ---- */
+.l0501-facts { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.15rem 0.6rem; margin: 0.2rem 0; font-size: 0.8rem; }
+.l0501-facts dt { color: var(--fg-muted); }
+.l0501-facts dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+.l0501-facts small { display: block; font-family: var(--font); color: var(--fg-muted); }
+.fa-config-body > .l0501-line { grid-column: 1 / -1; }
+
+/* ---- IP AND mask ---- */
+.l0501-decision { min-height: 270px; }
+.l0501-and { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.1rem 0.5rem; font-size: 0.74rem; margin: 0.3rem 0 0.6rem; }
+.l0501-and code { font-size: 0.72rem; background: none; padding: 0; overflow-wrap: anywhere; }
+.l0501-and code + code { grid-column: 2; color: var(--fg-muted); }
+.l0501-and code.res { font-weight: 700; color: var(--accent); }
+.l0501-and-head { grid-column: 1 / -1; font-weight: 700; font-size: 0.8rem; }

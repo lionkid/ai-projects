@@ -59,7 +59,7 @@ export function parityScene(host: HTMLElement, ctx: LessonContext): Scene {
     timeUnit: 'ms', labelWidth: LABEL_W, title: '送出的波形與受雜訊干擾後的波形',
   });
   const strip = bitStrip(host);
-  host.appendChild(el('div', { class: 'fa-note' }, '點資料位元或 P 的格子，讓雜訊把線路上的那個位元打反（再點一次復原），然後按「送出」。'));
+  host.appendChild(el('div', { class: 'fa-note' }, '點資料位元或 P 的格子，讓雜訊把線路上的那個位元打反（再點一次復原），然後按「送出這個字元」。'));
   const buttons = el('div', { class: 'ch0401-row' });
   host.appendChild(buttons);
   button(buttons, { label: '送出這個字元', variant: 'primary', small: true, onClick: () => send() });

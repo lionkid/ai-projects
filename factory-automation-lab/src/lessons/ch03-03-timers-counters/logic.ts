@@ -308,7 +308,8 @@ export function countVerdict(sim: LineSim): LineVerdict {
   if (rises.length < Math.min(due, COUNT_TEST_BOXES / COUNT_TARGET)) {
     const want = COUNT_TARGET * (rises.length + 1);
     const why = rises.length === 0
-      ? (sim.cv === 0 ? 'C1 一直被歸零，數不上去。' : 'C1 的 PV 不是 6。')
+      ? (sim.cv === 0 ? 'C1 一直被歸零，數不上去。'
+        : sim.cv < COUNT_TARGET ? 'C1 還沒數到 6 就被歸零了，換一個歸零條件。' : 'C1 的 PV 不是 6。')
       : 'C1 沒有歸零重數，Q 一直是 TRUE，TP 等不到下一個上升緣。';
     return { done: true, ok: false, reason: `第 ${want} 箱過了，滿箱燈沒有亮：${why}` };
   }

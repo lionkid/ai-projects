@@ -380,6 +380,28 @@ export function formatReading(tag: TagDef, value: number | null): string {
   return value === null || !Number.isFinite(value) ? '----' : `${value.toFixed(tag.digits)} ${tag.unit}`;
 }
 
+/**
+ * Wording of the course for toolkit texts: a slave is identified by its 「站號」, so that 「位址」
+ * always means a register address, and numbers such as 30001 are 「參考編號」.
+ */
+export function courseWording(text: string): string {
+  return text
+    .replaceAll('參照編號', '參考編號')
+    .replace(/位址 (\d+) 的從站/g, '站號 $1 的從站')
+    .replaceAll('從站位址', '站號')
+    .replaceAll('位址相符', '站號相符')
+    .replaceAll('位址不是自己', '站號不是自己')
+    .replaceAll('自己的位址', '自己的站號')
+    .replaceAll('這個位址？', '這個站號？')
+    .replaceAll('同一個位址', '同一個站號')
+    .replace(/位址、功能碼(與 CRC|和請求)/g, '站號、功能碼$1');
+}
+
+/** {@link courseWording} applied to the labels and notes of described frame fields. */
+export function courseFields<T extends { label: string; note: string }>(fields: T[]): T[] {
+  return fields.map((f) => ({ ...f, label: courseWording(f.label), note: courseWording(f.note) }));
+}
+
 // ---------------------------------------------------------------------- faults
 
 /**
@@ -434,7 +456,7 @@ export const FAULTS: Record<FaultId, FaultDef> = {
   },
   parity: {
     id: 'parity', seed: 7,
-    cause: 'VFD1 的資料格式是 8N1（鮑率對、同位元不對）：每個字元都有框架錯誤，整個訊框被丟棄。',
+    cause: 'VFD1 的資料格式是 8N1（鮑率對、同位元不對）：它把同位元當成停止位元，同位元為 0 的字元就變成框架錯誤，整個訊框被丟棄。',
     inject: (lab) => lab.setSerial('VFD1', uart('19200 8N1')),
     fix: [{ node: 'VFD1', text: 'VFD1 的格式是 8N1，匯流排是 8E1 → 改成 8E1。', apply: (lab) => lab.setSerial('VFD1', uart(BUS_UART)) }],
   },

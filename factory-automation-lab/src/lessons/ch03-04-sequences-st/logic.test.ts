@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { PlcRuntime } from '@/sim/plc';
 import {
-  BatchCell, SRC_COMPLETE, SRC_FILL_B_GAP, SRC_MIX_5S, SRC_NO_STOP, SRC_WITH_STOP, compile, judgeAbort, judgeMixTime,
+  BatchCell, LANG_TAGS, SCAN_MS, langLadder, langSt, SRC_COMPLETE, SRC_FILL_B_GAP, SRC_MIX_5S, SRC_NO_STOP, SRC_WITH_STOP, compile, judgeAbort, judgeMixTime,
   judgeRatio, runOneBatch,
 } from './logic';
 
@@ -99,6 +100,17 @@ describe('step 4: mixing time', () => {
   });
 });
 
+describe('claims made in the lesson text', () => {
+  it('PT without the T# prefix does not compile', () => {
+    expect(compile(SRC_COMPLETE.replace('T#10s', '5')).ok).toBe(false);
+  });
+  it('a threshold of 120 % overflows', () => {
+    const r = runOneBatch(SRC_WITH_STOP.replace('80.0', '120.0'), 40)!;
+    expect(r.report).toBeNull();
+    expect(r.cell.spilled).toBe(true);
+  });
+});
+
 describe('step 5: stop request', () => {
   it('rejects the program without stop handling', () => {
     expect(judgeAbort(SRC_NO_STOP).ok).toBe(false);
@@ -128,5 +140,21 @@ describe('step 5: stop request', () => {
     const t0 = performance.now();
     judgeAbort(SRC_WITH_STOP);
     expect(performance.now() - t0).toBeLessThan(400);
+  });
+});
+
+describe('step 6: the same circuit in LD and ST', () => {
+  it('both programs agree on every input sequence', () => {
+    const a = new PlcRuntime({ tags: LANG_TAGS, scanMs: SCAN_MS });
+    const b = new PlcRuntime({ tags: LANG_TAGS, scanMs: SCAN_MS });
+    a.load('main', langLadder());
+    b.load('main', langSt());
+    const seen: boolean[] = [];
+    for (const [start, stopPb] of [[false, true], [true, true], [false, true], [false, false], [false, true], [true, false], [false, true]]) {
+      for (const plc of [a, b]) { plc.setInput('Start', start); plc.setInput('StopPB', stopPb); plc.scan(); }
+      expect(a.getOutput('Motor')).toBe(b.getOutput('Motor'));
+      seen.push(a.getOutput('Motor') === true);
+    }
+    expect(seen).toEqual([false, true, true, false, false, false, false]);
   });
 });

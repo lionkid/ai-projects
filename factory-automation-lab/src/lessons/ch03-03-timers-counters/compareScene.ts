@@ -36,6 +36,10 @@ export const compareScene: SceneFactory = (host): Scene => {
   const chips = presetChips(host, PATTERNS.map((p) => ({
     label: p.label,
     apply: () => {
+      // Every example starts with the input off and idle timers, or its note would not hold.
+      s1.script(false);
+      plc.restart('cold');
+      chart.clear();
       const t0 = plc.timeMs;
       script = p.on.flatMap(([a, b]) => [{ atMs: t0 + a, on: true }, { atMs: t0 + b, on: false }]);
       scripted = false;

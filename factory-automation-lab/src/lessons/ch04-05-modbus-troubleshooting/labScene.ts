@@ -18,7 +18,7 @@ import {
   type ModbusTable, type RegisterDoc, type RtuEvent,
 } from '@/sim/modbus';
 import {
-  BUS_UART, CABLE_M, FAULTS, ModbusLab, RANDOM_FAULTS, ROUNDS_TO_PASS, TIMEOUT_MS, formatReading,
+  BUS_UART, CABLE_M, FAULTS, ModbusLab, RANDOM_FAULTS, ROUNDS_TO_PASS, TIMEOUT_MS, courseFields, courseWording, formatReading,
   type FaultId, type LabPoll, type NodeId, type PollOutcome, type RoundResult,
 } from './logic';
 
@@ -129,7 +129,9 @@ export function labScene(caseId: CaseId): SceneFactory {
     host.append(msg);
     const setMsg = (text: string, tone: '' | 'ok' | 'warn' | 'accent' = ''): void => { msg.textContent = text; msg.className = `l45-msg ${tone}`.trim(); };
 
-    const table = dataTable<LabPoll>(host, {
+    const statsHost = el('div', { class: 'l45-stats' });
+    host.append(statsHost);
+    const table = dataTable<LabPoll>(statsHost, {
       compact: true,
       rowKey: (p) => p.id,
       onRowClick: (p) => { selectPoll(p.id); tb.select('tool'); },
@@ -139,7 +141,7 @@ export function labScene(caseId: CaseId): SceneFactory {
         { key: 'to', label: '逾時', align: 'right', render: (p) => count(lab.stats(p.id).timeouts, 'bad') },
         { key: 'bad', label: 'CRC／框', align: 'right', title: 'CRC 錯誤與訊框錯誤：有東西回來，但是壞的', render: (p) => { const c = lab.stats(p.id); return count(c.crcErrors + c.frameErrors, 'bad'); } },
         { key: 'ex', label: '例外', align: 'right', title: '例外回應：從站回答了，但拒絕執行', render: (p) => count(lab.stats(p.id).exceptions, 'warn') },
-        { key: 'last', label: 'HMI 讀值（最近一次）', render: (p) => lastCell(p) },
+        { key: 'last', label: 'HMI 讀值', title: '最近一次輪詢的結果', render: (p) => lastCell(p) },
       ],
     });
     const count = (n: number, cls: string): HTMLElement => el('span', { class: `l45-num ${n > 0 ? cls : ''}`.trim() }, String(n));
@@ -165,6 +167,8 @@ export function labScene(caseId: CaseId): SceneFactory {
     const addrF = numberField(req.body, { label: '起始位址', value: 0, min: 0, max: 65535, integer: true, width: '9ch', hint: '協定位址，從 0 起算', onChange: (v) => editPoll({ address: v }) });
     const qtyF = numberField(req.body, { label: '數量', value: 1, min: 1, max: 125, integer: true, width: '7ch', onChange: (v) => editPoll({ quantity: v }) });
     button(req.footer, { label: '送出一次', variant: 'primary', small: true, title: '只送這一筆請求，不列入統計', onClick: () => sendOnce() });
+    req.body.classList.add('l45-req');
+    fcF.el.classList.add('wide');
     const pill = statusPill(req.footer, { text: '尚未送出', tone: 'muted' });
     const timing = el('span', { class: 'fa-field-hint' });
     req.footer.append(timing);
@@ -316,6 +320,10 @@ export function labScene(caseId: CaseId): SceneFactory {
             text = `「${i.nodeId}」在電纜中間（${lab.position(i.nodeId as NodeId).toFixed(0)} m 處），不是端點，卻打開了終端電阻。多出來的 120 Ω 加重驅動器的負載，也在線路中間造成阻抗不連續。`;
             fix = `關掉「${i.nodeId}」的終端電阻開關，只留電纜兩端的兩顆。`;
           }
+          // Bias is fitted, but too many terminators pull the idle voltage down: more bias is not the cure.
+          if (i.code === 'idle-undefined' && a.terminationCount > 2 && nodes.some((n) => n.bias) && !nodes.some((n) => n.swapped)) {
+            fix = '偏壓電阻已經開著，是多出來的終端電阻把閒置電壓拉低了。先關掉中間設備的終端電阻，再看這個數字。';
+          }
           return el('div', { class: `l45-issue ${i.severity}` }, el('b', {}, `${i.severity === 'error' ? '✖' : '⚠'} ${d.title}`), text, el('em', {}, `做法：${fix}`));
         })
         : [el('div', { class: 'l45-issue clean' }, `✓ 線路檢查沒有發現問題：${CABLE_M} m 菊鏈，兩端各一顆終端電阻，偏壓在主站。`)]));
@@ -326,8 +334,8 @@ export function labScene(caseId: CaseId): SceneFactory {
       const w = simulateWaveform(lab.segment, 'GW1', probe, [0, 1, 0, 1, 1, 0, 0, 1, 0, 1], { idleBefore: 3, idleAfter: 4, samplesPerBit: 24 });
       plot.setXY(0, w.t.map((t) => t * 1000), w.v);
       plot.setMarkers([
-        { y: w.thresholdV, color: 'var(--danger)', dash: [4, 3], label: '+200 mV' },
-        { y: -w.thresholdV, color: 'var(--danger)', dash: [4, 3], label: '−200 mV' },
+        { y: w.thresholdV, color: 'var(--danger)', dash: [4, 3], label: '±200 mV' },
+        { y: -w.thresholdV, color: 'var(--danger)', dash: [4, 3] },
       ]);
     }
 
@@ -346,7 +354,7 @@ export function labScene(caseId: CaseId): SceneFactory {
       addrF.set(p.address, { silent: true });
       qtyF.set(p.quantity, { silent: true });
       const bytes = buildRtuFrame(p.unitId, buildRequest({ fc: p.fc, address: p.address, quantity: p.quantity }));
-      reqView.set(bytes, describeRtuFrame(bytes, 'request', { pointName: pointName(p.unitId) }));
+      reqView.set(bytes, courseFields(describeRtuFrame(bytes, 'request', { pointName: pointName(p.unitId) })));
     }
 
     function clearAnswer(): void {
@@ -454,17 +462,17 @@ export function labScene(caseId: CaseId): SceneFactory {
       pill.set(o.valid || o.status !== 'ok' ? status.title : resultText(o), statusTone(o));
       timing.textContent = tx.response || tx.seenByMaster ? `${tx.totalMs.toFixed(1)} ms` : `等了 ${TIMEOUT_MS} ms`;
       const bytes = tx.response?.bytes ?? tx.seenByMaster ?? [];
-      if (bytes.length) resView.set(bytes, describeRtuFrame(bytes, 'response', { requestPdu: tx.request.pdu, pointName: pointName(p.unitId) }));
+      if (bytes.length) resView.set(bytes, courseFields(describeRtuFrame(bytes, 'response', { requestPdu: tx.request.pdu, pointName: pointName(p.unitId) })));
       else resView.clear('（主站沒有收到任何位元組）');
-      explain.replaceChildren(status.text, o.status === 'ok' ? ` HMI 把它解讀成「${p.tag.zh} ${formatReading(p.tag, o.reading)}」；${p.nodeId} 的面板顯示 ${display(p.nodeId)}。` : '');
-      if (status.hints.length) explain.append(el('ul', {}, status.hints.map((h) => el('li', {}, h))));
+      explain.replaceChildren(courseWording(status.text), o.status === 'ok' ? ` HMI 把它解讀成「${p.tag.zh} ${formatReading(p.tag, o.reading)}」；${p.nodeId} 的面板顯示 ${display(p.nodeId)}。` : '');
+      if (status.hints.length) explain.append(el('ul', {}, status.hints.map((h) => el('li', {}, courseWording(h)))));
       log.log(`── 單筆測試 ${sent}：問站號 ${p.unitId}，FC ${String(p.fc).padStart(2, '0')}，位址 ${p.address} × ${p.quantity} ──`, { level: 'muted' });
-      for (const ev of tx.events) log.log(describeRtuEvent(ev), { level: eventLevel(ev), t: `${ev.tMs.toFixed(1)} ms` });
+      for (const ev of tx.events) log.log(courseWording(describeRtuEvent(ev)), { level: eventLevel(ev), t: `${ev.tMs.toFixed(1)} ms` });
       // What the devices that stayed silent made of the request (their RX LED tells the same story).
       for (const v of tx.slaves) {
         if (v.outcome === 'accepted') continue;
         const garbage = (v.outcome === 'char-error' || v.outcome === 'crc-error' || v.outcome === 'too-short') && v.received.length ? `（它讀到：${hexBytes(v.received)}）` : '';
-        log.log(`${v.nodeId}：${describeSlaveOutcome(v.outcome)}${garbage}`, { level: v.outcome === 'not-addressed' ? 'muted' : 'warn' });
+        log.log(`${v.nodeId}：${courseWording(describeSlaveOutcome(v.outcome))}${garbage}`, { level: v.outcome === 'not-addressed' ? 'muted' : 'warn' });
       }
       refresh();
     }

@@ -13,7 +13,7 @@ const ANSWER: Pair[] = [['G1.L+', 'S2.11'], ['S2.12', 'DI.I1']];
  */
 export function stopScene(host: HTMLElement, ctx: LessonContext): Scene {
   simTitle(host, '啟動用 NO、停止用 NC', '斷線安全');
-  const lab = new WiringLab(host, { width: 488, height: 286, minWidth: 366, multimeter: true });
+  const lab = new WiringLab(host, { width: 488, height: 286, minWidth: 350, multimeter: true });
   lab.add(new PowerSupply('G1'), { x: 12, y: 166, title: 'G1 電源供應器' });
   const s1 = lab.add(new ContactSwitch('S1', { contact: 'NO', style: 'pushbutton' }), { x: 196, y: 4, title: 'S1 啟動' });
   const s2 = lab.add(new ContactSwitch('S2', { contact: 'NC', style: 'pushbutton' }), { x: 196, y: 116, title: 'S2 停止', color: 'red' });

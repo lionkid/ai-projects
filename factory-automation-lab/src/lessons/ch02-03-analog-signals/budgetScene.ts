@@ -32,7 +32,7 @@ export function budgetScene(host: HTMLElement, ctx: LessonContext): Scene {
   const lab = new WiringLab(box, { ...BENCH, editable: false, legend: false, hint: false });
   const lt = lab.add(newLevelTransmitter(1), levelTransmitterPlacement(10, 8));
   lab.add(new PowerSupply('G1'), { x: 10, y: 170, title: 'G1 電源供應器' });
-  const p1 = lab.add(new Resistor('P1', 250), { x: 300, y: 8, title: 'P1 顯示表', subtitle: '現場指示・250 Ω', side: 'left' });
+  const li1 = lab.add(new Resistor('LI1', 250), { x: 300, y: 8, title: 'LI1 顯示表', subtitle: '現場指示・250 Ω', side: 'left' });
   const ai = lab.add(new AiModule('AI', { channels: 1 }), { x: 300, y: 120, title: 'PLC 類比輸入', labels: AI_LABELS });
 
   let lengthM = 300;
@@ -46,8 +46,8 @@ export function budgetScene(host: HTMLElement, ctx: LessonContext): Scene {
       for (const w of lab.wires()) lab.unwire(w.id);
       lab.wire('G1.L+', 'LT1.+', { ohms: r });
       if (withDisplay) {
-        lab.wire('LT1.-', 'P1.1', { ohms: r });
-        lab.wire('P1.2', 'AI.AI0+');
+        lab.wire('LT1.-', 'LI1.1', { ohms: r });
+        lab.wire('LI1.2', 'AI.AI0+');
       } else lab.wire('LT1.-', 'AI.AI0+', { ohms: r });
       lab.wire('AI.AI0-', 'G1.M');
     });
@@ -62,7 +62,7 @@ export function budgetScene(host: HTMLElement, ctx: LessonContext): Scene {
     label: '導線截面積', value: area, options: AREAS.map((a) => ({ value: a, label: `${a} mm²` })),
     onChange: (v) => { area = v; rewire(); },
   });
-  const display = toggle(row(panel), { label: '串入現場顯示表 P1（250 Ω）', value: withDisplay, onChange: (v) => { withDisplay = v; rewire(); } });
+  const display = toggle(row(panel), { label: '串入現場顯示表 LI1（250 Ω）', value: withDisplay, onChange: (v) => { withDisplay = v; rewire(); } });
 
   const paintBar = budgetBar(box);
   const view = kv(box, ['迴路總電阻', '20 mA 時留給 LT1', '判定']);
@@ -79,11 +79,11 @@ export function budgetScene(host: HTMLElement, ctx: LessonContext): Scene {
   lab.onSolved = () => {
     const amps = ai.milliamps(0) / 1000;
     const cable = cableLoopOhms(lengthM, Number(area));
-    const total = ai.shuntOhms + (withDisplay ? p1.ohms : 0) + cable;
+    const total = ai.shuntOhms + (withDisplay ? li1.ohms : 0) + cable;
     const left = transmitterVolts(SUPPLY_VOLTS, total, 20);
     paintBar([
       { label: '電纜', volts: amps * cable, color: 'var(--series-4)' },
-      { label: 'P1', volts: withDisplay ? amps * p1.ohms : 0, color: 'var(--series-5)' },
+      { label: 'LI1', volts: withDisplay ? amps * li1.ohms : 0, color: 'var(--series-5)' },
       { label: 'AI 250 Ω', volts: amps * ai.shuntOhms, color: 'var(--series-1)' },
       { label: 'LT1 兩端', volts: Math.max(0, lt.terminalVolts), color: lt.starved ? 'var(--danger)' : 'var(--series-3)' },
     ]);
@@ -110,7 +110,7 @@ export function budgetScene(host: HTMLElement, ctx: LessonContext): Scene {
     timers.later(450, () => { lengthSlider.set(1000); areaSelect.set('0.25'); });
     timers.later(900, () => {
       level.set(2);
-      say('示範：串入 P1（250 Ω）＋ 1000 m 的 0.25 mm² 電纜（來回 140 Ω），總電阻 640 Ω。20 mA 需要 12.8 V，LT1 只剩 11.2 V：液位 2.0 m 時電流停在約 18.7 mA。');
+      say('示範：串入 LI1（250 Ω）＋ 1000 m 的 0.25 mm² 電纜（來回 140 Ω），總電阻 640 Ω。20 mA 需要 12.8 V，LT1 只剩 11.2 V：液位 2.0 m 時電流停在約 18.7 mA。');
     });
   }
 

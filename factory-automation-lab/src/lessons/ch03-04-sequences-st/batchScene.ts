@@ -52,7 +52,8 @@ const CONFIG: Record<BatchVariant, Config> = {
   },
 };
 
-const STALL_S = 14;
+/** Longer than any normal feeding or draining step (6–8 s). */
+const STALL_S = 10;
 
 export function batchScene(variant: BatchVariant): SceneFactory {
   return (host, ctx): Scene => {
@@ -77,9 +78,9 @@ export function batchScene(variant: BatchVariant): SceneFactory {
     // ---- tank and step chart
     const [left, right] = split(host);
     const scene = new ProcessScene(left, {
-      height: 200,
+      height: 225,
       margin: 0.02,
-      world: { xmin: 0, xmax: 100, ymin: 0, ymax: 72 },
+      world: { xmin: 0, xmax: 100, ymin: -6, ymax: 74 },
       maxDt: 0.05,
       onFrame(dt) {
         acc += dt * 1000;
@@ -130,6 +131,8 @@ export function batchScene(variant: BatchVariant): SceneFactory {
     const stepOut = readout(ops, { label: 'Step', minWidth: '5.5em' });
     const mixOut = readout(ops, { label: 'tMix.ET', unit: 's', minWidth: '2.6em' });
 
+    const msg = messageLine(host, cfg.intro);
+
     // ---- program
     host.appendChild(el('div', { class: 'l34-io' },
       '輸入 ', el('code', {}, 'Start'), ' ', el('code', {}, 'Stop'), ' ', el('code', {}, 'Level'), '（REAL，%）　輸出 ',
@@ -148,7 +151,6 @@ export function batchScene(variant: BatchVariant): SceneFactory {
     if (cfg.editable) {
       button(dl, { label: '還原範本', variant: 'ghost', small: true, onClick: () => { editor.set(cfg.src); lint(); } });
     }
-    const msg = messageLine(host, cfg.intro);
 
     /** Compile what is in the editor and show the result; the controller keeps its program. */
     function lint(): boolean {
@@ -168,6 +170,11 @@ export function batchScene(variant: BatchVariant): SceneFactory {
         msg.set(`第 ${c.errors[0].line} 行：${c.errors[0].message}`, 'danger');
         return;
       }
+      // A download also ends a demonstration that is still running.
+      script = [];
+      startBtn.script(false);
+      stopBtn?.script(false);
+      if (turbo) { turbo = null; scene.speed = Number(speedSel.value); }
       downloaded = editor.value;
       version++;
       cell = new BatchCell(c.program);
@@ -184,7 +191,9 @@ export function batchScene(variant: BatchVariant): SceneFactory {
       cell.inputs.manualDrain = draining;
       if (stop && !stopWas) stopProbe = { wasFeeding: cell.out('ValveA') || cell.out('ValveB'), ticks: 0 };
       stopWas = stop;
+      const stepBefore = cell.step;
       cell.tick();
+      if (stepBefore === 0 && cell.step !== 0 && !turbo) msg.set('批次進行中：看步驟圖走到哪一步，它在等什麼條件。');
       if (draining && cell.tank.empty) { draining = false; msg.set('槽已排空。'); }
       if (stopProbe && ++stopProbe.ticks >= 3) { judgeStop(stopProbe.wasFeeding); stopProbe = null; }
       if (cell.reports.length > reportsSeen) { reportsSeen = cell.reports.length; onReport(cell.reports[reportsSeen - 1]); }
