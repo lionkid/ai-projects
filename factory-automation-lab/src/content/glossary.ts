@@ -260,6 +260,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   { key: '多因素驗證', en: 'Multi-Factor Authentication (MFA)', zh: '多因素驗證', cat: 'security', aliases: ['MFA', '雙因素驗證', '2FA'], def: '登入時除了密碼，還要再提出另一種證明（手機驗證碼、硬體金鑰…）。密碼外洩時，攻擊者仍然進不來。' },
   { key: '安全等級', en: 'Security Level (IEC 62443)', zh: '安全等級', cat: 'security', aliases: ['SL', 'security level'], def: 'IEC 62443 用 SL 1–4 表示一個區域或管道要能抵擋多強的威脅：SL 1 是無意的誤用，SL 2 是手段簡單的蓄意攻擊，SL 3、SL 4 則是具備專業技能與更多資源的攻擊者。' },
   { key: 'Native VLAN', en: 'Native VLAN', zh: '原生 VLAN', cat: 'network', aliases: ['原生 VLAN'], def: 'Trunk 埠上不加標籤傳送的那一個 VLAN（常見的預設值是 VLAN 1）。Trunk 兩端的設定必須一致，否則訊框會落入錯誤的 VLAN。' },
+  { key: '線上監看', en: 'Online Monitoring', zh: '線上監看', cat: 'control', aliases: ['online monitoring', '監看', '線上監控'], def: '工程軟體連上運轉中的 PLC，即時顯示每個接點、線圈與變數的狀態。排錯時用它找出「程式在等哪一個條件」。' },
+  { key: '強制', en: 'Forcing', zh: '強制', cat: 'control', aliases: ['force', 'forcing', '強制輸出'], def: '用工程軟體把某個輸入或輸出固定成指定的值，不管程式與現場訊號。適合 I/O 點檢與排錯，但會繞過互鎖：用完一定要解除，而且不能拿來當修理。' },
   { key: '過載電驛', en: 'Overload Relay', zh: '過載電驛', cat: 'field', aliases: ['overload relay', '積熱電驛', '熱動電驛', '馬達保護'], def: '串在馬達回路上、電流長時間超過設定值就跳脫的保護元件，用來防止馬達過熱燒毀。跳脫後要先查出過載的原因，再復歸。' },
   { key: 'KPI', en: 'Key Performance Indicator', zh: '關鍵績效指標', cat: 'data', aliases: ['關鍵績效指標'], def: '用來衡量目標達成程度的少數幾個數字，例如 OEE、良率、準時交貨率。' },
   { key: '強制導引接點', en: 'Force-Guided Contacts', zh: '強制導引接點', cat: 'safety', aliases: ['force-guided', 'positively guided'], def: '繼電器內部用機構把常開與常閉接點連在一起，保證兩者不會同時閉合：任何一個常開接點熔接時，常閉接點就無法閉合（反之亦然）。安全繼電器靠它來發現自己內部的故障。' },

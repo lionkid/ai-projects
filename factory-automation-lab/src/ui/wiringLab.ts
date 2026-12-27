@@ -918,6 +918,7 @@ export class WiringLab {
       const foot = el('div', { class: 'fa-wlab-foot' });
       this.el.appendChild(foot);
       if (opts.multimeter) this.buildMeter(foot);
+      if (this.meterOnly) this.pickUpMeter();
       if (opts.legend !== false) {
         const lg = legend(foot, [
           { color: 'var(--wire-hot)', label: `≥ ${trim(opts.hotVolts ?? 20)} V（+24 V）` },
@@ -1086,8 +1087,27 @@ export class WiringLab {
 
   get editable(): boolean { return this.bench.editable; }
 
-  /** Allow or forbid changing wires (devices and the multimeter stay usable). */
-  setEditable(editable: boolean): void { this.bench.setEditable(editable); }
+  /**
+   * Allow or forbid changing wires (devices and the multimeter stay usable).
+   * A locked bench with a multimeter panel hides the wiring tool and starts on the voltage range.
+   */
+  setEditable(editable: boolean): void {
+    this.bench.setEditable(editable);
+    if (this.meterOnly && this._tool === 'wire') this.pickUpMeter();
+    this.changed();
+  }
+
+  /** A locked bench with a multimeter panel: the only thing a click can do is measure. */
+  private get meterOnly(): boolean { return this.meterUi !== null && !this.bench.editable; }
+
+  /** Select the voltage range with no probes placed (no repaint; the caller updates). */
+  private pickUpMeter(): void {
+    this._tool = 'volts';
+    this.sel = { mode: 'volts' };
+    this.bench.setProbes(null, null);
+    this.bench.setClamp(null);
+    this.bench.setMode('probe');
+  }
 
   /** Switch voltage colouring and current animation on or off. */
   setShowVoltages(show: boolean): void {
@@ -1134,6 +1154,11 @@ export class WiringLab {
 
   /** Remove probes and clamp, switch the meter off and return to the wiring tool. */
   clearMeter(): void {
+    if (this.meterOnly) {
+      this.pickUpMeter();
+      this.changed();
+      return;
+    }
     this.sel = { mode: 'off' };
     this.bench.setProbes(null, null);
     this.bench.setClamp(null);
@@ -1351,6 +1376,8 @@ export class WiringLab {
       const pressed = String(this._tool === t);
       if (ui.buttons[t].getAttribute('aria-pressed') !== pressed) ui.buttons[t].setAttribute('aria-pressed', pressed);
     }
+    const locked = !this.bench.editable;
+    if (ui.buttons.wire.hidden !== locked) ui.buttons.wire.hidden = locked;
     let mode = 'OFF', value = '– – –', unit = '';
     const info: (Node | string)[] = [];
     const name = (ref: string): string => this.bench.terminalName(ref);
