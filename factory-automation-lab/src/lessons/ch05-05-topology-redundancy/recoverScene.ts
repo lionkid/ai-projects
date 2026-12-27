@@ -62,7 +62,7 @@ export function recoverScene(host: HTMLElement, ctx: LessonContext): Scene {
     return el('div', { class: 'l0505-bars' },
       bar('復原時間', recovery, tone), bar('看門狗', watchdog, 'dog'),
       el('div', { class: 'l0505-bar l0505-axis' }, el('span', {}, '對數刻度'),
-        el('div', { class: 'l0505-track' }, ['1 ms', '10', '100', '1 s', '10', '100 s'].map((t, i) => el('small', { style: { left: `${i * 20}%` } }, t))), el('b', {})));
+        el('div', { class: 'l0505-track' }, ['1 ms', '10', '100', '1 s', '10', '100'].map((t, i) => el('small', { style: { left: `${i * 20}%` } }, t))), el('b', {})));
   }
 
   function preview(): void {

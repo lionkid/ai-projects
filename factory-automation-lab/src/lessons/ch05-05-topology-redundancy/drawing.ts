@@ -4,16 +4,16 @@ import type { DeviceKind } from '@/ui';
 import { CABLES, HOST_DEFS } from './logic';
 import type { HostId, TopologyKind } from './logic';
 
-export const VIEW = { width: 440, height: 328, maxScale: 1.12 };
+export const VIEW = { width: 392, height: 328, maxScale: 1.12 };
 
 const KIND: Record<HostId, DeviceKind> = { plc1: 'plc', rio1: 'io', hmi1: 'hmi' };
 
 interface Place { x: number; y: number }
-const STAR: Record<string, Place> = { sw1: { x: 220, y: 90 }, plc1: { x: 76, y: 220 }, rio1: { x: 220, y: 220 }, hmi1: { x: 364, y: 220 } };
+const STAR: Record<string, Place> = { sw1: { x: 196, y: 90 }, plc1: { x: 60, y: 220 }, rio1: { x: 196, y: 220 }, hmi1: { x: 332, y: 220 } };
 /** Line and ring share one layout, so that the ring is visibly the line plus cable C. */
 const TRIANGLE: Record<string, Place> = {
-  sw1: { x: 220, y: 56 }, sw2: { x: 112, y: 178 }, sw3: { x: 328, y: 178 },
-  plc1: { x: 56, y: 72 }, rio1: { x: 112, y: 262 }, hmi1: { x: 328, y: 262 },
+  sw1: { x: 208, y: 56 }, sw2: { x: 90, y: 178 }, sw3: { x: 302, y: 178 },
+  plc1: { x: 50, y: 72 }, rio1: { x: 90, y: 262 }, hmi1: { x: 302, y: 262 },
 };
 
 /** Draw the devices and cables of a topology; ids equal those of the simulation. */

@@ -120,7 +120,7 @@ export function screenScene(host: HTMLElement, ctx: LessonContext): Scene {
   const tripBtn = button(pp.footer, { label: '', onClick: () => setTrip(!station.tripped) });
 
   const table = dataTable<PointRow>(host, {
-    caption: 'PLC1 點位表（PLC 程式人員提供；原始值為最近一次輪詢）', compact: true, rows: pointRows(image), rowKey: (r) => r.symbol,
+    caption: 'PLC1 點位表（原始值：最近一次輪詢）', compact: true, rows: pointRows(image), rowKey: (r) => r.symbol,
     columns: [
       // The description comes third so that a phone shows it without sideways scrolling.
       { key: 'addr', label: '位址' }, { key: 'symbol', label: '符號', mono: true }, { key: 'desc', label: '說明' },
@@ -146,7 +146,7 @@ export function screenScene(host: HTMLElement, ctx: LessonContext): Scene {
       log.log('現場：P1 過載電驛跳脫，接觸器釋放。', { level: 'error', t: stamp() });
     } else {
       station.resetTrip();
-      log.log(station.cmd ? '過載電驛復歸。命令位元還是 1，所以泵立刻又轉了；實務上常要求重新下一次啟動命令。' : '過載電驛復歸。', { t: stamp() });
+      log.log(station.cmd ? '過載電驛復歸。命令位元還是 1，所以泵立刻又轉了；真實設備若自動重啟會造成危險，就必須設計成復歸後要重新按啟動。' : '過載電驛復歸。', { t: stamp() });
     }
     paintScreen();
   }

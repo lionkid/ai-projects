@@ -49,5 +49,8 @@
 
 /* Point list: keep short cells on one line and scroll sideways on a phone. */
 .hs-points { overflow-x: auto; }
-.hs-points table { min-width: 540px; }
+.hs-points table { min-width: 440px; }
+.hs-points th, .hs-points td { padding-left: 5px; padding-right: 5px; }
+/* On a phone the description needs its full width; the type and raw value are reached by scrolling. */
+@media (max-width: 700px) { .hs-points table { min-width: 540px; } }
 .hs-points td:not(:nth-child(3)) { white-space: nowrap; }

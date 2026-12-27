@@ -18,7 +18,7 @@ export function trendScene(host: HTMLElement, ctx: LessonContext): Scene {
 
   simTitle(host, '輸送帶馬達 M1 的電流：第幾秒卡了一支瓶子？', '180 s 紀錄');
   const seriesSpec = [
-    { name: '真實電流', color: '--grid-strong', width: 1.5 },
+    { name: '真實電流', color: '--fg-muted', width: 1.5 },
     { name: 'Historian 還原的趨勢', color: '--accent', width: 2 },
     { name: '讀到的樣本', color: '--series-4', points: true },
   ];
@@ -38,8 +38,8 @@ export function trendScene(host: HTMLElement, ctx: LessonContext): Scene {
     label: '取樣週期', value: String(period), options: SAMPLE_PERIODS.map((p) => ({ value: String(p), label: `${p} s` })),
     onChange: (v) => { period = Number(v); changed(); },
   });
-  const sDead = slider(panel.body, { label: '死區：變化超過才存', min: 0, max: 2.5, step: 0.05, value: 0, unit: 'A', onInput: (v) => { deadband = v; changed(); } });
-  slider(panel.body, { label: '卡瓶發生的時刻', min: 20, max: 160, step: 0.1, value: 63.4, unit: 's', onInput: (v) => { rec = recorder.record(v); paint(); } });
+  const sDead = slider(panel.body, { label: '儲存死區', min: 0, max: 2.5, step: 0.05, value: 0, unit: 'A', onInput: (v) => { deadband = v; changed(); } });
+  slider(panel.body, { label: '卡瓶時刻', min: 20, max: 160, step: 0.1, value: 63.4, unit: 's', onInput: (v) => { rec = recorder.record(v); paint(); } });
   button(panel.footer, { label: '驗證：隨機卡瓶 40 次', variant: 'primary', onClick: () => runTest() });
   const result = el('div', { class: 'hs-criteria', role: 'status' });
   host.appendChild(result);

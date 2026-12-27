@@ -21,7 +21,7 @@ export function alarmScene(host: HTMLElement, ctx: LessonContext): Scene {
 
   simTitle(host, 'LT1 高液位警報：同一段紀錄反覆重播', '一次高液位事件');
   const plot = new Plot2D(host, {
-    xLabel: 't (s)', yLabel: 'm', height: 230, xRange: [0, end], yRange: [1.47, 1.68], maxPoints: 6000,
+    xLabel: 't (s)', yLabel: 'm', height: 230, xRange: [0, end], yRange: [1.47, 1.7], maxPoints: 6000,
     series: [
       { name: 'LT1 量測值', color: '--series-6', width: 1.3 },
       { name: '平均液位', color: '--fg-muted', dash: [5, 4], width: 1.3 },
@@ -33,8 +33,8 @@ export function alarmScene(host: HTMLElement, ctx: LessonContext): Scene {
   const panel = configPanel(host, { title: 'T1 液位高警報', subtitle: '設定值 1.60 m', compact: true });
   const edited = (): void => panel.setStatus('設定未套用', 'warn');
   const sDead = slider(panel.body, { label: '死區（遲滯）', min: 0, max: 0.2, step: 0.01, value: 0, unit: 'm', onInput: edited });
-  const sOn = slider(panel.body, { label: '觸發延遲 on-delay', min: 0, max: 10, step: 0.5, value: 0, unit: 's', onInput: edited });
-  const sOff = slider(panel.body, { label: '恢復延遲 off-delay', min: 0, max: 20, step: 1, value: 0, unit: 's', onInput: edited });
+  const sOn = slider(panel.body, { label: '觸發延遲', min: 0, max: 10, step: 0.5, value: 0, unit: 's', onInput: edited });
+  const sOff = slider(panel.body, { label: '恢復延遲', min: 0, max: 20, step: 1, value: 0, unit: 's', onInput: edited });
   button(panel.footer, { label: '套用並重播', variant: 'primary', onClick: () => apply() });
   panel.footer.appendChild(el('span', { class: 'fa-note' }, '操作員處置：確認 V1 是否關到位，關不了就關手動閥。'));
 
