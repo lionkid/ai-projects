@@ -25,7 +25,8 @@ const root = path.resolve(new URL('..', import.meta.url).pathname);
 export async function openLesson(lessonId, opts = {}) {
   const server = await createServer({
     root, configFile: path.join(root, 'vite.config.ts'), logLevel: 'error',
-    server: { port: 5900 + Math.floor(Math.random() * 900), strictPort: false, host: '127.0.0.1', hmr: false },
+    // 7000-7899: clear of the ports Chromium refuses to open (6000, 6566, 6665-6669, 6679, 6697).
+    server: { port: 7000 + Math.floor(Math.random() * 900), strictPort: false, host: '127.0.0.1', hmr: false },
   });
   await server.listen();
   const base = server.resolvedUrls.local[0];

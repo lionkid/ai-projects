@@ -155,7 +155,8 @@ export async function renderLesson(outlet: HTMLElement, entry: LessonEntry, toke
       const ctx: LessonContext = {
         theme: getTheme(),
         onThemeChange: (cb: (t: ThemeName) => void) => { const u = onThemeChange(cb); themeSubs.add(u); return () => { themeSubs.delete(u); u(); }; },
-        currentStep: stepIndex,
+        // Live value: a scene that is rebuilt later (theme change, reset) must see the step shown now.
+        get currentStep() { return stepIndex; },
         completeTask,
         isTaskDone: (id: string) => progress.isTaskDone(lessonId, id),
       };

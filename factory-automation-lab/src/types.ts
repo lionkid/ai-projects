@@ -79,8 +79,8 @@ export interface LessonContext {
   theme: ThemeName;
   /** Subscribe to theme changes; returns an unsubscribe function. */
   onThemeChange(cb: (theme: ThemeName) => void): () => void;
-  /** Index of the step the learner is currently reading (0-based). */
-  currentStep: number;
+  /** Index of the step the learner is currently reading (0-based). Always the step shown now, also after mount. */
+  readonly currentStep: number;
   /** Mark a task as achieved. Idempotent and cheap: call it whenever the goal condition holds. */
   completeTask(id: string): void;
   /** Whether the task has already been achieved (persisted per browser). */
