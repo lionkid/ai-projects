@@ -28,7 +28,7 @@ export function outputScene(host: HTMLElement, ctx: LessonContext): Scene {
   const bar = el('div', { class: 'fa-inline l74-bar' });
   host.append(bar);
   button(bar, { label: '▶ 送 2 支不良品', variant: 'primary', small: true, onClick: () => feed() });
-  const tHold = toggle(bar, { label: '強制 Q0.0 = 1（維修用）', title: '讓輸出保持 ON，才量得到後面的電路', onChange: (v) => { hold = v; log.add(v ? '線上監看：強制 Q0.0 = 1' : '取消強制 Q0.0'); drive(); } });
+  const tHold = toggle(bar, { label: '強制 Q0.0 = 1（維修用）', title: '讓輸出保持 ON，才量得到後面的電路', onChange: (v) => { hold = v; log.add(v ? '線上監看：強制 Q0.0 = 1' : '取消強制 Q0.0'); if (!d.f2.blown) msg.set(v ? '強制中：推桿不再聽程式的，這時推出的瓶子不算驗證。' : '強制取消了。送 2 支不良品，讓程式自己跑一次。', v ? 'warn' : ''); drive(); } });
   const mon = el('div', { class: 'fa-inline l74-mon' }, el('span', { class: 'l74-cap' }, 'PLC 線上監看'));
   host.append(mon);
   const lB3 = led(mon, { label: 'I0.0 B3', color: 'green' });
@@ -101,10 +101,11 @@ export function outputScene(host: HTMLElement, ctx: LessonContext): Scene {
     req = plc.step(dt);
     drive();
     for (const e of line.step(dt, d.y2.energized)) {
-      if (e.type === 'pushed') { pushed++; streak++; }
+      // A stroke made by the maintenance force proves nothing about the program.
+      if (e.type === 'pushed') { pushed++; streak = hold ? 0 : streak + 1; }
       else if (e.type === 'delivered') { missed++; streak = 0; }
       else continue;
-      log.add(e.type === 'pushed' ? '不良品被推出' : '不良品沒有被推出，流到裝箱區', e.type === 'pushed' ? 'ok' : 'warn');
+      log.add(e.type === 'pushed' ? (hold ? '強制中推出，不算驗證' : '不良品被推出') : '不良品沒有被推出，流到裝箱區', e.type === 'pushed' && !hold ? 'ok' : 'warn');
       check();
       if (streak >= TO_PASS) { msg.set(`✓ 連續 ${TO_PASS} 支不良品都被推出。修好了，而且驗證過了。`, 'ok'); card.show(2); }
       else if (e.type === 'delivered') msg.set('Q0.0 亮了、K1 也吸合了，Y2 卻沒動：程式沒問題，斷點在 K1 接點這一路。強制 Q0.0 = 1，用電表把這一路對半切。', 'warn');
@@ -124,8 +125,8 @@ export function outputScene(host: HTMLElement, ctx: LessonContext): Scene {
       say('強制 Q0.0 = 1，K1 吸合但 Y2 不動。Y2 線圈兩端 0 V：沒有電送到閥。');
       lab.measureVolts('Y2.1', 'Y2.2');
       await demo.wait(800);
-      say('往前量 F2 出線端：對 0 V 也是 0 V，斷點還在更前面。');
-      lab.measureVolts('F2.2', 'G1.M');
+      say('量這一路中間的 K1.11（和 F2 出線端同一條線）：0 V，斷點在它和電源之間。');
+      lab.measureVolts('K1.11', 'G1.M');
       await demo.wait(800);
       say('F2 進線端有 24 V。一邊有電、一邊沒電：F2 熔斷。');
       lab.measureVolts('F2.1', 'G1.M');

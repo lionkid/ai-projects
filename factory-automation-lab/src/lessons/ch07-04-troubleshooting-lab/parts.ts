@@ -61,7 +61,7 @@ export function logMeter(lab: WiringLab, log: CheckLog, onVolts?: (a: string, b:
     if (m.mode === 'volts' && m.a && m.b) {
       onVolts?.(m.a, m.b, m.value);
       const key = `${m.a}|${m.b}|${Math.round(m.value / 3)}`;
-      if (key !== last) log.add(`電表：${m.a} 對 ${m.b} = ${m.value.toFixed(1)} V`, 'rx');
+      if (key !== last) log.add(`電表：${m.a} 對 ${m.b} = ${(Math.abs(m.value) < 0.05 ? 0 : m.value).toFixed(1)} V`, 'rx');
       last = key;
     }
   };

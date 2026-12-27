@@ -7,7 +7,7 @@ import { GuardStation, LINE_TAGS, RUN_PROOF_S } from './logic';
 import { Demo, beltView, checkLog, logCard, message, workOrder } from './parts';
 
 const INPUTS = LINE_TAGS.filter((t) => t.kind === 'input');
-const FIELD: Record<string, string> = { Start: 'S1 啟動鈕', Stop: 'S2 停止鈕（NC）', EStopOk: 'S0 急停', GuardClosed: 'B4 安全門開關', DriveReady: 'VFD1 就緒接點' };
+const FIELD: Record<string, string> = { Start: 'S1 啟動鈕', Stop: 'S2 停止鈕（NC）', EStopOk: 'S0 急停', GuardClosed: '安全門開關', DriveReady: 'VFD1 就緒接點' };
 
 export function logicScene(host: HTMLElement, ctx: LessonContext): Scene {
   workOrder(host, '輸送帶：按了啟動沒反應', '案例三', '早上還好好的，換完瓶子之後按啟動就沒反應，是不是程式壞了？', '沒有任何燈號或警報，程式上週之後沒有人改過。');
@@ -101,10 +101,10 @@ export function logicScene(host: HTMLElement, ctx: LessonContext): Scene {
       if (!st.doorOpen) t(262 + px, 182, '↖ 瓶子卡在門縫', 'start', 'var(--danger)');
       else t(262, 182, '↖ 門軌上躺著一支瓶子', 'start', 'var(--danger)');
     }
-    // Switch B4 on the frame, its actuator on the door.
+    // Guard switch on the frame, its actuator on the door.
     a('rect', { x: 196, y: 6, width: 24, height: 14, rx: 2, fill: st.guardClosed ? 'var(--ok)' : 'var(--dev-body-2)', stroke: 'var(--dev-stroke)' });
     a('rect', { x: 222 + px, y: 6, width: 18, height: 14, rx: 2, fill: 'var(--dev-stroke)' });
-    t(190, 17, `B4 ${st.guardClosed ? 'ON' : 'OFF'}`, 'end');
+    t(190, 17, `門開關 ${st.guardClosed ? 'ON' : 'OFF'}`, 'end');
     t(500, 17, `門縫 ${st.gapMm} mm`, 'end', st.guardClosed ? 'var(--ok)' : 'var(--danger)');
     t(20, 182, `S0 急停：${st.estopPressed ? '已按下' : '拉起'}`);
   }

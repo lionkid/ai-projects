@@ -80,9 +80,10 @@ export function sensorScene(host: HTMLElement, ctx: LessonContext): Scene {
   function finish(): void {
     testing = false;
     proven = counter.b1 === BOTTLES && counter.b3 === BOTTLES;
-    log.add(`放 ${BOTTLES} 支瓶子：B1 數到 ${counter.b1}，B3 數到 ${counter.b3}`, proven ? 'ok' : 'warn');
+    log.add(`放 ${BOTTLES} 支瓶子：B1 數到 ${counter.b1}，B3 數到 ${counter.b3}`, proven && works() ? 'ok' : 'warn');
     check();
     if (proven && works()) { msg.set(`✓ ${BOTTLES} 支瓶子，兩個感測器都數到 ${BOTTLES}。修好了，而且驗證過了。`, 'ok'); card.show(1); }
+    else if (proven) msg.set('數字對了，但 I0.0 不是跟著 B3 動作：訊號是從別的地方借來的。拆掉多接的線，修好 B3 本身。', 'warn');
     else msg.set(counter.b3 === 0 ? 'B1 數到了，B3 一支都沒有。兩個感測器型號、接法都一樣：拿 B1 當標準答案，在 B3 量同樣的位置。' : '兩邊計數還是不一致，再檢查一次接線。', 'warn');
   }
 

@@ -53,7 +53,8 @@ export function dataScene(host: HTMLElement, ctx: LessonContext): Scene {
     scada.changed(); known = false; card.hide();
     const t = tag();
     log.add(`${t.name}：位址 ${t.address}、${t.type}、${t.order}、×${t.scale}`);
-    msg.set(`標籤變更了。要連續 ${POLLS_TO_PASS} 輪，三個值都和電表面板一致。`);
+    if (t.scale !== 1) msg.set('比例是用來換算單位的。暫存器裡已經是工程單位的浮點數，比例應該是 1；用它去湊，下一秒又不對了。', 'warn');
+    else msg.set(`標籤變更了。要連續 ${POLLS_TO_PASS} 輪，三個值都和電表面板一致。`);
   };
   const addrF = numberField(form.body, { label: '起始位址', value: 0, min: 0, max: 11, integer: true, width: '7ch', onChange: (v) => edit({ address: v }) });
   const typeF: FieldHandle<NumType> = selectField<NumType>(form.body, { label: '資料型別', value: 'float32', options: (['float32', 'uint32', 'int16', 'uint16'] as const).map((v) => ({ value: v, label: v })), onChange: (v) => edit({ type: v }) });

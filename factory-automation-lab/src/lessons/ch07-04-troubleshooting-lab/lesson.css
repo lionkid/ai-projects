@@ -44,6 +44,7 @@
 .l74-pb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .l74-site { width: 100%; max-width: 520px; display: block; margin: 0 auto; }
 .l74-site text { font-size: 13px; fill: var(--fg); }
+@media (max-width: 480px) { .l74-site text { font-size: 17px; } }
 
 .l74-param input, .l74-param select { width: 6.5rem; max-width: 100%; font: inherit; font-size: 0.82rem; padding: 0.15rem 0.3rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); color: var(--fg); }
 .l74-param input:disabled { opacity: 0.6; }

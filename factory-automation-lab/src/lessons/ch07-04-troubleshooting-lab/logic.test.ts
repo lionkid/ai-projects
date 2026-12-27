@@ -169,6 +169,13 @@ describe('case 5: communication', () => {
     expect(s.solved).toBe(false);
     p.setUart('GW1', { baud: 19200, parity: 'E' }); p.setUart('PM1', { baud: 19200, parity: 'E' }); polls(s, 5);
     expect(s.solved).toBe(true);
+    expect(p.onPlan).toBe(true);
+  });
+  it('reads everything with the whole bus moved to the factory format, but that is off plan', () => {
+    const p = new CommPlant(FACTORY_UART), s = new ScadaScreen(p, ['V', 'A', 'kW', 'PV', 'Hz']);
+    for (const id of ['GW1', 'TC1', 'VFD1'] as const) p.setUart(id, { baud: 9600, parity: 'N' });
+    polls(s, 5);
+    expect([s.solved, p.onPlan]).toEqual([true, false]);
   });
 });
 

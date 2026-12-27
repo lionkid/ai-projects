@@ -393,6 +393,9 @@ export class CommPlant {
     this.bus.flush();
   }
 
+  /** The master still runs at the format this bus was planned for. */
+  get onPlan(): boolean { return uartText(this.uartOf('GW1')) === BUS_UART; }
+
   /** One Modbus TCP read from SCADA1 through the gateway. */
   read(id: DeviceId, fc: 3 | 4, address: number, quantity: number): ReadOutcome {
     const tx = this.client.transact(UNIT[id], buildRequest({ fc, address, quantity }), { timeoutMs: 2000 });

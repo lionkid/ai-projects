@@ -5,7 +5,7 @@ import { Plot2D, button, dataTable, el, readout, statusPill, tabs, taskChecker, 
 import { COMMISSIONED, DriveCase, STOPS_TO_PASS, STOP_LIMIT_S } from './logic';
 import { Demo, beltView, checkLog, logCard, message, workOrder } from './parts';
 
-const STATUS = { ready: '停止', accelerating: '加速中', running: '已到 60 Hz', decelerating: '減速中', fault: '跳脫' } as const;
+const STATUS = { ready: '停止', accelerating: '加速中', running: '運轉中', decelerating: '減速中', fault: '跳脫' } as const;
 const DEFS = Object.keys(COMMISSIONED).map((c) => VFD_PARAMS.find((p) => p.code === c)!);
 const LOCKED: Record<string, string> = { P41: '現場沒有安裝煞車電阻，不能只改參數' };
 
@@ -123,7 +123,7 @@ export function driveScene(host: HTMLElement, ctx: LessonContext): Scene {
 
   function refresh(): void {
     const s = c.vfd.state, last = c.stops[c.stops.length - 1];
-    pill.set(s.fault ? `跳脫 ${s.fault}` : STATUS[s.status], s.fault ? 'danger' : s.status === 'running' ? 'ok' : s.status === 'ready' ? 'muted' : 'warn');
+    pill.set(s.fault ? `跳脫 ${s.fault}` : s.status === 'running' ? `已到 ${s.outputHz.toFixed(0)} Hz` : STATUS[s.status], s.fault ? 'danger' : s.status === 'running' ? 'ok' : s.status === 'ready' ? 'muted' : 'warn');
     rVdc.set(s.dcBusVolts.toFixed(0));
     streak.set(`正常停車 ${Math.min(c.streak, STOPS_TO_PASS)} / ${STOPS_TO_PASS} 次`, c.solved ? 'ok' : 'muted');
     if (faults.rows.length !== c.vfd.faultLog.length) {
@@ -135,6 +135,8 @@ export function driveScene(host: HTMLElement, ctx: LessonContext): Scene {
     if (s.fault) msg.set(`跳脫 ${s.fault}，輸出已切斷${Math.abs(s.motorRpm) > 5 ? '，馬達自由滑行中' : ''}。RESET 只清掉故障，不會清掉原因：先看故障紀錄，再決定改什麼。`, 'danger');
     else if (c.solved) msg.set(`✓ 連續 ${STOPS_TO_PASS} 次從 60 Hz 停車，沒有跳脫，也都在 ${STOP_LIMIT_S} 秒內停穩。`, 'ok');
     else if (s.status === 'accelerating') msg.set('加速中，等它到 60 Hz 再停車測試。');
+    else if (s.status === 'running' && s.outputHz < 59) msg.set(`只到 ${s.outputHz.toFixed(0)} Hz，從這裡停車不算驗證。產線要跑 60 Hz：P11 或 P21 是不是和試車紀錄不同？`, 'warn');
+    else if (c.run && s.status === 'ready') msg.set('啟動指令送出了，變頻器沒有動。對照試車紀錄，看 P20 運轉指令來源。', 'warn');
     else if (s.status === 'running') msg.set('已到 60 Hz。按「停止」，看直流母線電壓。');
     else if (s.status === 'decelerating') msg.set('減速中：輸送帶的動能經由馬達回到變頻器的直流母線。');
     else if (Math.abs(s.motorRpm) > 30) msg.set('輸出已關閉，馬達自由滑行中。');

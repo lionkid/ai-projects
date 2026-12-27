@@ -82,7 +82,7 @@ export function commScene(host: HTMLElement, ctx: LessonContext): Scene {
     panelInfo();
   }
   const log = checkLog(host);
-  const check = taskChecker(ctx, { 'fix-comm': () => scada.solved });
+  const check = taskChecker(ctx, { 'fix-comm': () => scada.solved && plant.onPlan });
 
   function tile(t: ScadaTag): HTMLElement {
     const r = scada.readings.get(t.id);
@@ -91,7 +91,7 @@ export function commScene(host: HTMLElement, ctx: LessonContext): Scene {
   }
   function paint(): void {
     cards.replaceChildren(...scada.tags.map(tile));
-    streak.set(`連續讀對 ${Math.min(scada.streak, POLLS_TO_PASS)} / ${POLLS_TO_PASS} 輪`, scada.solved ? 'ok' : 'muted');
+    streak.set(`連續讀對 ${Math.min(scada.streak, POLLS_TO_PASS)} / ${POLLS_TO_PASS} 輪`, scada.solved && plant.onPlan ? 'ok' : 'muted');
     if (tb.active === 'gw') {
       gw.setRows([...IDS]); gw.highlight([unit]);
       evBox.replaceChildren(...(plant.last.get(unit)?.gateway?.events ?? []).map((e) => el('div', {}, `${e.tMs.toFixed(0).padStart(4)} ms　${describeGatewayEvent(e)}`)));
@@ -102,7 +102,9 @@ export function commScene(host: HTMLElement, ctx: LessonContext): Scene {
     scada.poll();
     paint();
     check();
-    if (scada.solved && !known) {
+    if (scada.solved && !plant.onPlan) {
+      msg.set('五個值都讀得到，但你為了一台新電表改了整條匯流排，和規劃的 19200 8E1 不符，下一個照文件換設備的人會再斷線一次。把大家改回去，只改 PM1。', 'warn');
+    } else if (scada.solved && !known) {
       known = true;
       msg.set(`✓ 五個值連續 ${POLLS_TO_PASS} 輪都讀對。修好了，而且驗證過了。`, 'ok');
       log.add(`連續 ${POLLS_TO_PASS} 輪全部讀對`, 'ok');
