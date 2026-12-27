@@ -1,6 +1,6 @@
 import type { LessonContext } from '@/types';
 import { button, createLoop, el, kv, logConsole, note, numberField, selectField, simTitle, statusPill, taskChecker, type Scene } from '@/ui';
-import { MAX_TARGET, ORDER, RECIPES, REJECT_STREAK, pct, runWorkOrder, thousands, type WorkOrderRun } from './logic';
+import { MAX_TARGET, ORDER, RECIPES, REJECT_STREAK, SURPLUS_LIMIT, pct, runWorkOrder, thousands, type WorkOrderRun } from './logic';
 import { clock } from './strip';
 
 /** Real seconds a whole work order takes on screen. */
@@ -31,7 +31,7 @@ export function dispatchScene(host: HTMLElement, ctx: LessonContext): Scene {
     onChange: () => paintButtons(),
   });
   const target = numberField(mes, { label: '投產量', value: ORDER.quantity, min: ORDER.quantity, max: MAX_TARGET, integer: true, unit: '支' });
-  note(mes, 'Line 1 近期不良率約 2.5 %。');
+  note(mes, `Line 1 近期不良率約 2.5 %。良品多出超過 ${SURPLUS_LIMIT} 支就算超產。`);
   const mesButtons = el('div', { class: 'fa-inline' });
   mes.appendChild(mesButtons);
   const sendBtn = button(mesButtons, { label: '派工', variant: 'primary', onClick: () => dispatch() });
@@ -129,7 +129,7 @@ export function dispatchScene(host: HTMLElement, ctx: LessonContext): Scene {
       case 'wrong-recipe':
         plcStatus.set('連續剔除，停線', 'danger');
         erpStatus.set('異常：沒有良品', 'danger');
-        log.log(`600 ml 的瓶子灌了 ${r.recipe.volumeMl} ml：檢查站連續剔除 ${REJECT_STREAK} 支，PLC 停線。PLC 只會照配方做，不知道配方選錯。`, { level: 'error' });
+        log.log(`600 ml 的瓶子用了 ${r.recipe.volumeMl} ml 的配方，充填量不對：檢查站連續剔除 ${REJECT_STREAK} 支，PLC 停線。PLC 只會照配方做，不知道配方選錯。`, { level: 'error' });
         break;
     }
     paintButtons();

@@ -25,7 +25,7 @@ export function definitionScene(host: HTMLElement, _ctx: LessonContext): Scene {
   const mO = mk('OEE');
   const verdict = el('div', { class: 'l64-status', role: 'status' });
   host.appendChild(verdict);
-  note(host, `Line 1 的設計值是 1.00 秒／支。這一班運轉中的實際速度約 ${(1 / (SHIFT_CONFIG.speedFactor ?? 1)).toFixed(2)} 秒／支。`);
+  note(host, `Line 1 的設計值是 1.00 秒／支。這一班運轉中的實際週期約 ${(1 / (SHIFT_CONFIG.speedFactor ?? 1)).toFixed(2)} 秒／支。`);
 
   function paint(): void {
     const r = restate(d, ideal.value, planned.value);

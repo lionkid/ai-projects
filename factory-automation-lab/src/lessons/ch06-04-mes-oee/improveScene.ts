@@ -80,7 +80,7 @@ export function improveScene(host: HTMLElement, ctx: LessonContext): Scene {
       setStatus(`「${nameOf(kind)}」不是最有效的：另一個方案還能多 ${(missed * 100).toFixed(1)} 個百分點。這一輪重來，請重新試跑並比較。`, 'bad');
     } else if (study.done) {
       const path = study.baselines.map((x) => pct(x.result.oee)).join(' → ');
-      setStatus(`OEE ${path}。先${nameOf(study.adopted[0])}、再${nameOf(study.adopted[1])}：瓶頸會移動，每改善一次就要重新量一次。`, 'ok');
+      setStatus(`OEE ${path}。先${nameOf(study.adopted[0])}、再${nameOf(study.adopted[1])}：最該改善的地方會換，每改善一次就要重新量一次。`, 'ok');
     } else {
       setStatus(`採用「${nameOf(kind)}」，OEE 變成 ${pct(study.base.result.oee)}。現在最低的是${lowestFactor(study.base.result)}：同一招還會最有效嗎？重新試跑四個方案。`, 'ok');
     }
