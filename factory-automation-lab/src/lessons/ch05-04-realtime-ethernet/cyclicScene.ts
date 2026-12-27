@@ -31,7 +31,7 @@ function cyclicScene(host: HTMLElement, ctx: LessonContext, tuning: boolean): Sc
   let t0 = net.timeMs;
 
   simTitle(host, 'PLC1 ⇄ RIO1：每個週期都更新', '慢動作');
-  const diagram = new NetDiagram(host, { width: 440, height: 190, ariaLabel: 'PLC1 與 RIO1 經由 SW1 相連', onSelectLink: () => diagram.select(null) });
+  const diagram = new NetDiagram(host, { width: 440, height: 190, minScale: 0.7, ariaLabel: 'PLC1 與 RIO1 經由 SW1 相連', onSelectLink: () => diagram.select(null) });
   diagram
     .addNode({ id: 'sw1', kind: 'switch', label: 'SW1', x: 220, y: 60, ports: 4 })
     .addNode({ id: 'plc1', kind: 'plc', label: 'PLC1', sublabel: '192.168.10.10', x: 58, y: 118, size: 48 })
@@ -85,7 +85,7 @@ function cyclicScene(host: HTMLElement, ctx: LessonContext, tuning: boolean): Sc
     const preview = (): void => {
       const p = Number(period.value);
       const f = Number(factor.value);
-      calc.textContent = `看門狗時間 = ${p} ms × ${f} = ${p * f} ms；${REQUIREMENT.devices} 台設備的網路負載約 ${f1(loadPct(p))} %`;
+      calc.textContent = `看門狗時間 = ${p} ms × ${f} = ${p * f} ms；${REQUIREMENT.devices} 台設備的網路負載約 ${f1(loadPct(p))} %（以 100 Mbit/s、最短訊框、單一方向估算）`;
       const applied = p === io.periodMs && f === io.watchdogFactor;
       panel.setStatus(applied ? '已套用' : '尚未套用', applied ? 'ok' : 'warn');
     };

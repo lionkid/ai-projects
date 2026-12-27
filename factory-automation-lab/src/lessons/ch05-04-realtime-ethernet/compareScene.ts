@@ -69,7 +69,7 @@ function protocolView(host: HTMLElement, p: Protocol, onChange: () => void): Vie
 
   const ecat = p.id === 'ecat';
   const diagram = new NetDiagram(host, {
-    width: 440, height: ecat ? 130 : 190, ariaLabel: `${p.label} 的示意網路`,
+    width: 440, height: ecat ? 130 : 190, minScale: 0.7, ariaLabel: `${p.label} 的示意網路`,
     onSelectNode: () => diagram.select(null), onSelectLink: () => diagram.select(null),
   });
   if (ecat) {

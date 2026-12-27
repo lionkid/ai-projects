@@ -22,7 +22,7 @@ export function tuneScene(host: HTMLElement, ctx: LessonContext): Scene {
     h: TEMP_H, speed: 16, height: 190, world: { xmin: 0, xmax: 100, ymin: 0, ymax: 50 }, step: advance, after: refresh,
     draw: (cv) => {
       const auto = loop.pid.mode === 'auto', out = loop.pid.output;
-      cv.polyline([[42, 26], [80, 26], [80, 7], [36, 7]], { color: '--fg-muted', width: 1.2, dash: [4, 3] });
+      cv.polyline([[42, 34], [95, 34], [95, 12], [36, 12]], { color: '--fg-muted', width: 1.2, dash: [4, 3] });
       drawTank(cv, { x: 8, y: 4, w: 34, h: 34, level: 0.8, label: '加熱水箱' });
       drawHeater(cv, { x: 14, y: 11, w: 22, duty: out / 100 });
       drawTag(cv, { x: 74, y: 35, label: '溫度 PV', text: `${loop.pv.toFixed(1)} °C` });

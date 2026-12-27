@@ -13,7 +13,7 @@ export function commissionScene(host: HTMLElement, ctx: LessonContext): Scene {
   let imported = false;
 
   simTitle(host, '把 RIO1 加入 PLC1 的組態', '組態與比對');
-  const diagram = new NetDiagram(host, { width: 440, height: 190, ariaLabel: 'PLC1 與 RIO1 經由 SW1 相連', onSelectNode: () => diagram.select(null), onSelectLink: () => diagram.select(null) });
+  const diagram = new NetDiagram(host, { width: 440, height: 190, minScale: 0.7, ariaLabel: 'PLC1 與 RIO1 經由 SW1 相連', onSelectNode: () => diagram.select(null), onSelectLink: () => diagram.select(null) });
   diagram
     .addNode({ id: 'sw1', kind: 'switch', label: 'SW1', x: 220, y: 60, ports: 4 })
     .addNode({ id: 'plc1', kind: 'plc', label: 'PLC1', sublabel: '192.168.10.10', x: 58, y: 118, size: 48 })

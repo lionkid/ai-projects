@@ -51,6 +51,8 @@ describe('P and PI on the level loop', () => {
     expect(offsetSeen([p2])).toBe(false);
     expect(offsetSeen([p2, levelTest(3, 0)])).toBe(false);
     expect(offsetSeen([p2, p6])).toBe(true);
+    // The largest gains leave a small offset, which still counts.
+    expect(offsetSeen([levelTest(10, 0), levelTest(20, 0)])).toBe(true);
   });
   it('integral action removes it, but not when it is too strong', () => {
     expect(offsetRemoved(p6)).toBe(false);

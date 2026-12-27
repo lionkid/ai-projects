@@ -171,7 +171,7 @@ export function levelResult(tr: Trace, p: { kp: number; ti: number; td: number }
 
 /** Two settled P-only tests whose gains differ by at least a factor of two, both with an offset left. */
 export function offsetSeen(rows: LevelResult[]): boolean {
-  const p = rows.filter((r) => !(r.ti > 0) && r.settled && Math.abs(r.offset) >= 0.5);
+  const p = rows.filter((r) => !(r.ti > 0) && r.settled && r.offset >= 0.2);
   return p.some((a) => p.some((b) => b.kp >= 2 * a.kp - 1e-9 && b.offset < a.offset));
 }
 export const offsetRemoved = (r: LevelResult): boolean => r.ti > 0 && r.settled && Math.abs(r.offset) < 1 && r.overshoot < 20;

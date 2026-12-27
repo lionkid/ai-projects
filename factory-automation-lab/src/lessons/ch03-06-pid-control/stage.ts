@@ -112,15 +112,19 @@ export const TANK_WORLD = { xmin: 0, xmax: 100, ymin: 0, ymax: 57 };
 /** Tank T1 with inlet valve V1, level transmitter LT1 and the controller that connects them. */
 export function drawLevelLoop(cv: Canvas2D, loop: LevelLoop, phase: { in: number; out: number }, wrongAction = false): void {
   const mode = loop.mode === 'pid' ? 'PID 自動' : loop.mode === 'onoff' ? 'ON-OFF' : '手動';
-  cv.polyline([[56, 24], [80, 24], [80, 53.5], [16, 53.5], [16, 50]], { color: '--fg-muted', width: 1.2, dash: [4, 3] });
+  // The signal line passes beside the two tags so that it does not cross their labels.
+  const dash = { color: '--fg-muted', width: 1.2, dash: [4, 3] };
+  cv.polyline([[56, 24], [97.5, 24], [97.5, 42]], dash);
+  cv.polyline([[97.5, 42], [60, 42], [60, 54], [16, 54], [16, 50]], dash);
   drawPipe(cv, [[3, 45], [43, 45], [43, 38.5]], { flowing: loop.tank.inflow > 1e-5, phase: phase.in });
   drawPipe(cv, [[56, 9], [97, 9]], { flowing: loop.tank.outflow > 1e-5, phase: phase.out });
   drawValve(cv, { x: 16, y: 45, open: loop.out / 100, actuator: 'pneumatic', label: `V1 ${loop.out.toFixed(0)} %` });
   drawValve(cv, { x: 78, y: 9, open: loop.outlet, actuator: 'hand', label: `出水閥 ${(loop.outlet * 100).toFixed(0)} %` });
-  drawTank(cv, { x: 30, y: 5, w: 26, h: 32, level: loop.tank.fill, label: 'T1', setpoint: loop.sp / 100, alarm: loop.tank.overflow });
+  drawTank(cv, { x: 30, y: 5, w: 26, h: 32, level: loop.tank.fill, setpoint: loop.sp / 100, alarm: loop.tank.overflow });
+  cv.text([43, 9], 'T1', { color: '--fg' });
   if (loop.supply < 1) drawTag(cv, { x: 3, y: 30, align: 'left', text: '停水中', tone: 'danger' });
   drawTag(cv, { x: 80, y: 25, label: 'LT1', text: `${loop.pv.toFixed(1)} %`, tone: loop.tank.overflow ? 'danger' : 'neutral' });
-  drawTag(cv, { x: 80, y: 43, label: mode, text: `輸出 ${loop.out.toFixed(0)} %`, tone: wrongAction ? 'danger' : 'accent' });
+  drawTag(cv, { x: 80, y: 42, label: mode, text: `輸出 ${loop.out.toFixed(0)} %`, tone: wrongAction ? 'danger' : 'accent' });
 }
 
 export function advancePhase(loop: LevelLoop, phase: { in: number; out: number }, dt: number): void {
