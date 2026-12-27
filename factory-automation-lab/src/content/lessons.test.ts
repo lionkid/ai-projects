@@ -22,7 +22,7 @@ const lessons = Object.entries(metaModules).map(([path, mod]) => ({
 /** All `[[term]]` keys used in a piece of markdown (code spans excluded). */
 function termsIn(md: string): string[] {
   const noCode = md.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]+`/g, '');
-  return [...noCode.matchAll(/\[\[([^\]|\n]+)(?:\|[^\]\n]+)?\]\]/g)].map((m) => m[1].trim());
+  return [...noCode.matchAll(/\[\[([^\]|\\\n]+)(?:\\?\|[^\]\n]+)?\]\]/g)].map((m) => m[1].trim());
 }
 
 describe('lesson registry', () => {

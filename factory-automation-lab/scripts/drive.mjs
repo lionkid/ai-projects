@@ -81,7 +81,10 @@ export async function openLesson(lessonId, opts = {}) {
     /** 「⟲ 重置模擬」 */
     async resetSim() { await page.locator('.sim-reset').click(); await page.waitForTimeout(300); },
     /** Wiring bench: click one terminal (`'G1.L+'`). */
-    async clickTerminal(ref) { await page.locator(`[data-ref="${ref}"]`).click(); },
+    async clickTerminal(ref) {
+      const dot = page.locator(`[data-ref="${ref}"] circle`).first();
+      await ((await dot.count()) ? dot : page.locator(`[data-ref="${ref}"]`)).click();
+    },
     /** Wiring bench: connect two terminals by clicking them in turn. */
     async connect(a, b) { await t.clickTerminal(a); await t.clickTerminal(b); await page.waitForTimeout(80); },
     /** Wiring bench: click the i-th learner wire (selects it; in clamp-meter mode: measures it). */

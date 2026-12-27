@@ -146,7 +146,7 @@ const demo: DevDemo = {
 
     // ------------------------------------------------------------------ request form
     const reqPanel = configPanel(host, { title: '請求', subtitle: '主站要問誰、問什麼' });
-    const unitField = numberField(reqPanel.body, { label: '從站位址', value: 1, min: 0, max: 247, integer: true, width: '7ch', hint: '1–247；0 = 廣播', onChange: () => requestChanged() });
+    const unitField = numberField(reqPanel.body, { label: '站號', value: 1, min: 0, max: 247, integer: true, width: '7ch', hint: '1–247；0 = 廣播', onChange: () => requestChanged() });
     const fcField = selectField(reqPanel.body, {
       label: '功能碼', value: '4',
       options: FUNCTION_CODES.map((c) => ({ value: String(c), label: `${String(c).padStart(2, '0')} ${FUNCTIONS[c].zh}` })),

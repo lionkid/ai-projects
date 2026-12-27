@@ -135,7 +135,15 @@ export function frameView(parent: HTMLElement, opts: FrameViewOptions): FrameVie
 
   const fieldBytes = (f: FrameViewField): number[] => bytes.slice(f.start, f.start + f.length);
 
-  const showDetail = (): void => {
+  let detailMinHeight = 0;
+  // Keep the tallest explanation's height: a box that grows and shrinks under the pointer makes the
+  // fields below it jump away (very noticeable on narrow screens).
+  const holdDetailHeight = (): void => {
+    const h = detail.offsetHeight;
+    if (h > detailMinHeight) { detailMinHeight = h; detail.style.minHeight = `${h}px`; }
+  };
+  const showDetail = (): void => { paintDetail(); holdDetailHeight(); };
+  const paintDetail = (): void => {
     const g = groups.find((x) => x.field.key === (previewKey ?? selectedKey));
     detail.replaceChildren();
     if (!g) {

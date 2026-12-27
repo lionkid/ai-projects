@@ -28,8 +28,13 @@ const WINDOW_SCANS = 14;
 const LEAD_SCANS = 3.2;
 /** … and stands still once nothing has changed for this many scan times. */
 const HOLD_SCANS = 6;
+/** Length of the delay strip in scan times (lesson.css places the 1–2 scan band to match). */
+const STRIP_SCANS = 2.5;
 /** Below this real-time scan duration the three phases cannot be told apart by eye. */
 const VISIBLE_SCAN_S = 0.25;
+
+/** Narrower than this, the block diagram has no room for a device on either side. */
+const NARROW_PX = 430;
 
 const bitText = (b: boolean): string => (b ? '1' : '0');
 
@@ -96,18 +101,23 @@ export function scanScene(host: HTMLElement, ctx: LessonContext, variant: ScanVa
 
   /** Route the two field wires: button → terminal I0.0, terminal Q0.0 → lamp. */
   const layout = (): void => {
+    // On a phone the two devices move above the PLC, and the wires run down its left and right edge.
+    const narrow = io.clientWidth < NARROW_PX;
+    io.classList.toggle('narrow', narrow);
     const base = io.getBoundingClientRect();
     if (!base.width) return;
     const box = plcBox.getBoundingClientRect();
     const path = (dev: DOMRect, rowRect: DOMRect, left: boolean): string => {
       const x1 = (left ? dev.right : dev.left) - base.left, y1 = dev.top + dev.height / 2 - base.top;
       const x2 = (left ? box.left : box.right) - base.left, y2 = rowRect.top + rowRect.height / 2 - base.top;
+      if (narrow) return `M${(left ? dev.left : dev.right) - base.left} ${y1}H${left ? 4 : base.width - 4}V${y2}H${x2}`;
       return `M${x1} ${y1}H${left ? x2 - 5 : x2 + 5}V${y2}H${x2}`;
     };
     wIn.setAttribute('d', path(pb.getBoundingClientRect(), rIn.getBoundingClientRect(), true));
     wOut.setAttribute('d', path(lamp.getBoundingClientRect(), rOut.getBoundingClientRect(), false));
   };
-  const ro = new ResizeObserver(layout);
+  // Next frame: `layout` may change the height, which must not happen inside the observer callback.
+  const ro = new ResizeObserver(() => requestAnimationFrame(layout));
   ro.observe(io);
 
   const msg = el('div', { class: 'l31-msg', role: 'status' });
@@ -225,7 +235,7 @@ export function scanScene(host: HTMLElement, ctx: LessonContext, variant: ScanVa
     rMax?.set(n ? Math.round(meter.maxMs) : '–', 0);
     rCount?.set(n, 0);
     const T = plc.scanMs;
-    const at = (ms: number): string => `${Math.min(100, (ms / (2.2 * T)) * 100)}%`;
+    const at = (ms: number): string => `${Math.min(100, (ms / (STRIP_SCANS * T)) * 100)}%`;
     strip.replaceChildren(
       el('span', { class: 'band' }),
       el('span', { class: 'zero' }, '0'),

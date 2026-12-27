@@ -31,11 +31,12 @@ export function motorScene(host: HTMLElement, ctx: LessonContext): Scene {
   let program: LadderProgram = ld(MOTOR_TEMPLATE, { tags: plc.tags });
   plc.load('main', program);
   let stage: 3 | 4 = 3;
-  let visited4 = false;
   let wiring: StopWiring = 'NC';
   let wireOk = true;
   let running = false, wasRunning = false;
   let powerOffS = 0;
+  /** Power is back, S1 has not been pressed yet: keep the explanation on screen. */
+  let restored = false;
   let frame = 0;
   // What the learner has demonstrated with the present program and wiring.
   let runS = 0, holdS = 0;
@@ -61,13 +62,14 @@ export function motorScene(host: HTMLElement, ctx: LessonContext): Scene {
   // ---- step 4: how S2 reaches input I0.1
   const seg = (): HTMLSpanElement => el('span', { class: 'l32-seg' });
   const seg1 = seg(), seg2 = seg(), seg3 = seg();
-  const nodeS2 = el('span', { class: 'l32-node' });
+  const nodeS2 = el('span', { class: 'l32-node s2' });
   const inBit = el('span', { class: 'l32-bit' }, '0');
   const nodeIn = el('span', { class: 'l32-node' }, el('b', {}, 'I0.1'), inBit);
-  const circuit = el('div', { class: 'l32-circuit' }, el('span', { class: 'ttl' }, 'S2 到輸入端子 I0.1 的回路'), el('span', { class: 'l32-node hot' }, el('b', {}, '+24 V')), seg1, nodeS2, seg2);
-  const cutBtn = button(circuit, { label: '✂ 剪斷', small: true, title: '模擬這條線被拉斷，或端子鬆脫', onClick: () => setWire(!wireOk) });
+  const chain = el('div', { class: 'l32-chain' }, el('span', { class: 'l32-node hot' }, el('b', {}, '+24 V')), seg1, nodeS2, seg2);
+  const circuit = el('div', { class: 'l32-circuit' }, el('span', { class: 'ttl' }, 'S2 到輸入端子 I0.1 的回路'), chain);
+  const cutBtn = button(chain, { label: '✂ 剪斷', small: true, title: '模擬這條線被拉斷，或端子鬆脫', onClick: () => setWire(!wireOk) });
   cutBtn.classList.add('l32-cut');
-  circuit.append(seg3, nodeIn);
+  chain.append(seg3, nodeIn);
   host.appendChild(circuit);
 
   const view = new LadderView(host, {
@@ -94,7 +96,7 @@ export function motorScene(host: HTMLElement, ctx: LessonContext): Scene {
     if (redraw) view.setProgram(p);
     if (wiringSel.value !== w) wiringSel.set(w, { silent: true });
     sawHold = false; sawStop = false; cutArmed = false; sawSafeStop = false;
-    runS = 0; holdS = 0;
+    runS = 0; holdS = 0; restored = false;
     startStop = checkStartStop(p, w);
     wireBreak = checkWireBreak(p, w);
     paint();
@@ -118,14 +120,11 @@ export function motorScene(host: HTMLElement, ctx: LessonContext): Scene {
     if (next === 3) {
       // Plant convention: S2 is wired normally closed, the program looks at it with a NO contact.
       apply(replaceElement(program, STOP_ID, stopContact('NO', false)), 'NC', true);
-    } else if (!visited4) {
-      // First visit: the "obvious" design — a normally-open button and a normally-closed contact.
-      visited4 = true;
+    } else {
+      // Always start from design A, as the text says: a normally-open button and a normally-closed contact.
       let p = program;
       if (!checkStartStop(p, 'NC').ok) p = replaceElement(p, SEAL_ID, SEAL);
       apply(replaceElement(p, STOP_ID, stopContact('NC', true)), 'NO', true);
-    } else {
-      apply(replaceElement(program, STOP_ID, stopContact('NO', true)), 'NC', true);
     }
   }
 
@@ -134,10 +133,11 @@ export function motorScene(host: HTMLElement, ctx: LessonContext): Scene {
     plc.setInput('Stop', stopSignal(wiring, s2.pressed, wireOk));
     if (powerOffS > 0) {
       powerOffS -= dt;
-      if (powerOffS <= 0) plc.mode = 'RUN';
+      if (powerOffS <= 0) { plc.mode = 'RUN'; restored = true; }
     }
     plc.advance(dt * 1000);
     running = plc.getOutput('ConveyorRun') === true;
+    if (s1.pressed || running) restored = false;
     if (running) {
       runS += dt;
       holdS = s1.pressed ? 0 : holdS + dt;
@@ -168,7 +168,9 @@ export function motorScene(host: HTMLElement, ctx: LessonContext): Scene {
     cutBtn.textContent = wireOk ? '✂ 剪斷' : '🔧 接回';
 
     if (powerOffS > 0) {
-      msg.say('**停電**：PLC 停止，接觸器釋放。復電之後 `ConveyorRun` 是 0，自保持已經解開——輸送帶不會自己動，要有人再按一次 S1。', 'warn');
+      msg.say('**停電**：PLC 停止，接觸器釋放。', 'warn');
+    } else if (restored) {
+      msg.say('**復電了**：`ConveyorRun` 是 0，沒有任何一條路導通，所以輸送帶不會自己動，要有人再按一次 S1。', 'warn');
     } else if (!wireOk && running) {
       msg.say('**線斷了，輸送帶還在跑。** PLC 看到的 `Stop` 是 0，和「沒有人按停止」一模一樣——現在按 S2 也停不下來。先按「接回」，再想想該怎麼改。', 'danger');
     } else if (!wireOk && wiring === 'NC' && startStop.ok) {

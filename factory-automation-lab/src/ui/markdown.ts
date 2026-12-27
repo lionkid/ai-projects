@@ -64,7 +64,7 @@ export function renderMarkdown(md: string): string {
   // Inline math: $ ... $ on a single line
   src = src.replace(/\$([^$\n]+?)\$/g, (_m, tex: string) => keep(renderMath(tex.trim(), false)));
   // Glossary terms
-  src = src.replace(/\[\[([^\]|\n]+)(?:\|([^\]\n]+))?\]\]/g, (_m, key: string, shown?: string) => {
+  src = src.replace(/\[\[([^\]|\\\n]+)(?:\\?\|([^\]\n]+))?\]\]/g, (_m, key: string, shown?: string) => {
     const entry = lookupTerm(key);
     const text = escapeHtml((shown ?? key).trim());
     if (!entry) { warnUnknownTerm(key.trim()); return text; }

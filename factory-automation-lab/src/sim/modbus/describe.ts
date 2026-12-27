@@ -58,7 +58,7 @@ const bits8 = (b: number): string => `${bin8(b).slice(0, 4)} ${bin8(b).slice(4)}
 /** What usually causes each exception code (zh-TW). */
 const EXCEPTION_HINTS: Record<number, string> = {
   0x01: '從站不支援這個功能碼。例如設備只提供保持暫存器，卻用 FC 04 去讀輸入暫存器。',
-  0x02: '請求的位址（或「位址 + 數量」的範圍）超出這台設備的定義。最常見的原因是位址差 1（參照編號 40001 對應協定位址 0），或一次讀取跨過了沒有定義的暫存器。',
+  0x02: '請求的位址（或「位址 + 數量」的範圍）超出這台設備的定義。最常見的原因是位址差 1（參考編號 40001 對應協定位址 0），或一次讀取跨過了沒有定義的暫存器。',
   0x03: '請求的內容本身不合法：數量超過上限、FC 05 的值不是 FF00／0000、位元組數對不上，或寫入值超出設備允許的範圍。',
   0x04: '從站在執行請求時發生無法復原的錯誤，請檢查設備本身的狀態。',
   0x05: '從站已接受請求，但需要較長時間處理；這個回應是為了避免主站逾時。',
@@ -118,7 +118,7 @@ export function describePdu(pduBytes: ArrayLike<number>, role: FrameRole, contex
   const word = ITEM_WORD[table];
   const isBits = tinfo.bits === 1;
   add('function', '功能碼', 0, 1, `${hex2(fcByte)} ${info.zh}`,
-    `${info.name}（${info.zh}），作用在「${tinfo.zh}」資料表，參照編號以 ${tinfo.prefix} 開頭。`, 'fc');
+    `${info.name}（${info.zh}），作用在「${tinfo.zh}」資料表，參考編號以 ${tinfo.prefix} 開頭。`, 'fc');
 
   const nameOf = (address: number): string => {
     const name = context.pointName?.(table, address);
@@ -127,7 +127,7 @@ export function describePdu(pduBytes: ArrayLike<number>, role: FrameRole, contex
   const addressField = (label: string) => {
     const a = readU16(pdu, 1);
     add('startAddress', label, 1, 2, withHex16(a),
-      `協定裡的位址從 0 起算，高位元組在前。位址 ${a} 對應的參照編號是 ${toReference(table, a)}（${tinfo.zh}）。${nameOf(a)}`);
+      `協定裡的位址從 0 起算，高位元組在前。位址 ${a} 對應的參考編號是 ${toReference(table, a)}（${tinfo.zh}）。${nameOf(a)}`);
     return a;
   };
   const quantityField = (address: number, verb: string) => {
@@ -148,7 +148,7 @@ export function describePdu(pduBytes: ArrayLike<number>, role: FrameRole, contex
       add(`reg${i}`, a === null ? `第 ${i + 1} 個${word}` : `${word} ${a}`, from + 2 * i, 2, withHex16(v),
         `一個暫存器 16 位元，高位元組在前 (big-endian)：0x${hex2(pdu[from + 2 * i])} × 256 + 0x${hex2(pdu[from + 2 * i + 1])} = ${v}。`
         + (signed !== v ? `若視為有號數 (int16) 則是 ${signed}。` : '')
-        + (a === null ? '' : `參照編號 ${toReference(table, a)}。${nameOf(a)}`));
+        + (a === null ? '' : `參考編號 ${toReference(table, a)}。${nameOf(a)}`));
     }
   };
   const bitFields = (from: number, byteCount: number, firstAddress: number | null, quantity: number | null) => {
@@ -199,7 +199,7 @@ export function describePdu(pduBytes: ArrayLike<number>, role: FrameRole, contex
       if (n < 5) { malformed(1, '寫入單一點需要 2 個位元組的位址與 2 個位元組的值。'); break; }
       const a = readU16(pdu, 1);
       add('startAddress', isBits ? '線圈位址' : '暫存器位址', 1, 2, withHex16(a),
-        `協定位址從 0 起算；位址 ${a} 對應參照編號 ${toReference(table, a)}。${nameOf(a)}`);
+        `協定位址從 0 起算；位址 ${a} 對應參考編號 ${toReference(table, a)}。${nameOf(a)}`);
       const v = readU16(pdu, 3);
       if (isBits) {
         const valid = v === COIL_ON || v === COIL_OFF;
@@ -258,14 +258,14 @@ export function describeRtuFrame(bytes: ArrayLike<number>, role: FrameRole, cont
   const out: FrameField[] = [];
   const unit = parsed.unitId;
   out.push({
-    key: 'address', label: '從站位址', start: 0, length: 1,
+    key: 'address', label: '站號', start: 0, length: 1,
     valueText: unit === 0 ? '0（廣播）' : `${unit}`,
     note: unit === 0
       ? '位址 0 是廣播：所有從站都會執行這個請求，但沒有任何一台會回應。只能用在寫入。'
       : unit > 247
-        ? `合法的從站位址是 1–247；${unit} 屬於保留範圍，正常的設備不會使用。`
+        ? `合法的站號是 1–247；${unit} 屬於保留範圍，正常的設備不會使用。`
         : role === 'request'
-          ? `主站指名要位址 ${unit} 的從站回應（合法範圍 1–247）。匯流排上的每一台都會收到這個訊框，但只有位址相符的那一台處理。`
+          ? `主站指名要位址 ${unit} 的從站回應（合法範圍 1–247）。匯流排上的每一台都會收到這個訊框，但只有站號相符的那一台處理。`
           : `回應的從站把自己的位址 ${unit} 放在最前面，主站用它確認是誰回的。`,
     tone: unit > 247 ? 'error' : 'addr',
   });
@@ -321,7 +321,7 @@ export function describeTcpFrame(bytes: ArrayLike<number>, role: FrameRole, cont
   });
   out.push({
     key: 'unitId', label: '單元識別碼', start: 6, length: 1, valueText: `${parsed.unitId}${parsed.unitId === 0xff ? ' (0xFF)' : ''}`,
-    note: '直接連到 Modbus TCP 設備時，設備是用 IP 位址找到的，這個欄位通常填 255 (0xFF) 或 1。經過閘道器時，它就是序列埠那一側的從站位址，閘道器靠它決定把請求轉給誰。',
+    note: '直接連到 Modbus TCP 設備時，設備是用 IP 位址找到的，這個欄位通常填 255 (0xFF) 或 1。經過閘道器時，它就是序列埠那一側的站號，閘道器靠它決定把請求轉給誰。',
     tone: 'addr',
   });
   out.push(...describePdu(parsed.pdu, role, context, 7));
@@ -357,7 +357,7 @@ export function describeStatus(status: TransactionStatus, exceptionCode?: number
         title: '逾時（沒有回應）',
         text: '主站送出請求後，在時限內沒有收到任何位元組。從站可能根本沒收到、收到的是亂碼而丟棄，或是來不及回。',
         hints: [
-          '從站位址是否正確？匯流排上有沒有這個位址？',
+          '站號是否正確？匯流排上有沒有這個位址？',
           '鮑率、同位元、停止位元是否和從站一致？不一致時從站只會看到亂碼，並保持沉默。',
           'A/B（D0/D1）是否接反？設備有沒有上電？線有沒有斷？',
           '逾時設定是否比從站的反應時間短？',
@@ -379,7 +379,7 @@ export function describeStatus(status: TransactionStatus, exceptionCode?: number
         title: '訊框錯誤',
         text: '主站收到了一些位元組，但它們不是一個可用的回應：有同位元／框架錯誤、長度不對，或位址、功能碼和請求對不上。',
         hints: [
-          '重複的從站位址會讓兩個回應撞在一起。',
+          '重複的站號會讓兩個回應撞在一起。',
           '逾時設定太短時，上一個請求遲到的回應會被當成這一次的回應。',
           '閒置狀態不確定（沒有偏壓電阻）時，訊框前後會多出雜訊字元。',
         ],
@@ -397,7 +397,7 @@ export function describeRtuEvent(ev: RtuEvent): string {
   switch (ev.type) {
     case 'request': return `主站送出請求（${ev.bytes?.length ?? 0} 個位元組）：${hexList(ev.bytes)}`;
     case 'request-end': return '請求送完，主站釋放匯流排並開始等待';
-    case 'slave-accept': return ev.code === 'broadcast' ? `${who} 收到廣播並執行（不回應）` : `${who} 收到完整的請求，位址相符，開始處理`;
+    case 'slave-accept': return ev.code === 'broadcast' ? `${who} 收到廣播並執行（不回應）` : `${who} 收到完整的請求，站號相符，開始處理`;
     case 'slave-discard':
       switch (ev.code) {
         case 'crc-error': return `${who} 算出的 CRC 不符，丟棄訊框、不回應`;

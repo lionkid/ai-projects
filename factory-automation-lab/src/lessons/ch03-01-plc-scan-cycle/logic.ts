@@ -227,7 +227,11 @@ export class PulseLine {
   get speed(): number { return this.line.speed; }
   set speed(v: number) { this.line.speed = v; }
   get scanMs(): number { return this.plc.scanMs; }
-  set scanMs(ms: number) { this.clock.setScanMs(ms); }
+  /** A new scan time starts a new streak: twenty bottles counted by luck do not vouch for it. */
+  set scanMs(ms: number) {
+    if (ms !== this.plc.scanMs) this.fastStreak = 0;
+    this.clock.setScanMs(ms);
+  }
   /** Time one bottle keeps the beam interrupted, in ms. */
   get pulseMs(): number { return (BOTTLE_M / this.line.speed) * 1000; }
   /** What the program has counted (C1.CV). */

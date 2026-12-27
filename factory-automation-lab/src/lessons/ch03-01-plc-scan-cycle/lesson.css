@@ -18,6 +18,13 @@
 .l31-wire { fill: none; stroke: var(--wire-float); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .l31-wire.hot { stroke: var(--wire-hot); }
 
+/* Phone: S1 and H1 side by side above the PLC, wires along the edges. */
+.l31-io.narrow { grid-template: 'in out' auto 'plc plc' auto / 1fr 1fr; }
+.l31-io.narrow .l31-side.in { grid-area: in; align-items: flex-start; padding-left: 14px; }
+.l31-io.narrow .l31-side.out { grid-area: out; align-items: flex-end; justify-content: flex-start; padding-right: 14px; }
+.l31-io.narrow .l31-dev { min-width: 92px; }
+.l31-io.narrow .l31-plc { grid-area: plc; margin: 0 14px; }
+
 .l31-plc { border: 2px solid var(--dev-stroke); border-radius: var(--radius-sm); background: var(--bg-elev); overflow: hidden; min-width: 0; }
 .l31-plc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; padding: 0.3rem 0.5rem; background: var(--dev-body-2); font-size: 0.76rem; color: var(--fg-muted); }
 .l31-plc-head b { color: var(--fg); font-size: 0.86rem; }
@@ -48,9 +55,9 @@
 .l31-msg.danger { border-left-color: var(--danger); background: var(--danger-soft); }
 .l31-msg code { background: none; padding: 0; font-weight: 600; }
 
-/* ---- delay strip: one dot per measurement between 0 and 2.2 scan times ---- */
+/* ---- delay strip: one dot per measurement between 0 and 2.5 scan times (STRIP_SCANS) ---- */
 .l31-strip { position: relative; height: 44px; margin: 0.25rem 0 0.1rem; border-bottom: 2px solid var(--grid-strong); }
-.l31-strip .band { position: absolute; left: 45.4545%; width: 45.4545%; top: 4px; bottom: 0; background: var(--warn-soft); border-left: 1.5px dashed var(--warn); border-right: 1.5px dashed var(--warn); }
+.l31-strip .band { position: absolute; left: 40%; width: 40%; top: 14px; bottom: 0; background: var(--warn-soft); border-left: 1.5px dashed var(--warn); border-right: 1.5px dashed var(--warn); }
 .l31-strip .tick { position: absolute; top: -3px; transform: translateX(-50%); font-size: 0.7rem; color: var(--warn); white-space: nowrap; }
 .l31-strip .zero { position: absolute; left: 0; bottom: 2px; font-size: 0.7rem; color: var(--fg-muted); }
 .l31-strip .dot { position: absolute; bottom: 5px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--series-1); opacity: 0.55; }

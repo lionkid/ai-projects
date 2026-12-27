@@ -83,7 +83,7 @@ export function interlockScene(host: HTMLElement, ctx: LessonContext): Scene {
         ? `${fwd ? '正轉' : '反轉'}中。現在按${fwd ? '反轉' : '正轉'}鈕試試：對方的常閉接點是斷開的，另一個接觸器吸不上去。`
         : '互鎖完成。先按 S1 正轉，再按 S3：反轉那一階被 `FwdRun` 的常閉接點擋住。要換方向，得先按 S2 停止。', 'ok');
     } else {
-      msg.say('空格都填了，但還不是互鎖。試試先按 S1 再按 S3，看看兩個接觸器會不會一起吸合。', 'warn');
+      msg.say('空格都填了，但還不是互鎖。試試先按 S1 再按 S3，看看 Q1 與 Q2 怎麼變化。', 'warn');
     }
   }
 

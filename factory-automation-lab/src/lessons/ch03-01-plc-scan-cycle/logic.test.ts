@@ -202,6 +202,10 @@ describe('PulseLine', () => {
     const lucky = new PulseLine({ speed: FAST_SPEED, scanMs: 34 }); // 33.3 ms pulses, 34 ms scan: nearly always seen
     lucky.fastStreak = STREAK_GOAL;                               // even after a lucky streak …
     expect(allCaught(lucky)).toBe(false);                         // … the worst case still loses a bottle
+    lucky.scanMs = 20;                                            // a safe scan time has to prove itself with new bottles
+    expect(allCaught(lucky)).toBe(false);
+    runFor(lucky, 12);
+    expect(allCaught(lucky)).toBe(true);
   });
 });
 

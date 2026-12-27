@@ -94,8 +94,10 @@ describe('interlock', () => {
     const r = checkInterlock(fill(['RevRun', 'NC'], ['FwdRun', 'NC']));
     expect(r).toEqual({ ok: true, reason: '', tried: 500 });
   });
-  it('also accepts button interlocking: the two outputs are never on together', () => {
-    expect(checkInterlock(fill(['Rev', 'NC'], ['Fwd', 'NC'])).ok).toBe(true);
+  it('rejects contacts on the opposite button: a running conveyor would swap direction at once', () => {
+    const r = checkInterlock(fill(['Rev', 'NC'], ['Fwd', 'NC']));
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain('正轉中按反轉鈕');
   });
   it('finds the press sequence that closes both contactors', () => {
     const none = checkInterlock(fill(['Stop', 'NO'], ['Stop', 'NO']));     // filled, but no interlock at all

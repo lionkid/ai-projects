@@ -173,7 +173,8 @@ export interface InterlockResult extends BehaviourCheck {
 export const RANDOM_PRESSES = 500;
 
 /**
- * `build-interlock`: each direction still starts, holds and stops, and no sequence of button
+ * `build-interlock`: each direction still starts, holds and stops, a running direction ignores the
+ * other button (so a contact on the other *button* instead of its output fails), and no sequence of button
  * presses ever energises both contactors. The second part is a seeded random test: every step
  * presses or releases the three buttons at random and looks at the outputs after every scan.
  */
@@ -206,7 +207,17 @@ export function checkInterlock(program: LadderProgram, seed = 20260101): Interlo
       }
     }
   }
-  return { ok: true, reason: '', tried: RANDOM_PRESSES };
+  // Contacts on the opposite *button* pass the random test, but let a running conveyor swap direction at once.
+  const swap = play(REV_TAGS, program, [
+    { set: { Fwd: true, Rev: false, Stop: true }, scans: 3 },
+    { set: { Fwd: false }, scans: 3 },
+    { label: '正轉中按反轉鈕，應該沒有反應（要先停止才能換向）', set: { Rev: true }, scans: 3, expect: { FwdRun: true, RevRun: false } },
+    { set: { Rev: false, Stop: false }, scans: 3 },
+    { set: { Rev: true, Stop: true }, scans: 3 },
+    { set: { Rev: false }, scans: 3 },
+    { label: '反轉中按正轉鈕，應該沒有反應（要先停止才能換向）', set: { Fwd: true }, scans: 3, expect: { FwdRun: false, RevRun: true } },
+  ]);
+  return { ...swap, tried: RANDOM_PRESSES };
 }
 
 // ---------------------------------------------------------------- step 6: Set / Reset

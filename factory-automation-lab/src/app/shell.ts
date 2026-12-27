@@ -79,8 +79,8 @@ export function mountShell(root: HTMLElement): Shell {
     setCrumbs(parts) {
       clear(crumbs);
       parts.forEach((p, i) => {
-        if (i) crumbs.appendChild(document.createTextNode(' › '));
-        crumbs.appendChild(typeof p === 'string' ? document.createTextNode(p) : p);
+        if (i) crumbs.appendChild(el('span', { class: 'sep' }, ' › '));
+        crumbs.appendChild(el('span', { class: 'crumb' }, p));
       });
     },
     setActiveLesson(id) { activeId = id; renderSidebar(); },

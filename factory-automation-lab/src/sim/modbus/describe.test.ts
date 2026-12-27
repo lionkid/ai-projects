@@ -36,7 +36,7 @@ describe('describeRtuFrame: requests', () => {
     expect(col(f, 'start')).toEqual([0, 1, 2, 4, 6]);
     expect(col(f, 'length')).toEqual([1, 1, 2, 2, 2]);
     expect(col(f, 'tone')).toEqual(['addr', 'fc', 'data', 'data', 'crc']);
-    expect(col(f, 'label')).toEqual(['從站位址', '功能碼', '起始位址', '數量', 'CRC-16']);
+    expect(col(f, 'label')).toEqual(['站號', '功能碼', '起始位址', '數量', 'CRC-16']);
     expect(col(f, 'valueText')).toEqual(['17', '03 讀取保持暫存器', '107 (0x006B)', '3 個暫存器', '0x8776']);
     expect(f[2].note).toContain('40108');      // protocol address 107 is reference 40108
     expect(f[3].note).toContain('109');        // … read up to address 109

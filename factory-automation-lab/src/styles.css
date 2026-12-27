@@ -165,6 +165,7 @@ h3 { font-size: 1.08rem; }
 .topbar .crumbs { font-size: 0.9rem; color: var(--fg-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topbar .crumbs b { color: var(--fg); }
 .topbar .spacer { flex: 1; }
+.topbar .btn { flex: none; white-space: nowrap; }
 .menu-btn { display: none; }
 .content { padding: 1.25rem 1.5rem 3rem; max-width: 1500px; }
 
@@ -228,7 +229,7 @@ h3 { font-size: 1.08rem; }
 .sim-hint { flex: 1; min-width: 0; padding: 0.5rem 0.9rem; font-size: 0.85rem; color: var(--accent); min-height: 2.2rem; }
 .sim-hint code { background: var(--bg-elev); }
 .sim-reset { flex: none; color: var(--accent); }
-.sim-toast { position: absolute; left: 50%; top: 3rem; transform: translate(-50%, -8px); z-index: 5; max-width: 90%; padding: 0.4rem 0.9rem; border-radius: 999px; background: var(--ok); color: var(--bg-elev); font-size: 0.85rem; font-weight: 600; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; }
+.sim-toast { position: absolute; left: 50%; top: 0.3rem; transform: translate(-50%, -8px); z-index: 5; max-width: 90%; padding: 0.4rem 0.9rem; border-radius: 999px; background: var(--ok); color: var(--bg-elev); font-size: 0.85rem; font-weight: 600; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; }
 .sim-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .sim-toast .tick { margin-right: 0.2rem; }
 .sim-toast strong, .sim-toast code { color: inherit; background: none; }
@@ -456,6 +457,9 @@ h3 { font-size: 1.08rem; }
   .glossary-list { grid-template-columns: 1fr; gap: 0.1rem; }
   .glossary-list dd { margin-bottom: 0.7rem; }
   .topbar { padding: 0 0.6rem; gap: 0.3rem; }
+  .topbar .btn.small { padding-inline: 0.45rem; }
+  /* Narrow screens: keep only the name of the current page in the breadcrumb. */
+  .topbar .crumbs .crumb:not(:last-child), .topbar .crumbs .sep { display: none; }
 }
 
 /* ---------- Toolkit: forms, config panels ---------- */
@@ -541,6 +545,8 @@ h3 { font-size: 1.08rem; }
 .fa-log-empty { color: var(--fg-muted); font-style: italic; font-family: var(--font); }
 .fa-code { margin: 0.3rem 0; }
 .fa-code-box { display: flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-sunken); }
+.fa-code:not(.readonly) .fa-code-box { background: var(--bg-elev); }
+.fa-code:not(.readonly) .fa-code-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .fa-code.has-errors .fa-code-box { border-color: var(--danger); }
 .fa-code-gutter { flex: none; padding: 0.4rem 0.4rem 0.4rem 0.5rem; text-align: right; font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; color: var(--fg-muted); user-select: none; overflow: hidden; border-right: 1px solid var(--border); min-width: 2.4em; }
 .fa-code-gutter .err { color: var(--danger); font-weight: 700; background: var(--danger-soft); }

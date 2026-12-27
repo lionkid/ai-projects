@@ -65,6 +65,6 @@ export function codeEditor(parent: HTMLElement, o: { value: string; rows?: numbe
     highlightLine(line) { setHighlight(line === null ? null : [line]); },
     highlightLines(lines) { setHighlight(lines); },
     get readOnly() { return textarea.readOnly; },
-    set readOnly(r: boolean) { textarea.readOnly = r; },
+    set readOnly(r: boolean) { textarea.readOnly = r; wrap.classList.toggle('readonly', r); },
   };
 }

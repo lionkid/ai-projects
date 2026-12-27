@@ -42,15 +42,17 @@
 .l32-verdict.bad { background: var(--warn-soft); color: var(--fg); }
 
 /* ---- how S2 reaches input I0.1 ---- */
-.l32-circuit { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0; margin: 0.4rem 0; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); font-size: 0.78rem; }
-.l32-circuit .ttl { flex-basis: 100%; font-size: 0.72rem; color: var(--fg-muted); }
+.l32-circuit { display: grid; gap: 0.3rem; margin: 0.4rem 0; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); font-size: 0.78rem; }
+.l32-chain { display: flex; align-items: center; min-width: 0; }
+.l32-circuit .ttl { font-size: 0.72rem; color: var(--fg-muted); }
 .l32-node { padding: 0.2rem 0.5rem; border: 1.5px solid var(--dev-stroke); border-radius: 6px; background: var(--dev-body); white-space: nowrap; }
+.l32-node.s2 { white-space: normal; text-align: center; }
 .l32-node.hot { border-color: var(--wire-hot); }
 .l32-node b { font-family: var(--mono); }
-.l32-seg { flex: 1 1 14px; min-width: 14px; height: 0; border-top: 3px solid var(--wire-float); }
+.l32-seg { flex: 1 1 8px; min-width: 8px; height: 0; border-top: 3px solid var(--wire-float); }
 .l32-seg.hot { border-top-color: var(--wire-hot); }
 .l32-seg.cut { border-top-style: dashed; border-top-color: var(--danger); }
-.l32-cut { margin: 0 0.15rem; }
+.l32-cut { flex: none; margin: 0 0.15rem; white-space: nowrap; }
 .l32-bit { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.5em; margin-left: 0.3rem; border-radius: 5px; border: 1.5px solid var(--dev-stroke); font: 700 0.82rem var(--mono); background: var(--bg-sunken); color: var(--fg-muted); }
 .l32-bit.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 

@@ -68,7 +68,7 @@ export function pulseScene(host: HTMLElement, ctx: LessonContext): Scene {
   const cPassed = counter('實際通過 B1');
   const cCounted = counter('PLC 計到（C1.CV）');
   const cMissed = counter('漏數');
-  const cStreak = counter(`高速連續計到`);
+  const cStreak = counter(`連續計到（≥ ${FAST_SPEED} m/s）`);
 
   const msg = el('div', { class: 'l31-msg', role: 'status' });
   host.appendChild(msg);

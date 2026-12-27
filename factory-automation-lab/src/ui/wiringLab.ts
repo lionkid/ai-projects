@@ -690,7 +690,7 @@ const VISUALS: Record<string, Visual> = {
       for (let i = 0; i < d.channels; i++) {
         const yc = c.top + 32 + 2 * P * i;
         c.text(x, yc - 2, d.mode === 'current' ? `${fmt(d.milliamps(i), 2)} mA` : `${fmt(d.volts(i), 2)} V`, 'd-b');
-        const bad = d.wireBreak(i) ? '斷線 < 3.6 mA' : d.overRange(i) ? '超出範圍' : '';
+        const bad = d.wireBreak(i) ? '≤ 3.6 mA：斷線或故障' : d.overRange(i) ? '超出範圍' : '';
         c.text(x, yc + 15, bad || `原始值 ${d.raw(i)}`, bad ? 'd-s d-warn' : 'd-s');
       }
     },

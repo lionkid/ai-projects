@@ -795,7 +795,9 @@ export function describeIssue(issue: Rs485Issue | Rs485IssueCode): IssueText {
     case 'idle-undefined': return {
       title: '閒置狀態不確定',
       text: `沒有設備發送時，線上的差動電壓只有 ${num(Number(d.idleVoltage) * 1000)} mV，達不到接收器需要的 +200 mV。接收器輸出可能亂跳，被誤認成起始位元，在訊框前後多出雜訊字元，造成偶發的逾時與 CRC 錯誤。`,
-      fix: '在一個位置（通常是主站）啟用偏壓電阻：D1(B/+) 上拉、D0(A/−) 下拉；或改用具 fail-safe 功能的收發器。若偏壓接在 A/B 對調的設備上，先把線對調回來。',
+      fix: Number(d.biasCount) > 0
+        ? '偏壓已經啟用但仍然不足：先檢查終端電阻是不是裝太多（只要線路兩端各一個），多出來的終端會把閒置電壓拉低；再確認偏壓不是接在 A/B 對調的設備上。'
+        : '在一個位置（通常是主站）啟用偏壓電阻：D1(B/+) 上拉、D0(A/−) 下拉；或改用具 fail-safe 功能的收發器。若偏壓接在 A/B 對調的設備上，先把線對調回來。',
     };
     case 'multiple-bias': return {
       title: '偏壓電阻重複',
