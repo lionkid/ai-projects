@@ -38,3 +38,8 @@
 .l0503-seg .fa-frame { margin: 0.25rem 0 0; border: none; padding: 0; background: transparent; }
 .l0503-box { text-align: center; font-size: 0.8rem; font-weight: 700; padding: 0.3rem 0.5rem; border-radius: var(--radius-sm); background: var(--bg-sunken); border: 1px dashed var(--grid-strong); }
 .l0503-box small { display: block; font-weight: 400; color: var(--fg-muted); }
+
+/* ---- step 3: field grid inside the tabs of GW1's settings page; step 5: timeout budget ---- */
+.l0503-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 0.5rem 0.8rem; }
+.l0503-budget { font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.l0503-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0.45rem 0; }

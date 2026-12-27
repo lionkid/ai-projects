@@ -28,7 +28,7 @@ export function readTool(parent: HTMLElement, o: { title: string; subtitle?: str
   const unit = numberField(panel.body, { label: 'Unit ID', value: o.initial.unitId, min: 0, max: 255, integer: true, width: '7ch' });
   const fc = selectField(panel.body, {
     label: '功能碼', value: String(o.initial.fc) as '3' | '4',
-    options: [{ value: '3', label: '03 讀保持暫存器' }, { value: '4', label: '04 讀輸入暫存器' }],
+    options: [{ value: '3', label: '03 保持暫存器' }, { value: '4', label: '04 輸入暫存器' }],
   });
   const address = numberField(panel.body, { label: '起始位址', value: o.initial.address, min: 0, max: 65535, integer: true, width: '9ch', hint: '從 0 起算' });
   const quantity = numberField(panel.body, { label: '數量', value: o.initial.quantity, min: 1, max: 125, integer: true, width: '7ch' });

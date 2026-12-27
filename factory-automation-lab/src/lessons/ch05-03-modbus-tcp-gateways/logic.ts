@@ -203,6 +203,7 @@ export class ModbusPlant {
   readonly linePlc = new LinePlc();
   readonly plcServer: ModbusTcpServer;
   readonly devices: Record<StationId, SimDevice>;
+  private readonly pm1: PowerMeter;
   readonly attachments: Record<StationId, RtuAttachment>;
   readonly bus: RtuBus;
   readonly gateway: ModbusGateway;
@@ -233,9 +234,10 @@ export class ModbusPlant {
     });
 
     // The serial side: three devices, all at 19200 8E1, with GW1 as the RTU master.
+    this.pm1 = new PowerMeter({ unitId: 2, name: 'PM1' });
     this.devices = {
       tc1: new TemperatureController({ unitId: 1, name: 'TC1', temperatureC: 58.4, setpointC: 60 }),
-      pm1: new PowerMeter({ unitId: 2, name: 'PM1' }),
+      pm1: this.pm1,
       vfd1: new VariableFrequencyDrive({ unitId: 3, name: 'VFD1' }),
     };
     this.bus = new RtuBus({ config: serialConfigOf(this.settings), rng: createRng(5) });
@@ -259,6 +261,9 @@ export class ModbusPlant {
     net.runUntilIdle();
     net.clearTrace();
   }
+
+  /** What PM1's own front panel shows, V. */
+  get meterVoltage(): number { return this.pm1.voltageV; }
 
   /** The switch port GW1 is plugged into, or `null`. */
   get gatewayPort(): number | null {
@@ -553,7 +558,8 @@ export interface PollingResult {
 /** Update period the HMI needs from the stations that are alive, ms. */
 export const UPDATE_LIMIT_MS = 1000;
 
-const POLL_ITEMS: { station: StationId; unitId: number; fc: 3 | 4; address: number; quantity: number }[] = [
+/** What SCADA1 reads from each station, in polling order. */
+export const POLL_ITEMS: { station: StationId; unitId: number; fc: 3 | 4; address: number; quantity: number }[] = [
   { station: 'tc1', unitId: 1, fc: 4, address: 0, quantity: 3 },
   { station: 'pm1', unitId: 2, fc: 4, address: 0, quantity: 6 },
   { station: 'vfd1', unitId: 3, fc: 3, address: 0x2100, quantity: 4 },

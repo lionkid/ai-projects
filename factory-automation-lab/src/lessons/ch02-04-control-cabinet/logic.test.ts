@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Circuit, Fuse, Load, PowerSupply, TerminalBlock, wireOhms } from '@/sim/electrical';
-import { BRANCHES, minArea, sizedWithMargin, supplyCanBlow, totalAmps, voltageDrop, loadFactor } from './logic';
+import { BRANCHES, StrikeRound, minArea, shuffled, sizedWithMargin, supplyCanBlow, totalAmps, voltageDrop, loadFactor } from './logic';
 
 describe('24 V supply sizing', () => {
   it('adds up the branch currents of the demo cabinet', () => {
@@ -68,5 +68,58 @@ describe('branch protection', () => {
     expect(run(5, 2)).toEqual({ tripped: false, blown: true, plcOn: true });       // selective
     expect(run(5, 4)).toEqual({ tripped: true, blown: false, plcOn: false });      // fuse too big for this supply
     expect(run(10, 4)).toEqual({ tripped: false, blown: true, plcOn: true });
+  });
+});
+
+describe('the distribution bench (constant-current branches, as in the scene)', () => {
+  const run = (supplyAmps: number, fuseAmps: number | null, shorted: boolean) => {
+    const c = new Circuit();
+    const g = c.addDevice(new PowerSupply('G1', { maxAmps: supplyAmps }));
+    c.addDevice(new TerminalBlock('XP', { ways: 6 }));
+    c.addDevice(new TerminalBlock('XM', { ways: 6 }));
+    c.connect('G1.L+', 'XP.1');
+    c.connect('XM.1', 'G1.M');
+    const rows = BRANCHES.map((b, i) => {
+      const fuse = c.addDevice(new Fuse(b.fuse, { ratedAmps: b.id === 'Y' && fuseAmps ? fuseAmps : 1000 }));
+      const load = c.addDevice(new Load(b.id, { amps: b.amps, minVolts: 20.4 }));
+      c.connect(`XP.${i + 2}`, `${b.fuse}.1`);
+      c.connect(`${b.fuse}.2`, `${b.id}.+`);
+      c.connect(`${b.id}.-`, `XM.${i + 2}`);
+      return { id: b.id, fuse, load };
+    });
+    c.solve();
+    const y = rows.find((r) => r.id === 'Y')!;
+    if (shorted) { y.load.constantAmps = null; y.load.ohms = 0.02; c.solve(); }
+    return { tripped: g.tripped, blown: rows.filter((r) => r.fuse.blown).map((r) => r.id), active: rows.filter((r) => r.load.active).length };
+  };
+
+  it('needs a supply above 3 A for all five branches', () => {
+    expect(run(2.5, null, false).tripped).toBe(true);
+    expect(run(5, null, false)).toEqual({ tripped: false, blown: [], active: 5 });
+    expect(run(5, 2, false)).toEqual({ tripped: false, blown: [], active: 5 });
+  });
+
+  it('is selective only with a fuse the supply can blow', () => {
+    expect(run(5, null, true)).toEqual({ tripped: true, blown: [], active: 0 });
+    expect(run(5, 2, true)).toEqual({ tripped: false, blown: ['Y'], active: 4 });
+    expect(run(5, 4, true).tripped).toBe(true);
+    expect(run(10, 4, true)).toEqual({ tripped: false, blown: ['Y'], active: 4 });
+  });
+});
+
+describe('judgement rounds', () => {
+  it('clears everything on the third mistake', () => {
+    const r = new StrikeRound(2);
+    expect(r.answer('a', true)).toBe('right');
+    expect(r.answer('b', false)).toBe('wrong');
+    expect(r.answer('b', false)).toBe('wrong');
+    expect(r.solved.size).toBe(1);
+    expect(r.answer('b', false)).toBe('restart');
+    expect(r.solved.size).toBe(0);
+    expect(r.strikes).toBe(0);
+  });
+
+  it('shuffles without losing items', () => {
+    expect(shuffled([1, 2, 3, 4], () => 0).sort()).toEqual([1, 2, 3, 4]);
   });
 });

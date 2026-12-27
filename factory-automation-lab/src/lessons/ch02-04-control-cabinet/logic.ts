@@ -48,3 +48,34 @@ export function minArea(lengthM: number, amps: number, maxDrop: number): number 
 export function supplyCanBlow(fuseAmps: number, supplyAmps: number, blowFactor = 1.5, limitFactor = 1.05): boolean {
   return fuseAmps * blowFactor < supplyAmps * limitFactor;
 }
+
+/**
+ * A round of judgements with a limited number of mistakes. One mistake too many clears the
+ * round, so a set of right answers cannot be collected by trying everything.
+ */
+export class StrikeRound {
+  readonly solved = new Set<string>();
+  strikes = 0;
+
+  constructor(readonly maxStrikes = 2) {}
+
+  /** Records an answer. `'restart'` means the round was cleared by this mistake. */
+  answer(id: string, right: boolean): 'right' | 'wrong' | 'restart' {
+    if (right) { this.solved.add(id); return 'right'; }
+    this.strikes++;
+    if (this.strikes <= this.maxStrikes) return 'wrong';
+    this.clear();
+    return 'restart';
+  }
+
+  clear(): void { this.solved.clear(); this.strikes = 0; }
+}
+
+export function shuffled<T>(items: readonly T[], random: () => number = Math.random): T[] {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
