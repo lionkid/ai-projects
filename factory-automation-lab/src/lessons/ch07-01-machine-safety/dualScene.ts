@@ -2,7 +2,7 @@ import type { LessonContext } from '@/types';
 import type { Contactor } from '@/sim/electrical';
 import { button, controlPanel, row, simTitle, statusPill, type Scene } from '@/ui';
 import { WiringLab } from '@/ui/wiringLab';
-import { contactorVisual, estopVisual, keepCircuitsApart, messageLine, motorVisual, plcVisual, pressFor, relayVisual, timers } from './kit';
+import { contactorVisual, estopVisual, keepCircuitsApart, labMinWidth, messageLine, motorVisual, plcVisual, pressFor, relayVisual, timers } from './kit';
 import { DUAL, FEEDBACK, FIXED, makeBench, monitoringWorks, redundancyWorks, RESET_DIRECT, type Pair } from './safetyCircuit';
 
 /** Lesson step indexes of this scene. */
@@ -11,7 +11,7 @@ const STEP_WIRE = 2, STEP_MONITOR = 3;
 /** Steps 3–5: dual-channel E-stop, safety relay, two contactors in series, feedback loop. */
 export function dualScene(host: HTMLElement, ctx: LessonContext): Scene {
   simTitle(host, '雙通道急停＋安全繼電器', '原理模型');
-  const lab = new WiringLab(host, { width: 664, height: 470, minWidth: 560, canConnect: keepCircuitsApart });
+  const lab = new WiringLab(host, { width: 664, height: 470, minWidth: labMinWidth(host, 560), canConnect: keepCircuitsApart });
   const b = makeBench();
   const { plc, s0, s3, ks, q1, q2, m1 } = b;
   lab.batch(() => {
@@ -114,7 +114,7 @@ export function dualScene(host: HTMLElement, ctx: LessonContext): Scene {
     else if (ks.fault) say('KS1 鎖定：只有一個通道斷開，兩個通道不一致。檢查 S11–S12 與 S21–S22 的接線，再把急停按下、拉起一次重新測試。', 'warn');
     else if (refused) {
       say(monitored
-        ? `按了復歸，KS1 不接受。${weld} 熔接，它的鏡像接點 21-22 打不回閉合，回授迴路是斷的。故障被發現了：更換 ${weld} 之前，機器無法再啟動。`
+        ? `按了復歸，KS1 不接受。${weld} 熔接，它的鏡像接點 21-22 無法回到閉合，回授迴路是斷的。故障被發現了：更換 ${weld} 之前，機器無法再啟動。`
         : `${weld} 熔接時按復歸，KS1 沒有接通，但回授迴路還沒有完整接好。`, monitored ? 'ok' : 'warn');
     } else if (!noWeld() && m1.running && s0.pressed) say('按了急停，馬達還在轉：電流沒有經過另一個可以斷開的接觸器。檢查主回路是不是兩個接觸器串聯。', 'warn');
     else if (!noWeld() && s0.pressed) say(`${weld} 黏住了，另一個接觸器還是把馬達停下來：這就是冗餘。接著拉起急停，按 S3 復歸，看 KS1 接不接受。`, 'ok');

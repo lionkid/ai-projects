@@ -49,6 +49,12 @@ export function keepCircuitsApart(a: string, b: string): true | string {
   return isPower(a) === isPower(b) || '主回路（馬達電源）和 24 V 控制回路不能接在一起。';
 }
 
+/**
+ * Desktop panels (about 480 px at a 1280 px window) show the whole board, motor included; phones
+ * keep the larger scale and scroll sideways.
+ */
+export const labMinWidth = (host: HTMLElement, phone: number): number => (host.clientWidth > 440 ? 440 : phone);
+
 // ---- drawings (cast once here: LabVisual hands every device over as `Device`)
 
 const draw = <T extends Device>(v: Omit<LabVisual, 'render'> & { render(c: LabDraw, d: T): void }): LabVisual => v as unknown as LabVisual;

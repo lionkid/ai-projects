@@ -2,13 +2,13 @@ import type { LessonContext } from '@/types';
 import { DoModule, EStop, PowerSupply } from '@/sim/electrical';
 import { button, controlPanel, row, simTitle, statusPill, type Scene } from '@/ui';
 import { WiringLab } from '@/ui/wiringLab';
-import { contactorVisual, estopVisual, messageLine, motorVisual, plcVisual, timers } from './kit';
+import { contactorVisual, estopVisual, labMinWidth, messageLine, motorVisual, plcVisual, timers } from './kit';
 import { compactContactor, MotorFeed } from './safetyCircuit';
 
 /** Steps 1–2: one E-stop contact, one contactor. Fixed wiring; the learner operates it and breaks it. */
 export function singleScene(host: HTMLElement, ctx: LessonContext): Scene {
   simTitle(host, '單通道：一個接點、一個接觸器', '會失效的做法');
-  const lab = new WiringLab(host, { width: 620, height: 330, minWidth: 530, editable: false, hint: false });
+  const lab = new WiringLab(host, { width: 620, height: 330, minWidth: labMinWidth(host, 530), editable: false, hint: false });
   lab.add(new PowerSupply('G1'), { x: 214, y: 8, title: 'G1 電源供應器', side: 'left' });
   const plc = lab.add(new DoModule('PLC1', { channels: 1 }), { x: 60, y: 8, title: 'PLC1 輸出', subtitle: '一般 PLC', visual: plcVisual });
   const s0 = lab.add(new EStop('S0'), { x: 8, y: 156, title: 'S0 急停', subtitle: '只用一個接點', visual: estopVisual });
