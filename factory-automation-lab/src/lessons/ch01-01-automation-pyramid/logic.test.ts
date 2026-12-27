@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEVICE_CARDS, DEVICES, HUNT, Hunt, LEVEL_IDS, LEVELS, LINKS, ORDER_SIZES, OrderTrace, ROUTES, TIME_CARDS,
-  acceptedLevels, frameLabel, hoursMinutes, levelOf, messageText, runOrder, thousands,
+  DECIDERS, DEVICE_CARDS, DEVICES, HUNT, Hunt, LEVEL_IDS, LEVELS, LINKS, ORDER_SIZES, OrderTrace, ROUTES, TIME_CARDS,
+  acceptedLevels, frameLabel, hitsBottle, hoursMinutes, levelOf, messageText, runOrder, thousands, travelMm,
 } from './logic';
 
 describe('levels and plant data', () => {
@@ -203,5 +203,18 @@ describe('routes and wording', () => {
     expect(text[8].body).toContain('如期完工');
     const big = runOrder(24000);
     expect(messageText(big.flow.messages[8], big).body).toContain(`還缺 ${thousands(big.flow.report.shortfall)} 支`);
+  });
+});
+
+describe('where may the decision live?', () => {
+  it('a bottle at 0.3 m/s moves 3 mm in 10 ms and 300 mm in 1 s', () => {
+    expect(travelMm(0.3, 10)).toBeCloseTo(3);
+    expect(travelMm(0.3, 1000)).toBeCloseTo(300);
+  });
+
+  it('only the PLC is fast enough over the whole speed range of the slider (0.1 to 1 m/s)', () => {
+    for (const v of [0.1, 0.3, 1]) {
+      expect(DECIDERS.filter((d) => hitsBottle(v, d.delayMs)).map((d) => d.id), `${v} m/s`).toEqual(['plc']);
+    }
   });
 });

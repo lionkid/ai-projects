@@ -88,7 +88,7 @@ export function buildPlant(host: HTMLElement, o: PlantOptions): Plant {
     g.setAttribute('aria-label', `${level.name}，時間尺度：${level.time}`);
     g.setAttribute('aria-pressed', 'false');
     bands.set(level.id, g);
-    const mark = svgEl('g', { transform: `translate(${WIDTH - 24} ${b.y + 13})` });
+    const mark = svgEl('g', { transform: `translate(${WIDTH - 24} ${b.y + 10})` });
     marks.set(level.id, mark);
     markLayer.appendChild(mark);
   }

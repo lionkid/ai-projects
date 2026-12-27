@@ -59,9 +59,17 @@
 .l11-result.ok { background: var(--ok-soft); color: var(--ok); }
 .l11-result.bad { background: var(--warn-soft); color: var(--warn); }
 
-/* ---- step 7: two ways up ---- */
-.l11-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.4rem; margin: 0.4rem 0; }
-.l11-path { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); padding: 0.35rem 0.55rem 0.45rem; font-size: 0.8rem; line-height: 1.45; }
-.l11-path b { display: block; font-size: 0.84rem; }
-.l11-path .big { font-family: var(--mono); font-size: 1rem; font-weight: 700; }
-.l11-path.is-live { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+/* ---- order controls ---- */
+.l11-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin-bottom: 0.5rem; }
+
+/* ---- step 7: where may the decision live? ---- */
+.l11-beyond { max-width: 500px; margin: 0 auto; }
+.l11-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 0.4rem; margin: 0.5rem 0; }
+.l11-path { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); color: var(--fg); padding: 0.4rem 0.55rem 0.5rem; font: inherit; font-size: 0.78rem; line-height: 1.45; text-align: left; cursor: pointer; }
+.l11-path b, .l11-path span { display: block; }
+.l11-path b { font-size: 0.84rem; }
+.l11-path span { color: var(--fg-muted); }
+.l11-path:hover { border-color: var(--accent); }
+.l11-path[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.l11-belt { display: block; width: 100%; height: auto; margin: 0.3rem 0; }
+.l11-belt text { font-size: 11px; fill: var(--fg-muted); }

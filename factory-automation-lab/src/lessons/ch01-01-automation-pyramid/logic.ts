@@ -4,7 +4,8 @@
  *  - the five levels of the pyramid and the devices of the demo bottling line,
  *  - the "find the level" questions of the map scene,
  *  - one production order run on the line simulator and traced through the levels,
- *  - the cards of the two sorting exercises.
+ *  - the cards of the two sorting exercises,
+ *  - how far a bottle travels while a decision is on its way (PLC, SCADA or cloud).
  */
 import { ProductionLine, simulateOrderFlow } from '@/sim/production';
 import type { OrderFlow, OrderFlowMessage, ProductionOrder } from '@/sim/production';
@@ -57,7 +58,7 @@ export const LEVELS: readonly Level[] = [
     id: 'l1', n: 1, name: 'L1 控制層', time: '毫秒',
     who: 'PLC、遠端 I/O、變頻器',
     job: '依照程式即時決定每一個輸出：瓶子到位就開閥，數量到了就停線。',
-    speed: '毫秒。PLC 每個掃描週期（典型為數毫秒到數十毫秒）重新決定一次，而且每次花的時間要固定。',
+    speed: '毫秒。PLC 每個掃描週期（典型為數毫秒到數十毫秒）重新決定一次，而且每次都要在可預期的時間內完成。',
     talk: '現場匯流排（例如 RS-485 上的 Modbus RTU）與即時乙太網路（PROFINET、EtherNet/IP、EtherCAT）。',
     brief: '每幾毫秒依程式決定一次輸出',
   },
@@ -211,7 +212,7 @@ export const HUNT: readonly HuntQuestion[] = [
   { text: '哪一層把「瓶子到了」「水位多高」這些物理現象變成電訊號？', answer: 'l0', why: '感測器在 L0，直接接觸製程。' },
   { text: '操作員在哪一層看整條線的畫面、處理警報、下達指令？', answer: 'l2', why: 'HMI 與 SCADA 在 L2：這一層是給人用的。' },
   { text: '哪一層決定這個月要生產什麼、買多少料、算成本？', answer: 'l4', why: 'ERP 在 L4，管的是整個企業的計畫。' },
-  { text: '哪一層每幾毫秒就要重新決定一次閥門與馬達該不該動？', answer: 'l1', why: 'PLC 在 L1：只有這一層夠快、時間也固定。' },
+  { text: '哪一層每幾毫秒就要重新決定一次閥門與馬達該不該動？', answer: 'l1', why: 'PLC 在 L1：只有這一層夠快，反應時間也可預期。' },
 ];
 
 /** The five questions, answered one after another; a wrong answer leaves the question open. */
@@ -264,7 +265,7 @@ export const DEVICE_CARDS: readonly LevelCard[] = [
 export const TIME_CARDS: readonly LevelCard[] = [
   { id: 't-1s', label: '約 1 s', sublabel: '畫面上的數字與警報更新', answer: 'l2', explain: '約 1 秒是「給人看」的速度：HMI 與 SCADA 的畫面，屬於 L2。' },
   { id: 't-month', label: '日～月', sublabel: '接單、備料、算成本', answer: 'l4', explain: '以日到月計的是企業的計畫：訂單、物料、成本，屬於 L4 的 ERP。' },
-  { id: 't-10ms', label: '< 10 ms', sublabel: '瓶子到位就關充填閥', answer: 'l1', explain: '感測器與閥雖然在 L0，但「看到瓶子就關閥」這個決定是 L1 的 PLC 每個掃描週期做的。' },
+  { id: 't-10ms', label: '< 10 ms', sublabel: '瓶子到位就開充填閥', answer: 'l1', explain: '感測器與閥雖然在 L0，但「看到瓶子就開閥」這個決定是 L1 的 PLC 每個掃描週期做的。' },
   { id: 't-shift', label: '班次（8 小時）', sublabel: '結算這一班的產量與 OEE', answer: 'l3', explain: '以班次為單位結算產量、良率與 OEE，是 L3 的 MES 在做的事。' },
   { id: 't-cont', label: '連續', sublabel: '水位隨時反映在 4–20 mA 電流上', answer: 'l0', explain: '物理訊號沒有週期，一直都在線上：這是 L0 的感測器。' },
   { id: 't-min', label: '分鐘', sublabel: '派下一張工單、換配方', answer: 'l3', explain: '派工與換工單以分鐘計，是 L3 的 MES 的工作；L2 只負責把配方的設定值送進 PLC。' },
@@ -459,4 +460,36 @@ export function messageText(m: OrderFlowMessage, run: OrderRun): MessageText {
 /** Text on the frame that travels along the cables for message `step`. */
 export function frameLabel(step: number): string {
   return ['訂單', '排程', '工單', '配方', '輸出', '輸入', '計數', '產量', '報工'][step - 1] ?? '';
+}
+
+// ---------------------------------------------------------------- beyond the pyramid: where may the decision live?
+
+export type DeciderId = 'plc' | 'scada' | 'cloud';
+
+export interface Decider {
+  id: DeciderId;
+  name: string;
+  /** Delay between "bottle seen" and "valve told to open", an assumed typical value. */
+  delayMs: number;
+  why: string;
+  /** Links of the small diagram from the PLC to the decider; the answer comes back the same way. */
+  up: RouteLeg[];
+}
+
+export const DECIDERS: readonly Decider[] = [
+  { id: 'plc', name: 'PLC1（L1）', delayMs: 10, why: '一個掃描週期', up: [] },
+  { id: 'scada', name: 'SCADA1（L2）', delayMs: 1000, why: '每 1 秒輪詢一次', up: [{ link: 'plc-scada', from: 'plc1' }] },
+  { id: 'cloud', name: '雲端', delayMs: 200, why: '網際網路來回，時快時慢', up: [{ link: 'plc-edge', from: 'plc1' }, { link: 'edge-cloud', from: 'edge1' }] },
+];
+
+/** Position error the filling nozzle tolerates in this thought experiment. */
+export const TOLERANCE_MM = 10;
+
+/** Distance a bottle travels on the conveyor during a delay. */
+export function travelMm(speedMps: number, delayMs: number): number {
+  return speedMps * delayMs;
+}
+
+export function hitsBottle(speedMps: number, delayMs: number): boolean {
+  return travelMm(speedMps, delayMs) <= TOLERANCE_MM + 1e-9;
 }
