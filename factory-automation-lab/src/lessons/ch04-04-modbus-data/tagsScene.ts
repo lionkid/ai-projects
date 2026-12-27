@@ -5,7 +5,7 @@ import {
 } from '@/ui';
 import {
   ORDER_OPTIONS, SCALE_OPTIONS, TYPE_OPTIONS, courseWording, createPlant, decodeWith, diagnose, emptyDraft, formatNumber,
-  is32, parseAddress, readRegisters, resolveTag, type NumType, type TagDraft,
+  is32, parseAddress, parseUnit, readRegisters, resolveTag, signednessDiffers, type NumType, type TagDraft,
 } from './logic';
 import './lesson.css';
 
@@ -27,7 +27,7 @@ const DIAGNOSIS = {
   sign: '面板是負的、讀值卻是正的：檢查有號／無號。',
   scale: '數字對、小數點不對：檢查比例。',
   'type-order': '值很離譜：檢查型別與字組順序；如果都確認過，再看位址。',
-  'other-point': '值看起來合理，卻不是這個點：可能讀到別的量，檢查站號、資料表與位址。',
+  'other-point': '值看起來合理，卻不是這個點：可能讀到別的量，檢查站號、資料表與位址，也確認型別的位元數。',
 };
 
 /** Steps 5–7: a SCADA tag table polled over the bus and compared with the device panels. */
@@ -61,7 +61,8 @@ export function tagsScene(host: HTMLElement, ctx: LessonContext): Scene {
   const formName = el('span', { class: 'l0404-explain' });
   const edit = (patch: Partial<TagDraft>): void => { Object.assign(current.draft, patch); current.streak = 0; pollRow(current); paintForm(); };
   const addrCheck = (v: string): string | null => (v === '' || parseAddress(v) !== null ? null : '0–65535，或 0x…');
-  const unitF = textField(form.body, { label: '站號', value: '', mono: true, width: '7ch', validate: addrCheck, onInput: (v) => edit({ unit: v }) });
+  const unitCheck = (v: string): string | null => (v === '' || parseUnit(v) !== null ? null : '1–247');
+  const unitF = textField(form.body, { label: '站號', value: '', mono: true, width: '7ch', validate: unitCheck, onInput: (v) => edit({ unit: v }) });
   const fcF = selectField<TagDraft['fc']>(form.body, {
     label: '資料表', value: '', onChange: (v) => edit({ fc: v }),
     options: [ASK, { value: '3', label: '保持（FC 03）' }, { value: '4', label: '輸入（FC 04）' }],
@@ -104,7 +105,8 @@ export function tagsScene(host: HTMLElement, ctx: LessonContext): Scene {
       r.streak = 0;
       r.valueEl.textContent = '—';
       r.pill.set('未設定', 'muted');
-      r.message = '把所有欄位填完，SCADA1 就會開始讀取。';
+      r.message = r.draft.unit !== '' && parseUnit(r.draft.unit) === null
+        ? '站號要在 1–247 之間。' : '把所有欄位填完，SCADA1 就會開始讀取。';
       return;
     }
     const { tx, values } = readRegisters(bus, tag.unit, tag.fc, tag.address, registerCount(tag.type));
@@ -117,7 +119,15 @@ export function tagsScene(host: HTMLElement, ctx: LessonContext): Scene {
       r.message = tx.status === 'timeout' ? '沒有設備回應：檢查站號。' : `${courseWording(st.title)}：檢查資料表與位址（參考編號要換算成 0 起算的位址）。`;
       return;
     }
-    const verdict = diagnose(value, truth);
+    // Half of the last digit on the panel: what the learner sees as equal is equal.
+    const verdict = diagnose(value, truth, 0.5 * 10 ** -r.digits);
+    if (verdict === 'match' && signednessDiffers(tag.type, r.doc.type)) {
+      r.streak = 0;
+      r.valueEl.textContent = `${formatNumber(value, r.digits)} ${r.unit}`;
+      r.pill.set('只是碰巧一致', 'warn');
+      r.message = '現在的值剛好一樣，但有號／無號和手冊不同：遇到負數或很大的值就會讀錯。';
+      return;
+    }
     r.streak = verdict === 'match' ? r.streak + 1 : 0;
     r.valueEl.textContent = `${formatNumber(value, r.digits)} ${r.unit}`;
     r.pill.set(verdict === 'match' ? '與面板一致' : '與面板不符', verdict === 'match' ? 'ok' : 'warn');
@@ -170,9 +180,17 @@ export function tagsScene(host: HTMLElement, ctx: LessonContext): Scene {
       }));
     },
     onStep(i) {
-      if (i !== BUILD_STEP || !example) return;
-      example = false;
-      for (const r of rows) r.draft = emptyDraft();
+      if (i > BUILD_STEP) {
+        // Step 5 was skipped: steps 6 and 7 need a finished table to work with.
+        const untouched = !timers.length && rows.every((r) => Object.values(r.draft).every((v) => v === ''));
+        if (example || !untouched) return;
+        example = true;
+        for (const r of rows) r.draft = { ...r.solution };
+      } else {
+        if (!example) return;
+        example = false;
+        for (const r of rows) r.draft = emptyDraft();
+      }
       pollAll();
       loadForm();
     },

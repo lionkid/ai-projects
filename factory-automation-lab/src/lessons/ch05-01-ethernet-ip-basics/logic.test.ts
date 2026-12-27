@@ -267,6 +267,10 @@ describe('addresses', () => {
     expect(subnetInfo('192.168.10.22', 24)!.verdict).toEqual({ status: 'free' });
     expect(subnetInfo('192.168.10.0', 24)!.verdict).toEqual({ status: 'network' });
     expect(subnetInfo('192.168.10.255', 24)!.verdict).toEqual({ status: 'broadcast' });
+    // A narrower mask has its own network and broadcast addresses.
+    expect(subnetInfo('192.168.10.127', 24)!.verdict).toEqual({ status: 'free' });
+    expect(subnetInfo('192.168.10.127', 25)!.verdict).toEqual({ status: 'broadcast' });
+    expect(subnetInfo('192.168.10.128', 25)!.verdict).toEqual({ status: 'network' });
     expect(subnetInfo('192.168.20.51', 24)!.verdict).toEqual({ status: 'outside' });
   });
 });

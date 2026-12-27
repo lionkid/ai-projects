@@ -67,7 +67,7 @@ export interface Plant {
 
 export function buildPlant(host: HTMLElement, o: PlantOptions): Plant {
   const diagram = new NetDiagram(host, {
-    width: WIDTH, height: HEIGHT, maxScale: 1.1, ariaLabel: o.ariaLabel,
+    width: WIDTH, height: HEIGHT, minScale: 0.72, maxScale: 1.1, ariaLabel: o.ariaLabel,
     onSelectNode: (id) => { pickBand(deviceOf(id)?.level ?? null); o.onDevice(id); },
     onSelectLink: (id) => { pickBand(null); o.onLink?.(id); },
   });

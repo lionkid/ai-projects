@@ -6,7 +6,7 @@ import type { UartConfig } from '@/sim/serial';
 import {
   ModbusDataStore, ModbusSlave, PowerMeter, RtuBus, TemperatureController, VFD_CONTROL, VFD_STATUS,
   VariableFrequencyDrive, applyScale, buildRequest, decodeRegisters, registerCount,
-  type RegisterType, type RtuTransaction, type WordOrder,
+  type RegisterDoc, type RegisterType, type RtuTransaction, type WordOrder,
 } from '@/sim/modbus';
 import { createRng } from '@/sim/util';
 
@@ -133,14 +133,25 @@ export function sameValue(a: number | null, b: number): boolean {
 
 export type Diagnosis = 'match' | 'sign' | 'scale' | 'type-order' | 'other-point';
 
-/** What the size of an error says about its cause; the rules of thumb of step 6. */
-export function diagnose(value: number, truth: number): Diagnosis {
-  if (sameValue(value, truth)) return 'match';
+/**
+ * What the size of an error says about its cause; the rules of thumb of step 6.
+ * `tolerance`: absolute difference that still counts as equal, e.g. half the last digit of a display.
+ */
+export function diagnose(value: number, truth: number, tolerance = 0): Diagnosis {
+  if (sameValue(value, truth) || Math.abs(value - truth) <= tolerance) return 'match';
   if (!Number.isFinite(value) || value === 0) return 'type-order';
   if (truth < 0 && value > 0) return 'sign';
   const exp = Math.log10(Math.abs(value / truth));
-  if (value / truth > 0 && Math.abs(exp) < 3.5 && Math.abs(exp - Math.round(exp)) < 1e-3) return 'scale';
+  if (value / truth > 0 && Math.round(exp) !== 0 && Math.abs(exp) < 3.5 && Math.abs(exp - Math.round(exp)) < 1e-3) return 'scale';
   return Math.abs(exp) > 2.5 ? 'type-order' : 'other-point';
+}
+
+/**
+ * Integer types of the same width that differ only in sign: they agree on small positive values
+ * and go wrong below zero (or in the upper half of the range).
+ */
+export function signednessDiffers(a: NumType, b: RegisterDoc['type']): boolean {
+  return a !== b && a.replace(/^u/, '') === b.replace(/^u/, '');
 }
 
 // ------------------------------------------------------------------ tags
@@ -153,6 +164,12 @@ export function parseAddress(text: string): number | null {
   return n <= 0xffff ? n : null;
 }
 
+/** Unit id as typed; null unless it is a valid server address (1–247). */
+export function parseUnit(text: string): number | null {
+  const n = parseAddress(text);
+  return n !== null && n >= 1 && n <= 247 ? n : null;
+}
+
 /** The tag form as typed; empty strings are fields the learner has not filled in yet. */
 export interface TagDraft { unit: string; fc: '' | '3' | '4'; address: string; type: '' | NumType; order: '' | WordOrder; scale: string }
 export const emptyDraft = (): TagDraft => ({ unit: '', fc: '', address: '', type: '', order: '', scale: '' });
@@ -161,9 +178,9 @@ export interface Tag extends Decode { unit: number; fc: 3 | 4; address: number }
 
 /** A complete tag, or null while something is missing. The word order only matters for 32-bit types. */
 export function resolveTag(d: TagDraft): Tag | null {
-  const unit = parseAddress(d.unit);
+  const unit = parseUnit(d.unit);
   const address = parseAddress(d.address);
-  if (unit === null || unit < 1 || unit > 247 || address === null || !d.fc || !d.type || !d.scale) return null;
+  if (unit === null || address === null || !d.fc || !d.type || !d.scale) return null;
   if (is32(d.type) && !d.order) return null;
   return { unit, address, fc: Number(d.fc) as 3 | 4, type: d.type, order: d.order || 'ABCD', scale: Number(d.scale) };
 }

@@ -43,3 +43,6 @@
 .l0503-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 0.5rem 0.8rem; }
 .l0503-budget { font-size: 0.82rem; font-variant-numeric: tabular-nums; }
 .l0503-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0.45rem 0; }
+
+/* ---- Modbus TCP client form: columns wide enough for a full IP address ---- */
+.fa-config-body.compact.l0503-tool { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }

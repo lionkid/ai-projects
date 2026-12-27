@@ -3,7 +3,7 @@ import { button, configPanel, dataTable, el, note, numberField, simTitle, status
 import { SequenceDiagram } from '@/ui/sequenceDiagram';
 import { TimingDiagram, type TimingPoint } from '@/ui/timing';
 import {
-  ADDR, GATEWAY_READY, ModbusPlant, POLL_ITEMS, STATIONS, gatewayWorstCaseMs, isGatewayTargetFailure, simulatePolling,
+  ADDR, GATEWAY_READY, ModbusPlant, POLL_ITEMS, STATIONS, gatewayWorstCaseMs, isGatewayTargetFailure, simulatePolling, timeoutFit,
   type PollSegment, type PollVerdict, type StationId, type StationPollStats,
 } from './logic';
 import './lesson.css';
@@ -103,9 +103,9 @@ export function gwTimeoutScene(host: HTMLElement, ctx: LessonContext): Scene {
   }
   function paintBudget(): void {
     const worst = gatewayWorstCaseMs({ timeoutMs: gwTimeout.value, retries: retries.value });
-    const fits = scada.value > worst;
-    budget.textContent = `閘道器最久花 ${gwTimeout.value} ×（1 + ${retries.value}）= ${worst} ms；SCADA1 願意等 ${scada.value} ms`;
-    panel.setStatus(fits ? 'SCADA1 等得比較久' : 'SCADA1 會先放棄', fits ? 'ok' : 'warn');
+    const fit = timeoutFit(scada.value, { timeoutMs: gwTimeout.value, retries: retries.value });
+    budget.textContent = `閘道器最久花 ${gwTimeout.value} ×（1 + ${retries.value}）= ${worst} ms，外加訊框時間；SCADA1 願意等 ${scada.value} ms`;
+    panel.setStatus(fit === 'ok' ? 'SCADA1 等得比較久' : fit === 'tight' ? '餘裕太少' : 'SCADA1 會先放棄', fit === 'ok' ? 'ok' : 'warn');
   }
   function paintPower(): void { powerPill.set(power.value ? 'VFD1 在線' : 'VFD1 斷電，不會回應', power.value ? 'ok' : 'danger'); }
   /** A polling result only describes the settings it was made with. */

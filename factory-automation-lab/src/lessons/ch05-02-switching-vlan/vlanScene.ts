@@ -15,7 +15,7 @@ export function vlanScene(host: HTMLElement, ctx: LessonContext): Scene {
   const sw = lab.switches.sw1;
 
   simTitle(host, '一台交換器，兩個網路', 'VLAN');
-  const diagram = new NetDiagram(host, { width: 452, height: 214, ariaLabel: 'PLC1、HMI1 與兩台攝影機接在同一台 SW1 上' });
+  const diagram = new NetDiagram(host, { width: 452, height: 214, minScale: 0.7, ariaLabel: 'PLC1、HMI1 與兩台攝影機接在同一台 SW1 上' });
   diagram.addNode({ id: 'sw1', kind: 'switch', label: 'SW1', x: 226, y: 52, ports: 8 });
   IDS.forEach((id, i) => diagram.addNode({ id, kind: id === 'plc1' ? 'plc' : id === 'hmi1' ? 'hmi' : 'camera', label: lab.hosts[id].name, sublabel: lab.hosts[id].ip, x: 52 + i * 106, y: 150, size: 44 }));
   for (const c of lab.cables) diagram.addLink(c);

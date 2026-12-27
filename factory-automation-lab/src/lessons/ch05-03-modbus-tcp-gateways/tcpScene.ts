@@ -24,7 +24,7 @@ export function tcpScene(host: HTMLElement, ctx: LessonContext): Scene {
   let achieved = false;
 
   simTitle(host, 'SCADA1 直接讀 PLC1', 'Modbus TCP · TCP 埠 502');
-  const diagram = new NetDiagram(host, { width: 440, height: 204, ariaLabel: '控制網路：SCADA1、PLC1、HMI1 接在 SW1 上' });
+  const diagram = new NetDiagram(host, { width: 440, height: 204, minScale: 0.7, ariaLabel: '控制網路：SCADA1、PLC1、HMI1 接在 SW1 上' });
   diagram
     .addNode({ id: 'sw1', kind: 'switch', label: 'SW1', x: 220, y: 44, ports: 5 })
     .addNode({ id: 'scada1', kind: 'server', label: 'SCADA1', sublabel: ADDR.scada, x: 70, y: 138, size: 42 })

@@ -18,7 +18,7 @@ export function beyondScene(host: HTMLElement, _ctx: LessonContext): Scene {
   const root = el('div', { class: 'l11-beyond' });
   host.appendChild(root);
 
-  const diagram = new NetDiagram(root, { width: 440, height: 214, maxScale: 1.1, ariaLabel: '逐層往上與經由邊緣閘道器直達雲端的兩條路' });
+  const diagram = new NetDiagram(root, { width: 440, height: 214, minScale: 0.72, maxScale: 1.1, ariaLabel: '逐層往上與經由邊緣閘道器直達雲端的兩條路' });
   diagram
     .addZone({ id: 'stairs', label: '金字塔：一層一層往上', x: 4, y: 4, w: 210, h: 206, tone: 'muted' })
     .addZone({ id: 'skip', label: '跳層：只送資料', x: 226, y: 4, w: 210, h: 130, tone: 'accent' })
@@ -58,9 +58,9 @@ export function beyondScene(host: HTMLElement, _ctx: LessonContext): Scene {
     cards.appendChild(b);
   }
   slider(controlPanel(root, { compact: true }), {
-    label: '輸送帶速度', min: 0.1, max: 1, step: 0.1, value: speed, unit: 'm/s', onInput: (v) => { speed = v; paint(); },
+    label: '輸送帶速度', min: 0.05, max: 1, step: 0.05, value: speed, unit: 'm/s', onInput: (v) => { speed = v; paint(); },
   });
-  note(root, `延遲是假設的典型值；這裡設定瓶口偏離超過 ${TOLERANCE_MM} mm 就會灌到外面。`);
+  note(root, `延遲是假設的典型值，SCADA 以最壞情況（剛好錯過一次輪詢）計算；這裡設定瓶口偏離超過 ${TOLERANCE_MM} mm 就會灌到外面。`);
 
   async function play(legs: readonly RouteLeg[], label: string): Promise<boolean> {
     const mine = ++generation;
@@ -100,9 +100,11 @@ export function beyondScene(host: HTMLElement, _ctx: LessonContext): Scene {
     const ok = hitsBottle(speed, d.delayMs);
     drawBelt(mm, ok);
     result.className = `l11-result ${ok ? 'ok' : 'bad'}`;
-    result.textContent = ok
+    // At crawling speed even the cloud is in time, so its other weakness is always mentioned.
+    result.textContent = (ok
       ? `由 ${d.name} 決定：開閥時瓶子只走了 ${fmt(mm, 0)} mm，水灌進瓶子裡。`
-      : `由 ${d.name} 決定：命令回來時瓶子已走了 ${fmt(mm, 0)} mm，水灌到外面。${d.id === 'cloud' ? '而且斷網時，閥就再也不會開。' : ''}`;
+      : `由 ${d.name} 決定：命令回來時瓶子已走了 ${fmt(mm, 0)} mm，水灌到外面。`)
+      + (d.id !== 'cloud' ? '' : ok ? '但延遲稍微變長就會失準，斷網時閥更不會動作。' : '而且斷網時，閥就不會再動作。');
   }
 
   function drawBelt(mm: number, ok: boolean): void {
@@ -119,7 +121,8 @@ export function beyondScene(host: HTMLElement, _ctx: LessonContext): Scene {
       svgEl('rect', { x: 4, y: 78, width: BELT_W - 8, height: 7, rx: 3.5, fill: 'var(--border)' }),
       svgEl('path', { d: `M${NOZZLE_X - 7} 4h14v10l-4 6h-6l-4 -6z`, fill: 'var(--fg-muted)' }),
       svgEl('line', { x1: NOZZLE_X, y1: 22, x2: NOZZLE_X, y2: 76, stroke: 'var(--accent)', 'stroke-width': 3, 'stroke-dasharray': '5 4' }),
-      svgEl('path', { d: `M${x - 5} 34h10v8q7 3 7 10v25h-24v-25q0 -7 7 -10z`, fill: 'var(--bg-elev)', 'fill-opacity': 0.7, stroke: tone, 'stroke-width': 2 }),
+      // The mouth is ±11 mm wide, so that a jet within the tolerance is also drawn inside the bottle.
+      svgEl('path', { d: `M${x - 11} 34h22v8q5 3 5 10v25h-32v-25q0 -7 5 -10z`, fill: 'var(--bg-elev)', 'fill-opacity': 0.7, stroke: tone, 'stroke-width': 2 }),
       text(NOZZLE_X + 14, 15, '充填嘴'),
     );
     if (mm > MAX_MM) belt.append(text(x + 18, 60, '→ 更遠'));

@@ -212,9 +212,10 @@ describe('where may the decision live?', () => {
     expect(travelMm(0.3, 1000)).toBeCloseTo(300);
   });
 
-  it('only the PLC is fast enough over the whole speed range of the slider (0.1 to 1 m/s)', () => {
+  it('only the PLC is fast enough at useful speeds; the cloud just makes it at the slowest slider position', () => {
     for (const v of [0.1, 0.3, 1]) {
       expect(DECIDERS.filter((d) => hitsBottle(v, d.delayMs)).map((d) => d.id), `${v} m/s`).toEqual(['plc']);
     }
+    expect(DECIDERS.filter((d) => hitsBottle(0.05, d.delayMs)).map((d) => d.id)).toEqual(['plc', 'cloud']);
   });
 });

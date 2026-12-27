@@ -402,8 +402,8 @@ export function subnetInfo(ip: string, prefix: number): SubnetInfo | null {
   if (!range || mask === null) return null;
   let verdict: PlanVerdict;
   if (networkOf(ip, PLAN.prefix) !== PLAN.network) verdict = { status: 'outside' };
-  else if (ip === PLAN.network) verdict = { status: 'network' };
-  else if (ip === broadcastOf(PLAN.network, PLAN.prefix)) verdict = { status: 'broadcast' };
+  else if (ip === PLAN.network || ip === range.network) verdict = { status: 'network' };
+  else if (ip === broadcastOf(PLAN.network, PLAN.prefix) || ip === range.broadcast) verdict = { status: 'broadcast' };
   else {
     const owner = ADDRESS_TABLE.find((e) => e.ip === ip);
     verdict = owner ? { status: 'used', owner: owner.name } : { status: 'free' };

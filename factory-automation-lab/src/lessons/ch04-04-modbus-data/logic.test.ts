@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findDoc, readDocValue } from '@/sim/modbus';
 import {
-  INT_POINTS, arrangeBytes, createPlant, decodeWith, diagnose, emptyDraft, formatNumber, parseAddress, readRegisters,
+  INT_POINTS, arrangeBytes, createPlant, decodeWith, diagnose, emptyDraft, formatNumber, parseAddress, parseUnit, signednessDiffers, readRegisters,
   resolveTag, runDrive, sameValue, statusFacts,
 } from './logic';
 
@@ -49,6 +49,16 @@ describe('decoding', () => {
     expect(diagnose(NaN, 220)).toBe('type-order');
     expect(diagnose(60, 47.3)).toBe('other-point');
   });
+  it('accepts what the panel shows as equal, and never calls an equal size a scale error', () => {
+    expect(diagnose(220.5, 220.506, 0.05)).toBe('match');
+    expect(diagnose(220.6, 220.506, 0.05)).toBe('other-point');
+  });
+  it('tells types apart that agree only by luck', () => {
+    expect(signednessDiffers('uint16', 'int16')).toBe(true);
+    expect(signednessDiffers('int32', 'uint32')).toBe(true);
+    expect(signednessDiffers('int16', 'int16')).toBe(false);
+    expect(signednessDiffers('uint16', 'float32')).toBe(false);
+  });
 });
 
 describe('tags', () => {
@@ -61,6 +71,9 @@ describe('tags', () => {
     expect(parseAddress('')).toBeNull();
     expect(parseAddress('-1')).toBeNull();
     expect(parseAddress('70000')).toBeNull();
+    expect(parseUnit('247')).toBe(247);
+    expect(parseUnit('0')).toBeNull();
+    expect(parseUnit('300')).toBeNull();
   });
   it('correct tags follow the devices; the set point never looks like PV', () => {
     const { bus, pm, tc, tick } = createPlant();

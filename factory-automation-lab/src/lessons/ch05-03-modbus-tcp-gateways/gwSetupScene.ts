@@ -18,7 +18,7 @@ export function gwSetupScene(host: HTMLElement, ctx: LessonContext): Scene {
   let scanOk = false;
 
   simTitle(host, '安裝閘道器 GW1', '出廠狀態，網路線還沒插');
-  const diagram = new NetDiagram(host, { width: 440, height: 290, ariaLabel: 'SW1 接 SCADA1 與 PLC1；GW1 後方的 RS-485 匯流排接 TC1、PM1、VFD1' });
+  const diagram = new NetDiagram(host, { width: 440, height: 290, minScale: 0.7, ariaLabel: 'SW1 接 SCADA1 與 PLC1；GW1 後方的 RS-485 匯流排接 TC1、PM1、VFD1' });
   diagram
     .addNode({ id: 'sw1', kind: 'switch', label: 'SW1', x: 210, y: 36, ports: 5 })
     .addNode({ id: 'scada1', kind: 'server', label: 'SCADA1', sublabel: ADDR.scada, x: 66, y: 116, size: 38 })

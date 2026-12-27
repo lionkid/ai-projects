@@ -17,7 +17,7 @@ export function mirrorScene(host: HTMLElement, ctx: LessonContext): Scene {
   const sw = lab.switches.sw1;
 
   simTitle(host, 'ENG1 想看 SCADA1 和 PLC1 在說什麼', '埠鏡像');
-  const diagram = new NetDiagram(host, { width: 452, height: 210, ariaLabel: 'SCADA1、PLC1、HMI1 與擷取封包的 ENG1 接在 SW1 上' });
+  const diagram = new NetDiagram(host, { width: 452, height: 210, minScale: 0.7, ariaLabel: 'SCADA1、PLC1、HMI1 與擷取封包的 ENG1 接在 SW1 上' });
   diagram.addNode({ id: 'sw1', kind: 'switch', label: 'SW1', x: 226, y: 52, ports: 8 });
   IDS.forEach((id, i) => diagram.addNode({ id, kind: KINDS[id as keyof typeof KINDS], label: hosts[id].name, sublabel: hosts[id].ip, x: 52 + i * 106, y: 146, size: 44 }));
   for (const c of lab.cables) diagram.addLink(c);
@@ -51,7 +51,7 @@ export function mirrorScene(host: HTMLElement, ctx: LessonContext): Scene {
     ],
   });
   const log = logConsole(right, { title: '每一跳的紀錄', height: 170 });
-  note(host, 'ENG1 一直在擷取「送到它網卡上」的所有訊框。擷取視窗在每次讀取前清空，只顯示最近一次。');
+  note(host, 'ENG1 一直在擷取「送到它網卡上」的所有訊框。擷取視窗在每次讀取前清空，只顯示最近一次。為了好讀，模擬省略了 TCP 的 ACK 與結束連線的封包，實際擷取會看到更多筆。');
 
   const player = new Player(lab, diagram, log);
   let transaction = 0;

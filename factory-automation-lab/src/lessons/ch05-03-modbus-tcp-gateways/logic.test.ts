@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildRequest, buildRtuFrame, parseTcpFrame, readDocValue, findDoc } from '@/sim/modbus';
 import {
   ADDR, BOTTLE_COUNT_ADDRESS, GATEWAY_FACTORY, GATEWAY_READY, ModbusPlant, RTU_ONLY_FIELDS, TCP_ONLY_FIELDS, UPDATE_LIMIT_MS,
-  compareFrames, decodePoints, gatewayWorstCaseMs, isGatewayTargetFailure, judgeMarks, partialPoints, readsBottleCount, simulatePolling,
+  compareFrames, decodePoints, gatewayWorstCaseMs, isGatewayTargetFailure, judgeMarks, partialPoints, readsBottleCount, simulatePolling, timeoutFit,
   voltageViaGateway,
 } from './logic';
 
@@ -248,5 +248,20 @@ describe('frame comparison', () => {
     expect(all.done).toBe(false);
     expect(all.wrongTcp).toEqual(['unitId', 'function', 'startAddress', 'quantity']);
     expect(all.wrongRtu).toEqual(['address', 'function', 'startAddress', 'quantity']);
+  });
+});
+
+describe('timeoutFit', () => {
+  it('only says "ok" when exception 0B really arrives before SCADA gives up', () => {
+    for (const timeoutMs of [50, 100, 300, 450]) for (const retries of [0, 1, 3, 5]) {
+      const worst = gatewayWorstCaseMs({ timeoutMs, retries });
+      expect(timeoutFit(worst, { timeoutMs, retries })).toBe('short');
+      expect(timeoutFit(worst + 1, { timeoutMs, retries })).toBe('tight');
+      const scadaTimeoutMs = worst + 25 * (1 + retries);
+      expect(timeoutFit(scadaTimeoutMs, { timeoutMs, retries })).toBe('ok');
+      const r = simulatePolling({ scadaTimeoutMs, gatewayTimeoutMs: timeoutMs, gatewayRetries: retries, vfdPowered: false });
+      expect(r.stations.vfd1.timeouts).toBe(0);
+      expect(r.stations.vfd1.gatewayFailures).toBe(r.stations.vfd1.polls);
+    }
   });
 });

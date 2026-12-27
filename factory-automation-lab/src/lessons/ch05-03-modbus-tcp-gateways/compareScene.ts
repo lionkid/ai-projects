@@ -10,13 +10,13 @@ type Side = 'tcp' | 'rtu';
 /** Why a marked field is *not* one-sided: where its counterpart sits in the other frame. */
 const COUNTERPART: Record<Side, Record<string, string>> = {
   tcp: {
-    unitId: 'Unit ID 在 RTU 訊框裡也有：就是最前面的「位址」（站號），兩邊都是 02。',
+    unitId: 'Unit ID 在 RTU 訊框裡也有：就是最前面的「站號」，兩邊都是 02。',
     function: '功能碼屬於 PDU，兩種訊框裡一模一樣。',
     startAddress: '起始位址屬於 PDU，兩種訊框裡一模一樣。',
     quantity: '數量屬於 PDU，兩種訊框裡一模一樣。',
   },
   rtu: {
-    address: 'RTU 的位址（站號）在 TCP 訊框裡沒有消失：它變成 MBAP 標頭最後的 Unit ID。',
+    address: 'RTU 的站號在 TCP 訊框裡沒有消失：它變成 MBAP 標頭最後的 Unit ID。',
     function: '功能碼屬於 PDU，兩種訊框裡一模一樣。',
     startAddress: '起始位址屬於 PDU，兩種訊框裡一模一樣。',
     quantity: '數量屬於 PDU，兩種訊框裡一模一樣。',

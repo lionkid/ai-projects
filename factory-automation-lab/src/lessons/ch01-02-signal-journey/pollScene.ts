@@ -108,7 +108,7 @@ export function pollScene(host: HTMLElement, ctx: LessonContext): Scene {
       table.setRows(runs);
       const lost = r.actual - r.got;
       if (lost === 0) say(`實際 ${r.actual} 支，SCADA 也是 ${r.got} 支。${source === 'count' ? '讀到的是累計結果，晚一點讀也不會少。' : '這次輪詢夠密，每次遮光都被碰到，但通訊量也大得多。'}`, 'ok');
-      else say(`實際 ${r.actual} 支，SCADA 只有 ${r.got} 支：其餘 ${lost} 次遮光都發生在兩次輪詢之間。`, 'danger');
+      else say(`實際 ${r.actual} 支，SCADA 只有 ${r.got} 支：其餘 ${lost} 支都沒被輪詢抓到。`, 'danger');
       const next = queue.shift();
       if (next) { src.set(next, { silent: true }); source = next; focus(); start(turbo); }
     }

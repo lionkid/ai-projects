@@ -5,6 +5,7 @@
 import { button, configPanel, el, ipField, numberField, selectField, type ConfigPanelHandle, type FieldHandle, type Tone } from '@/ui';
 import { describeException, describeTcpFrame, type FrameField, type RegisterDoc } from '@/sim/modbus';
 import { hex2 } from '@/sim/util';
+import './lesson.css';
 import { decodePoints, partialPoints, type ModbusPlant, type ReadQuery, type ReadResult } from './logic';
 
 export type ReadForm = Pick<ReadQuery, 'ip' | 'unitId' | 'fc' | 'address' | 'quantity'>;
@@ -24,6 +25,7 @@ export interface ReadToolHandle {
 /** Build the client form. `onRead` is called with a valid query when the learner presses 「讀取」. */
 export function readTool(parent: HTMLElement, o: { title: string; subtitle?: string; initial: ReadForm; onRead(q: ReadForm): void }): ReadToolHandle {
   const panel = configPanel(parent, { title: o.title, subtitle: o.subtitle, compact: true });
+  panel.body.classList.add('l0503-tool');
   const ip = ipField(panel.body, { label: '目標 IP 位址', value: o.initial.ip, width: '16ch', placeholder: '192.168.10.x' });
   const unit = numberField(panel.body, { label: 'Unit ID', value: o.initial.unitId, min: 0, max: 255, integer: true, width: '7ch' });
   const fc = selectField(panel.body, {

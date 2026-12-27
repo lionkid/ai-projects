@@ -14,7 +14,7 @@ export function trunkScene(host: HTMLElement, ctx: LessonContext): Scene {
   const lab = trunkLab();
 
   simTitle(host, '一條線帶兩個 VLAN', 'Trunk');
-  const diagram = new NetDiagram(host, { width: 452, height: 214, ariaLabel: 'SW1 與 SW2 以 port 8 互連，各接一台控制設備與一台攝影機' });
+  const diagram = new NetDiagram(host, { width: 452, height: 214, minScale: 0.7, ariaLabel: 'SW1 與 SW2 以 port 8 互連，各接一台控制設備與一台攝影機' });
   diagram.addNode({ id: 'sw1', kind: 'switch', label: 'SW1', x: 110, y: 62, ports: ['1', '2', '8'] })
     .addNode({ id: 'sw2', kind: 'switch', label: 'SW2', x: 330, y: 62, ports: ['1', '2', '8'] });
   (Object.keys(KINDS) as (keyof typeof KINDS)[]).forEach((id, i) => {

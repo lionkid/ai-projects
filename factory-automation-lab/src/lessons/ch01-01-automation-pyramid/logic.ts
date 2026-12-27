@@ -478,7 +478,7 @@ export interface Decider {
 
 export const DECIDERS: readonly Decider[] = [
   { id: 'plc', name: 'PLC1（L1）', delayMs: 10, why: '一個掃描週期', up: [] },
-  { id: 'scada', name: 'SCADA1（L2）', delayMs: 1000, why: '每 1 秒輪詢一次', up: [{ link: 'plc-scada', from: 'plc1' }] },
+  { id: 'scada', name: 'SCADA1（L2）', delayMs: 1000, why: '每 1 秒輪詢，最壞等一輪', up: [{ link: 'plc-scada', from: 'plc1' }] },
   { id: 'cloud', name: '雲端', delayMs: 200, why: '網際網路來回，時快時慢', up: [{ link: 'plc-edge', from: 'plc1' }, { link: 'edge-cloud', from: 'edge1' }] },
 ];
 

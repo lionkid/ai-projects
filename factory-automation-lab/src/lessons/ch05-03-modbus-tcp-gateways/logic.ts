@@ -62,6 +62,16 @@ export function gatewayWorstCaseMs(s: Pick<GatewaySettings, 'timeoutMs' | 'retri
   return s.timeoutMs * (1 + s.retries);
 }
 
+/**
+ * Does the SCADA timeout outlast the gateway? `tight` = longer than the formula, but without a
+ * comfortable margin for the frame times that the formula leaves out.
+ */
+export function timeoutFit(scadaTimeoutMs: number, s: Pick<GatewaySettings, 'timeoutMs' | 'retries'>): 'short' | 'tight' | 'ok' {
+  const worst = gatewayWorstCaseMs(s);
+  if (scadaTimeoutMs <= worst) return 'short';
+  return scadaTimeoutMs < worst + 25 * (1 + s.retries) ? 'tight' : 'ok';
+}
+
 // ------------------------------------------------------------------ PLC1 as a Modbus TCP device
 
 /** Address of the conveyor bottle counter in PLC1's holding registers (reference 40011). */

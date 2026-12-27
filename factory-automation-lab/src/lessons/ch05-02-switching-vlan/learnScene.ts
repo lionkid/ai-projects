@@ -15,7 +15,7 @@ export function learnScene(host: HTMLElement, ctx: LessonContext): Scene {
   const sw = lab.switches.sw1;
 
   simTitle(host, 'SW1 怎麼決定訊框往哪裡送？', '控制網路');
-  const diagram = new NetDiagram(host, { width: 452, height: 210, ariaLabel: '四台設備接在 SW1 上' });
+  const diagram = new NetDiagram(host, { width: 452, height: 210, minScale: 0.7, ariaLabel: '四台設備接在 SW1 上' });
   diagram.addNode({ id: 'sw1', kind: 'switch', label: 'SW1', x: 226, y: 52, ports: 8 });
   IDS.forEach((id, i) => diagram.addNode({ id, kind: KINDS[id as keyof typeof KINDS], label: hosts[id].name, sublabel: hosts[id].ip, x: 52 + i * 106, y: 146, size: 44 }));
   for (const c of lab.cables) diagram.addLink(c);
