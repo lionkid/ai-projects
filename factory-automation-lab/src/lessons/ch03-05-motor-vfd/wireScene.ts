@@ -15,12 +15,13 @@ const ANSWER: [string, string][] = [
 /** Step 2: PLC outputs to the drive's control terminals. */
 export function wireScene(host: HTMLElement, ctx: LessonContext): Scene {
   simTitle(host, 'PLC 輸出 → 變頻器控制端子', 'VFD1');
-  const lab = new WiringLab(host, { width: 600, height: 372, minWidth: 520, multimeter: true });
-  lab.add(new PowerSupply('G1'), { x: 10, y: 62, title: 'G1 電源供應器' });
-  const dq = lab.add(new DoModule('DQ', { channels: 2 }), { x: 200, y: 8, title: 'PLC1 數位輸出', interactive: false });
-  const aq = lab.add(new AoModule('AQ', { channels: 1, mode: 'voltage' }), { x: 188, y: 256, title: 'PLC1 類比輸出', interactive: false });
+  const lab = new WiringLab(host, { width: 484, height: 420, minWidth: 330, multimeter: true });
+  // Two columns, so that the drive's terminals are visible without scrolling on a phone.
+  lab.add(new PowerSupply('G1'), { x: 8, y: 8, title: 'G1 電源供應器', side: 'bottom' });
+  const dq = lab.add(new DoModule('DQ', { channels: 2 }), { x: 104, y: 196, title: 'PLC1 數位輸出', interactive: false });
+  const aq = lab.add(new AoModule('AQ', { channels: 1, mode: 'voltage' }), { x: 92, y: 312, title: 'PLC1 類比輸出', interactive: false });
   const u = lab.add(new VfdIo('VFD1'), {
-    x: 420, y: 24, w: 168, h: 330, title: 'VFD1 變頻器', subtitle: '控制端子',
+    x: 308, y: 24, w: 168, h: 330, title: 'VFD1 變頻器', subtitle: '控制端子',
     terminals: { left: ['FWD', 'REV', 'RST', 'COM', '10V', 'AI1', 'ACM'], right: ['TA', 'TC'] },
     render(c, d) {
       const v = d as VfdIo, y = c.top + 150;

@@ -32,6 +32,9 @@ export class VfdIo extends Device {
     for (const t of ['FWD', 'REV', 'RST']) s.resistor(t, 'COM', 4700);
     s.source('10V', 'ACM', 10, 10);
     s.resistor('AI1', 'ACM', 100e3);
+    // Leakage between the two commons: gives the floating analog circuit a potential, so that the
+    // bench colours ACM as 0 V. Far too weak to replace a missing signal wire.
+    s.resistor('ACM', 'COM', 1e6);
   }
 
   settle(sol: Solution): void {
