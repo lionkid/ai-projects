@@ -21,9 +21,11 @@ type BranchId = (typeof BRANCHES)[number]['id'];
 export function powerScene(host: HTMLElement, ctx: LessonContext): Scene {
   const box = sceneBox(host);
   simTitle(box, '24 V 配電', '控制側');
-  const lab = new WiringLab(box, { width: 440, height: TOP + PITCH * BRANCHES.length + 6, minWidth: 340, editable: false, legend: false, hint: false });
+  const lab = new WiringLab(box, { width: 440, height: TOP + PITCH * BRANCHES.length + 6, minWidth: 320, editable: false, legend: false, hint: false });
   let protecting = false;
   let shorted = false;
+  /** Rating of F3 at the moment G1 tripped (`undefined`: G1 is running). */
+  let ratingAtTrip: number | null | undefined;
 
   const psu = lab.add(new PowerSupply('G1', { maxAmps: 2.5 }), {
     x: 116, y: 4, title: 'G1 電源供應器',
@@ -38,7 +40,7 @@ export function powerScene(host: HTMLElement, ctx: LessonContext): Scene {
           c.rect(40, 23, 124, 32, 'd-lcd', 4);
           c.text(102, 44, g.tripCause === 'short-circuit' ? '短路保護' : '過載保護', 'd-lcd-t', 'middle');
           c.led(14, 14, 'red', true, { blink: true });
-          c.zone(0, 0, c.w, c.h, { key: 'reset', label: 'G1：重新送電', onClick: () => g.reset() });
+          c.zone(0, 0, c.w, c.h, { key: 'reset', label: 'G1：重新送電', onClick: () => { ratingAtTrip = undefined; g.reset(); } });
           return;
         }
         c.rect(40, 23, 124, 32, 'd-lcd', 4);
@@ -91,11 +93,9 @@ export function powerScene(host: HTMLElement, ctx: LessonContext): Scene {
           c.text(44, 30, amps === null ? '未裝' : `${amps} A`, amps === null ? 'd-s' : 'd-b', 'middle');
           if (!protecting) return;
           c.zone(6, 0, 76, ROW_H, {
-            key: 'rating', label: f.blown ? `${b.fuse}：換上新的保險絲` : `${b.fuse}：換成下一種規格`,
-            onClick: () => {
-              if (f.blown) f.replace();
-              else setRating(f, FUSES[(FUSES.indexOf(ratingOf(f)) + 1) % FUSES.length]);
-            },
+            key: 'rating', label: `${b.fuse}：換成下一種規格`,
+            // Also for a blown fuse: with the short still present, the same rating would only blow again.
+            onClick: () => setRating(f, FUSES[(FUSES.indexOf(ratingOf(f)) + 1) % FUSES.length]),
           });
         },
       },
@@ -148,7 +148,7 @@ export function powerScene(host: HTMLElement, ctx: LessonContext): Scene {
     valve.constantAmps = on ? null : valveAmps;
     valve.ohms = on ? SHORT_OHMS : 24 / valveAmps;
   }
-  function restore(): void { fuses.forEach((f) => f.replace()); psu.reset(); }
+  function restore(): void { ratingAtTrip = undefined; fuses.forEach((f) => f.replace()); psu.reset(); }
 
   const allActive = (): boolean => [...loads.values()].every((l) => l.active);
   const estimateRight = (): boolean => estimate.valid && Math.abs(estimate.value - totalAmps(BRANCHES.map((b) => b.amps))) < 0.05;
@@ -160,6 +160,7 @@ export function powerScene(host: HTMLElement, ctx: LessonContext): Scene {
     if (protecting) {
       if (psu.tripped && shorted) {
         const r = ratingOf(valveFuse);
+        if (r !== ratingAtTrip) return [`F3 已換成${r === null ? '「未裝」' : ` ${r} A`}，但 G1 還停在保護狀態。按「復歸」重新送電，看這次誰先斷。`, 'plain'];
         return [r === null
           ? 'Y1・Y2 一短路，G1 整台關機，PLC 也跟著斷電。替 F3 裝上保險絲，再按「復歸」試一次。'
           : `F3（${r} A）要 ${fmt(r * valveFuse.blowFactor, 1)} A 以上才會熔斷，G1 最多只給 ${fmt(psu.limitAmps, 2)} A 左右，還要分給其他路：G1 先關機了。換小一點的保險絲，再按「復歸」。`, 'warn'];
@@ -180,6 +181,8 @@ export function powerScene(host: HTMLElement, ctx: LessonContext): Scene {
 
   function check(): void {
     if (!view) return;
+    if (!psu.tripped) ratingAtTrip = undefined;
+    else if (ratingAtTrip === undefined) ratingAtTrip = ratingOf(valveFuse);
     const factor = loadFactor(psu.amps, psu.maxAmps);
     view.set('負載率', psu.tripped ? 'G1 已關機' : `${fmt(psu.amps, 2)} A ÷ ${psu.maxAmps} A = ${Math.round(factor * 100)} %`);
     view.set('判定', psu.tripped ? '✕ 過載或短路' : sizedWithMargin(psu.amps, psu.maxAmps) ? '✓ 在 80 % 以內' : '△ 超過 80 %');

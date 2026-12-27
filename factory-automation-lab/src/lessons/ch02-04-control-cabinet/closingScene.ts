@@ -13,7 +13,7 @@ const COLORS: { color: string; stripe?: string; name: string; use: string }[] = 
 ];
 
 const STAGES: { title: string; power: string; items: string[] }[] = [
-  { title: '目視檢查', power: '斷電', items: ['對照圖面：線號、極性、保險絲規格', '端子鎖緊，沒有外露的銅絲與遺留的工具', '所有斷路器都在 OFF'] },
+  { title: '目視檢查', power: '斷電', items: ['改線的盤：先上鎖掛牌、驗電，確認真的沒電', '對照圖面：線號、極性、保險絲規格', '端子鎖緊，沒有外露的銅絲與遺留的工具', '所有斷路器都在 OFF'] },
   { title: '量測', power: '斷電', items: ['PE 連續性：每個金屬外殼到接地銅排都導通', '動力迴路絕緣電阻；測試前先隔離電子設備', '24 V 的 + 與 0 V 之間沒有短路'] },
   { title: '空載上電', power: '只送電源', items: ['分路全部切開，只送 G1', '量 L+ 與 M：約 24 V，極性正確'] },
   { title: '逐路送電', power: '一次一路', items: ['每合上一路就看 G1 電壓與該路電流', '哪一路跳脫，問題就在那一路', '最後才送動力側'] },

@@ -15,7 +15,7 @@ export function dropScene(host: HTMLElement, ctx: LessonContext): Scene {
   const box = sceneBox(host);
   simTitle(box, '長電纜的壓降', '24 V・2 A');
   const panel = controlPanel(box, { compact: true });
-  const lab = new WiringLab(box, { width: 440, height: 122, minWidth: 340, editable: false, legend: false, hint: false, multimeter: true });
+  const lab = new WiringLab(box, { width: 440, height: 122, minWidth: 320, editable: false, legend: false, hint: false, multimeter: true });
   const psu = lab.add(new PowerSupply('G1', { internalOhms: 0.001 }), { x: 8, y: 8, title: 'G1 電源供應器' });
   const rio = lab.add(new Load('RIO1', { amps: AMPS, minVolts: SUPPLY_MIN_VOLTS }), {
     x: 296, y: 8, title: 'RIO1 遠端 I/O',
@@ -42,14 +42,14 @@ export function dropScene(host: HTMLElement, ctx: LessonContext): Scene {
     label: '導線截面積 A', value: area, options: AREAS.map((a) => ({ value: a, label: `${a} mm²` })), onChange: (v) => { area = v; apply(); },
   });
   const plot = new Plot2D(box, {
-    title: '離電源越遠，兩線之間的電壓越低', xLabel: '距離 (m)', yLabel: 'V', height: 230, legend: false,
+    title: '離電源越遠，兩線之間的電壓越低', xLabel: '距離 (m)', yLabel: 'V', height: 260, legend: false,
     xRange: [0, 100], yRange: [10, 25], series: [{ name: '電壓', color: 'var(--accent)', width: 2.5 }],
   });
   plot.setMarkers([
     { y: TARGET_VOLTS, color: 'var(--ok)', label: '目標 21.6 V', dash: [5, 4] },
     { y: SUPPLY_MIN_VOLTS, color: 'var(--danger)', label: '下限 20.4 V', dash: [5, 4] },
   ]);
-  const view = kv(box, ['壓降 ΔV', '導線電阻', '最小線徑']);
+  const view = kv(box, ['壓降 ΔV', '導線電阻', '容許壓降']);
   const say = messageLine(box, '');
   const timers = timerBag();
 
@@ -62,7 +62,7 @@ export function dropScene(host: HTMLElement, ctx: LessonContext): Scene {
     plot.setXY(0, [0, lengthM], [psu.outputVolts, v]);
     view.set('壓降 ΔV', `2 × ${lengthM} × ${AMPS} × 0.0175 ÷ ${area} = ${fmt(voltageDrop(lengthM, AMPS, Number(area)), 2)} V`);
     view.set('導線電阻', `去 ${fmt(wireOhms(lengthM, Number(area)), 2)} Ω ＋ 回 ${fmt(wireOhms(lengthM, Number(area)), 2)} Ω`);
-    view.set('最小線徑', `要留 21.6 V，至少 ${fmt(minArea(lengthM, AMPS, 24 - TARGET_VOLTS), 2)} mm²`);
+    view.set('容許壓降', `24 − ${TARGET_VOLTS} = ${fmt(24 - TARGET_VOLTS, 1)} V`);
     if (v < SUPPLY_MIN_VOLTS) say('遠端電壓低於 20.4 V，設備可能不開機，或在負載變大時不定時重開機。', 'warn');
     else if (v < TARGET_VOLTS - 1e-6) say('勉強在 20.4 V 以上，但沒有餘裕：G1 電壓略低或電流再大一點就不夠了。', 'warn');
     else if (lengthM < TASK_METERS) say('這個距離沒有問題。把電纜拉到 60 m，再看看遠端剩多少。');
@@ -87,7 +87,7 @@ export function dropScene(host: HTMLElement, ctx: LessonContext): Scene {
       lab.measureVolts('RIO1.+', 'RIO1.-');
       timers.later(1500, () => {
         areaSelect.set('2.5');
-        say('示範：60 m 用 0.75 mm² 時掉 5.6 V，只剩 18.4 V。算出至少要 1.75 mm²，選上一級的 2.5 mm²，遠端回到約 22.3 V。', 'ok');
+        say(`示範：60 m 用 0.75 mm² 時掉 5.6 V，只剩 18.4 V。算出至少要 ${fmt(minArea(TASK_METERS, AMPS, 24 - TARGET_VOLTS), 2)} mm²，選上一級的 2.5 mm²，遠端回到約 22.3 V。`, 'ok');
       });
     },
   };

@@ -224,7 +224,7 @@ export const RATIO_TOLERANCE = 0.05;
 export const MIX_TARGET_S = 5;
 export const MIX_TOLERANCE_S = 0.3;
 
-/** Task of step 3: a batch made by the program alone with A : B = 1 : 1 (±5 %). */
+/** Task of step 3: a batch made by the program alone with A : B = 1 : 1 (±5 %), and not drained unmixed. */
 export function judgeRatio(r: BatchReport | null): Verdict {
   if (!r) return no('還沒有完成的批次。');
   if (!r.clean) return no('這一批中途被停止或手動排空，不算。再跑一批完整的。');
@@ -234,6 +234,7 @@ export function judgeRatio(r: BatchReport | null): Verdict {
   if (!(Math.abs(r.ratio - 1) <= RATIO_TOLERANCE)) {
     return no(`A：B = ${r.litresA.toFixed(0)} L：${r.litresB.toFixed(0)} L，不是 1：1。B 料要加到 Level 80 %。`);
   }
+  if (r.mixedS < 1) return no('這一批沒有攪拌就排掉了：加完 B 料之後，下一步應該是攪拌（步驟 3）。');
   return OK;
 }
 
