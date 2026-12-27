@@ -99,7 +99,7 @@ export function describeImprovement(kind: ImprovementKind): string {
     case 'preventive-maintenance': return '預防／預知保養：故障間隔（MTBF）加倍、修復時間（MTTR）縮短三成 → 稼動率上升。';
     case 'quick-changeover': return '快速換線（SMED）：換線時間減半 → 稼動率上升。';
     case 'material-flow': return '改善物流與產線平衡：等料（starved）與堵料（blocked）次數減半 → 稼動率上升。';
-    case 'minor-stops': return '消除小停機：卡料等短暫停頓次數減半 → 產能效率上升。';
+    case 'minor-stops': return '減少短暫停機：卡料等短暫停頓次數減半 → 產能效率上升。';
     case 'speed': return '恢復設計速度：把實際速度與理想速度的差距縮小一半 → 產能效率上升。';
     case 'quality': return '提升製程能力：不良率與換線後的調機報廢都減半 → 良率上升。';
   }
@@ -415,7 +415,7 @@ export const LINE_TIME_KINDS: readonly LineTimeKind[] = KINDS;
 export function describeLineTime(kind: LineTimeKind): string {
   switch (kind) {
     case 'running': return '運轉中';
-    case 'micro-stop': return '小停機';
+    case 'micro-stop': return '短暫停機';
     case 'breakdown': return '故障停機';
     case 'changeover': return '換線';
     case 'starved': return '等料（上游沒送料）';

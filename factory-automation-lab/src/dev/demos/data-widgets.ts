@@ -440,7 +440,7 @@ function mountOpcUa(host: HTMLElement): () => void {
 // -------------------------------------------------------------------------------- OEE
 const TIME_KINDS: { kind: LineTimeKind; label: string; color: string }[] = [
   { kind: 'running', label: '運轉', color: 'var(--ok)' },
-  { kind: 'micro-stop', label: '小停機', color: 'var(--warn)' },
+  { kind: 'micro-stop', label: '短暫停機', color: 'var(--warn)' },
   { kind: 'breakdown', label: '故障', color: 'var(--danger)' },
   { kind: 'changeover', label: '換線', color: 'var(--series-1)' },
   { kind: 'starved', label: '等料', color: 'var(--series-5)' },
@@ -449,10 +449,10 @@ const TIME_KINDS: { kind: LineTimeKind; label: string; color: string }[] = [
 ];
 const IMPROVEMENT_LABEL: Record<ImprovementKind, string> = {
   'preventive-maintenance': '預防保養（A）', 'quick-changeover': '快速換線 SMED（A）', 'material-flow': '物流與產線平衡（A）',
-  'minor-stops': '消除小停機（P）', speed: '恢復設計速度（P）', quality: '提升製程能力（Q）',
+  'minor-stops': '消除短暫停機（P）', speed: '恢復設計速度（P）', quality: '提升製程能力（Q）',
 };
 const LOSS_LABEL: Record<BigLoss, string> = {
-  'equipment-failure': '設備故障與等待', 'setup-and-adjustments': '換線與調整', 'idling-and-minor-stops': '空轉與小停機',
+  'equipment-failure': '設備故障與等待', 'setup-and-adjustments': '換線與調整', 'idling-and-minor-stops': '空轉與短暫停機',
   'reduced-speed': '速度降低', 'process-defects': '製程不良', 'reduced-yield': '開機／換線後的調機報廢',
 };
 const hhmm = (s: number): string => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`;
@@ -500,7 +500,7 @@ function mountOee(host: HTMLElement): () => void {
   const mO = meter(barsBox, { label: 'OEE', max: 100, unit: '%', digits: 1, invert: true, warn: w.oee * 100, danger: 60 });
   const compare = el('div', { class: 'fa-note' }, '');
   barsBox.appendChild(compare);
-  const counts = kv(barsBox, ['班次時間', '目前狀態', '總產量', '良品', '不良品', '故障／小停機次數']);
+  const counts = kv(barsBox, ['班次時間', '目前狀態', '總產量', '良品', '不良品', '故障／短暫停機次數']);
 
   // ---- where the time went: each row is what is left of the row above
   lossBox.appendChild(el('div', { class: 'fa-note' }, '時間去哪了（每一列都是上一列扣掉損失後剩下的）'));
@@ -561,7 +561,7 @@ function mountOee(host: HTMLElement): () => void {
     counts.set('總產量', String(c.totalCount));
     counts.set('良品', String(c.goodCount));
     counts.set('不良品', `${c.rejectCount}（其中調機報廢 ${c.startupRejectCount}）`);
-    counts.set('故障／小停機次數', `${c.breakdowns} ／ ${c.microStops}`);
+    counts.set('故障／短暫停機次數', `${c.breakdowns} ／ ${c.microStops}`);
     const ppt = input.plannedProductionTimeS;
     const rowsS = [ppt, input.runTimeS, r.netRunTimeS, r.losses.fullyProductiveTimeS];
     fall.forEach((f, i) => {

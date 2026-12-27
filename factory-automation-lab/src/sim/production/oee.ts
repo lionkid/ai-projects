@@ -124,21 +124,21 @@ export function lossFactor(loss: BigLoss): OeeFactor {
 /** Learner-facing (zh-TW) name and meaning of an OEE factor. */
 export function describeOeeFactor(factor: OeeFactor): string {
   switch (factor) {
-    case 'availability': return '稼動率（Availability）＝ 實際運轉時間 ÷ 計畫生產時間。被停機吃掉：故障、換線、等料。';
-    case 'performance': return '產能效率（Performance，也稱性能）＝ 理想週期時間 × 總產量 ÷ 實際運轉時間。被速度吃掉：小停機、降速運轉。';
-    case 'quality': return '良率（Quality）＝ 良品數 ÷ 總產量。被不良品吃掉：製程不良、開機／換線後的調機品。';
+    case 'availability': return '稼動率（Availability）＝ 運轉時間 ÷ 計畫生產時間。被停機吃掉：故障、換線調整。';
+    case 'performance': return '產能效率（Performance，也稱性能）＝ 理想週期時間 × 總產量 ÷ 運轉時間。被速度吃掉：短暫停機、速度降低。';
+    case 'quality': return '良率（Quality）＝ 良品數 ÷ 總產量。被不良品吃掉：製程不良、開機不良。';
   }
 }
 
 /** Learner-facing (zh-TW) explanation of one of the Six Big Losses. */
 export function describeBigLoss(loss: BigLoss): string {
   switch (loss) {
-    case 'equipment-failure': return '設備故障（非計畫停機）：故障、缺料、被上下游卡住而停下來。影響稼動率。';
-    case 'setup-and-adjustments': return '換線與調整（計畫內停機）：換模、換料、換產品後的調機。影響稼動率。';
-    case 'idling-and-minor-stops': return '空轉與小停機：卡料、感測器誤動作等一兩分鐘內就排除、通常不會被記錄的短暫停頓。影響產能效率。';
-    case 'reduced-speed': return '降速運轉：機器有在跑，但比理想週期時間慢。影響產能效率。';
+    case 'equipment-failure': return '故障：設備壞掉而停下來，要修好才能再生產。計畫生產時間照算、運轉時間減少，影響稼動率。';
+    case 'setup-and-adjustments': return '換線調整：換模、換料、換產品以及之後的調機。它沒有從計畫生產時間扣掉，所以算停機，影響稼動率。';
+    case 'idling-and-minor-stops': return '短暫停機：卡料、感測器誤動作等一兩分鐘內就排除、通常不會被記錄成停機的短暫停頓。影響產能效率。';
+    case 'reduced-speed': return '速度降低：機器有在跑，但比理想週期時間慢。影響產能效率。';
     case 'process-defects': return '製程不良：穩定生產中產生的報廢品與重工品。影響良率。';
-    case 'reduced-yield': return '啟動損失：開機或換線後、製程穩定前產生的不良品。影響良率。';
+    case 'reduced-yield': return '開機不良：開機或換線後、製程穩定前產生的不良品。影響良率。';
   }
 }
 
