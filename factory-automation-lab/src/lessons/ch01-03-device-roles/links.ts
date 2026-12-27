@@ -8,12 +8,12 @@ export interface Method { id: MethodId; title: string; short: string; desc: stri
 
 export const METHODS: Method[] = [
   { id: 'wire', title: '24 V 硬接線', short: '24 V 硬接線', desc: '一條線一個 ON／OFF', why: '一條線就是一個 ON／OFF，最簡單、最快，也最好查。' },
-  { id: 'ma', title: '4–20 mA', short: '4–20 mA', desc: '一對線一個連續量', why: '電流不受線路電阻影響，適合拉長線；讀到 0 mA 還能判斷出斷線。' },
+  { id: 'ma', title: '4–20 mA', short: '4–20 mA', desc: '一對線一個連續量', why: '只要供電電壓足夠，電流就不受線路電阻影響，適合拉長線；讀到 0 mA 還能判斷出斷線。' },
   { id: 'rtu', title: 'RS-485 Modbus RTU', short: 'RS-485 RTU', desc: '一對線串多台，輪流問答', why: '一對雙絞線就能串起多台儀表，依站號輪流詢問。用電量不需要毫秒更新，剛剛好。' },
   { id: 'rt', title: '即時乙太網路', short: '即時乙太網路', desc: '固定週期交換 I/O', why: '每個週期都準時交換整組 I/O，逾時就能發現斷線並讓輸出進入預設狀態。' },
   { id: 'mtcp', title: 'Modbus TCP', short: 'Modbus TCP', desc: '乙太網路上讀寫暫存器', why: '透過 TCP 讀寫暫存器，簡單、支援度高；要自己對照位址表。' },
   { id: 'opcua', title: 'OPC UA', short: 'OPC UA', desc: '有名稱、型別與安全', why: '資料有名稱、型別與單位，內建加密與認證，適合控制層往上層交換。' },
-  { id: 'mqtt', title: 'MQTT', short: 'MQTT', desc: '經 broker 發布／訂閱', why: '由現場主動往外連到 broker，只送有變化的資料，適合頻寬有限、會斷線的廣域網路。' },
+  { id: 'mqtt', title: 'MQTT', short: 'MQTT', desc: '經 broker 發布／訂閱', why: '由現場主動往外連到 broker，可以只送有變化的資料，適合頻寬有限、會斷線的廣域網路。' },
 ];
 export const methodById = (id: MethodId): Method => METHODS.find((m) => m.id === id)!;
 

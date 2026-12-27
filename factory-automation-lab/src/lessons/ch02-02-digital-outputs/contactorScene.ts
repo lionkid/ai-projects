@@ -82,7 +82,9 @@ export function contactorScene(host: HTMLElement, ctx: LessonContext): Scene {
       return;
     }
     if (state === 'running') {
-      msg.say('命令 Q0 ON，回授 I0 也 ON：接觸器真的吸合了。再從選單「卡住接觸器」試試。', 'ok');
+      msg.say(q1.welded
+        ? 'Q0 ON、I0 ON，看起來一切正常，但主接點已經熔接在一起了。關掉 Q0，看它放不放得開。'
+        : '命令 Q0 ON，回授 I0 也 ON：接觸器真的吸合了。再從選單「卡住接觸器」試試。', q1.welded ? 'info' : 'ok');
       ctx.completeTask('wire-feedback');
     } else if (state === 'no-feedback' && q1.jammed) {
       msg.say('Q0 ON、線圈也有電，但鐵心卡住，主接點沒有閉合，馬達不會轉。只有回授 I0 能讓程式發現這件事並發出警報。', 'ok');

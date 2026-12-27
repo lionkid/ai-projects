@@ -29,7 +29,7 @@ function pickScene(root: HTMLElement, ctx: LessonContext, bank: Bank): Scene {
   const needs = el('ul', { class: 'l13-needs' });
   const main = el('div', { class: 'l13-main l13-map' });
   host.append(ask, el('div', { class: 'l13-cols' }, main, el('div', { class: 'l13-side' }, el('div', { class: 'l13-card' }, el('h4', {}, '需求檢查'), needs))));
-  const diagram = new NetDiagram(main, { width: W, height: H, maxScale: 1.1, ariaLabel: '需求示意圖：中間的空位要放哪一種設備' });
+  const diagram = new NetDiagram(main, { width: W, height: H, minScale: 0.7, maxScale: 1.1, ariaLabel: '需求示意圖：中間的空位要放哪一種設備' });
 
   const cards = optionCards(host, {
     prompt: '空位要放哪一種設備？',

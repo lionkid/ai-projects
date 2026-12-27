@@ -48,7 +48,7 @@ function mapScene(root: HTMLElement, ctx: LessonContext, complete: boolean): Sce
   host.appendChild(el('div', { class: 'l13-cols' }, main, el('div', { class: 'l13-side' }, chips, info)));
 
   const diagram = new NetDiagram(main, {
-    width: 440, height: 330, maxScale: 1.1, ariaLabel: '示範工廠的設備與連線',
+    width: 440, height: 330, minScale: 0.7, maxScale: 1.1, ariaLabel: '示範工廠的設備與連線',
     onSelectNode: (id) => { device = id; selected = null; paint(); },
     onSelectLink: (id) => { if (LINKS.some((l) => l.id === id)) pickLink(id); else pickFixed(); },
   });

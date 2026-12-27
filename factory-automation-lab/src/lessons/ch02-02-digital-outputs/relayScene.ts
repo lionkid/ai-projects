@@ -44,7 +44,7 @@ export function relayScene(host: HTMLElement, ctx: LessonContext): Scene {
     } else if (!e1.active) {
       msg.say('K1 吸合了（接點移到 14），E1 還沒有電：L+ 接 11，14 接 E1，E1 的另一端接 M。', 'warn');
     } else if (works()) {
-      msg.say(`成功：Q0 只出 ${(dq.channelAmps(0) * 1000).toFixed(0)} mA 推線圈，E1 的 1 A 由 K1 的 11–14 接點承擔。兩個迴路之間只有磁力，沒有電線相連。`, 'ok');
+      msg.say(`成功：Q0 只出 ${(dq.channelAmps(0) * 1000).toFixed(0)} mA 推線圈，E1 的 1 A 由 K1 的 11–14 接點承擔。K1 的線圈與接點之間只有磁力，沒有電線相連（這裡兩個迴路共用 G1；要完全隔離，負載側就用另一組電源）。`, 'ok');
       ctx.completeTask('wire-relay');
     } else {
       msg.say('E1 動作了，但不是由 K1 的接點控制：關掉 Q0 它應該要停。', 'warn');

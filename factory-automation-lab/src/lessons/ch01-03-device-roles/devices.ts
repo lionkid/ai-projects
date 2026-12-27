@@ -15,7 +15,7 @@ export interface Device {
 }
 
 export const GROUPS: { id: DeviceGroup; label: string }[] = [
-  { id: 'control', label: '控制類：決定與執行動作' },
+  { id: 'control', label: '控制類：決定、執行與操作動作' },
   { id: 'comms', label: '通訊類：讓設備互通' },
   { id: 'info', label: '資訊類：收集、顯示、運算' },
 ];
