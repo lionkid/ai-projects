@@ -1,0 +1,10 @@
+.cap-strip { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; min-height: 26px; }
+.cap-chip { font-size: 0.78rem; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elev); white-space: nowrap; }
+.cap-chip.ok { border-color: var(--ok); }
+.cap-chip.bad { border-color: var(--danger); color: var(--danger); font-weight: 600; }
+.cap-empty { overflow-wrap: anywhere; margin: 4px 0; color: var(--fg-muted); font-size: 0.85rem; }
+.cap-screen { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-sunken); margin: 8px 0; }
+.cap-screen .big { font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3ch; }
+.cap-screen .sub { color: var(--fg-muted); font-size: 0.85rem; }
+.cap-lights { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; }
+.cap-form { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; }
