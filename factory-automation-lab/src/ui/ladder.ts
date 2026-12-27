@@ -938,6 +938,9 @@ export class LadderView {
     this.el.appendChild(pop);
     this.pop = { el: pop, id };
     this.placePopover();
+    // The popover of a rung near the bottom can open below the visible area: bring it into view.
+    // (Optional call: jsdom, used by the unit tests, has no scrollIntoView.)
+    pop.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     document.addEventListener('pointerdown', this.onDocDown, true);
     if (focus) {
       const first = pop.querySelector<HTMLElement>('.fa-ld-chip.active') ?? pop.querySelector<HTMLElement>('.fa-ld-pop-sec button, .fa-ld-pop-sec input, .fa-ld-pop-sec select') ?? close;

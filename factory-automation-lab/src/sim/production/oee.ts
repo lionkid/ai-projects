@@ -95,10 +95,11 @@ export function computeTeep(oee: number, plannedProductionTimeS: number, allTime
 }
 
 /**
- * Often quoted "world class" OEE: 90 % availability × 95 % performance × 99 % quality ≈ 85 %
- * (from the TPM literature). A benchmark for discussion, not a standard; many plants run near 60 %.
+ * Often quoted "world class" OEE: 90 % availability × 95 % performance × 99.9 % quality ≈ 85 %
+ * (from the TPM literature, where the quality figure is given as 99 % or 99.9 %; the course uses
+ * 99.9 %). A benchmark for discussion, not a standard; many plants run near 60 %.
  */
-export const OEE_WORLD_CLASS = { availability: 0.9, performance: 0.95, quality: 0.99, oee: 0.85 } as const;
+export const OEE_WORLD_CLASS = { availability: 0.9, performance: 0.95, quality: 0.999, oee: 0.85 } as const;
 
 export type OeeFactor = 'availability' | 'performance' | 'quality';
 
@@ -124,7 +125,7 @@ export function lossFactor(loss: BigLoss): OeeFactor {
 export function describeOeeFactor(factor: OeeFactor): string {
   switch (factor) {
     case 'availability': return '稼動率（Availability）＝ 實際運轉時間 ÷ 計畫生產時間。被停機吃掉：故障、換線、等料。';
-    case 'performance': return '性能（Performance）＝ 理想週期時間 × 總產量 ÷ 實際運轉時間。被速度吃掉：小停機、降速運轉。';
+    case 'performance': return '產能效率（Performance，也稱性能）＝ 理想週期時間 × 總產量 ÷ 實際運轉時間。被速度吃掉：小停機、降速運轉。';
     case 'quality': return '良率（Quality）＝ 良品數 ÷ 總產量。被不良品吃掉：製程不良、開機／換線後的調機品。';
   }
 }
@@ -134,8 +135,8 @@ export function describeBigLoss(loss: BigLoss): string {
   switch (loss) {
     case 'equipment-failure': return '設備故障（非計畫停機）：故障、缺料、被上下游卡住而停下來。影響稼動率。';
     case 'setup-and-adjustments': return '換線與調整（計畫內停機）：換模、換料、換產品後的調機。影響稼動率。';
-    case 'idling-and-minor-stops': return '空轉與小停機：卡料、感測器誤動作等一兩分鐘內就排除、通常不會被記錄的短暫停頓。影響性能。';
-    case 'reduced-speed': return '降速運轉：機器有在跑，但比理想週期時間慢。影響性能。';
+    case 'idling-and-minor-stops': return '空轉與小停機：卡料、感測器誤動作等一兩分鐘內就排除、通常不會被記錄的短暫停頓。影響產能效率。';
+    case 'reduced-speed': return '降速運轉：機器有在跑，但比理想週期時間慢。影響產能效率。';
     case 'process-defects': return '製程不良：穩定生產中產生的報廢品與重工品。影響良率。';
     case 'reduced-yield': return '啟動損失：開機或換線後、製程穩定前產生的不良品。影響良率。';
   }
@@ -147,6 +148,6 @@ export function describeOeeIssue(issue: OeeIssue): string {
     case 'invalid-input': return '輸入值必須是不小於 0 的數字。';
     case 'run-time-exceeds-planned': return '運轉時間比計畫生產時間還長，請檢查停機時間有沒有算錯。';
     case 'good-exceeds-total': return '良品數比總產量還多，計數有誤。';
-    case 'performance-above-100': return '性能超過 100 %：代表「理想週期時間」設得太寬鬆（機器實際上能跑得更快），OEE 會被高估。';
+    case 'performance-above-100': return '產能效率超過 100 %：代表「理想週期時間」設得太寬鬆（機器實際上能跑得更快），OEE 會被高估。';
   }
 }

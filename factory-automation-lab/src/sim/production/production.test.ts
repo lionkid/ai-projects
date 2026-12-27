@@ -46,7 +46,7 @@ describe('computeOee', () => {
     expect(teep.utilization).toBeCloseTo(25200 / 86400, 12);
     expect(teep.teep).toBeCloseTo(18848 / 86400, 12);
     expect(computeTeep(0.5, 100, 0)).toEqual({ utilization: 0, teep: 0 });
-    expect(OEE_WORLD_CLASS.availability * OEE_WORLD_CLASS.performance * OEE_WORLD_CLASS.quality).toBeCloseTo(0.846, 3);
+    expect(OEE_WORLD_CLASS.availability * OEE_WORLD_CLASS.performance * OEE_WORLD_CLASS.quality).toBeCloseTo(0.854, 3);
   });
   it('maps the six big losses to the three factors', () => {
     expect(SIX_BIG_LOSSES.map((l) => [l.loss, l.factor])).toEqual([

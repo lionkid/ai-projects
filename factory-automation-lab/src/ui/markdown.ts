@@ -70,6 +70,7 @@ export function renderMarkdown(md: string): string {
     if (!entry) { warnUnknownTerm(key.trim()); return text; }
     return keep(`<span class="term" role="button" tabindex="0" data-term="${escapeHtml(entry.key)}">${text}</span>`);
   });
+  src = strongSpans(src);
   src = src.replace(CODE_RE, (_m, i: string) => code[Number(i)]);
   let html = marked.parse(src, { async: false }) as string;
   html = html.replace(/<blockquote>\s*<p>\[!(\w+)\]\s*(?:<br\s*\/?>)?\s*/g, (m, kind: string) => {
@@ -83,6 +84,23 @@ export function renderMarkdown(md: string): string {
     html = next;
   }
   return html.replace(DOLLAR_RE, '$');
+}
+
+/**
+ * Turn `**text**` into `<strong>` before the markdown parser sees it. CommonMark does not let `**`
+ * close after punctuation when a letter follows, so `**比例（P）**讓輸出…` or `**注意：**先斷電` would
+ * show their asterisks; Chinese text is written that way all the time. Pairs that the parser must
+ * keep to itself (`***both***`, spaced asterisks such as `2 ** 3`) are left alone.
+ * Code is parked before this runs, so asterisks in code are never touched.
+ */
+function strongSpans(src: string): string {
+  return src.replace(/\*\*((?:(?!\*\*)[^\n])+?)\*\*/g, (m, inner: string, at: number, all: string) => {
+    const before = all[at - 1];
+    const after = all[at + m.length];
+    if (before === '\\' || before === '*' || after === '*') return m;
+    if (/^[\s*]|[\s*\\]$/.test(inner)) return m;
+    return `<strong>${inner}</strong>`;
+  });
 }
 
 const warnedTerms = new Set<string>();

@@ -14,6 +14,19 @@ describe('renderMarkdown', () => {
     expect(html).toContain('<strong>粗體</strong>');
     expect(html).not.toContain('<em>');
   });
+  it('closes bold after Chinese punctuation, where CommonMark alone would not', () => {
+    expect(renderMarkdown('**比例（P）**讓輸出跟著誤差走')).toContain('<strong>比例（P）</strong>讓');
+    expect(renderMarkdown('**注意：**先斷電再接線')).toContain('<strong>注意：</strong>先');
+    expect(renderMarkdown('要用**「站號」**而不是位址')).toContain('<strong>「站號」</strong>');
+    expect(renderMarkdown('- **一問一答**：主站先問\n- **`FC 03`** 讀取')).toContain('<strong><code>FC 03</code></strong>');
+    expect(renderMarkdown('| 欄 |\n|---|\n| **粗體）**字 |')).toContain('<strong>粗體）</strong>字');
+  });
+  it('leaves asterisks alone in code, in spaced arithmetic and when escaped', () => {
+    expect(renderMarkdown('`a ** b ** c`')).toContain('a ** b ** c');
+    expect(renderMarkdown('```\nx := 2 ** 3 ** 4;\n```')).toContain('2 ** 3 ** 4');
+    expect(renderMarkdown('2 ** 3 ** 4')).not.toContain('<strong>');
+    expect(renderMarkdown('***又粗又斜***')).toMatch(/<em><strong>又粗又斜<\/strong><\/em>|<strong><em>又粗又斜<\/em><\/strong>/);
+  });
   it('supports escaped dollar signs', () => {
     const html = renderMarkdown('價格 \\$5，而 $x^2$');
     expect(html).toContain('$5');

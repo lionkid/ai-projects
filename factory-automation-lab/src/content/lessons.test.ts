@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { LessonMeta, LessonStep, QuizQuestion } from '@/types';
 import { CHAPTERS, PATHS } from './chapters';
 import { lookupTerm } from './glossary';
+import { renderMarkdown } from '@/ui/markdown';
 
 const metaModules = import.meta.glob<{ meta: LessonMeta }>('../lessons/*/meta.ts', { eager: true });
 const contentModules = import.meta.glob<{ steps: LessonStep[]; quiz?: QuizQuestion[] }>('../lessons/*/content.ts', { eager: true });
@@ -104,5 +105,27 @@ describe.each(lessons.map((l) => [l.dir, l] as const))('%s', (_dir, l) => {
     for (const q of l.content?.quiz ?? []) texts.push(q.question, q.explanation, ...q.options);
     const missing = [...new Set(texts.flatMap(termsIn))].filter((k) => !lookupTerm(k));
     expect(missing, 'unknown [[terms]]').toEqual([]);
+  });
+
+  it('no markdown marker is left visible after rendering', () => {
+    const texts: string[] = [];
+    for (const s of l.content?.steps ?? []) {
+      texts.push(s.md, s.simHint ?? '');
+      for (const t of s.tasks ?? []) texts.push(t.text, t.hint ?? '');
+    }
+    for (const q of l.content?.quiz ?? []) texts.push(q.question, q.explanation, ...q.options);
+    const leftovers: string[] = [];
+    for (const md of texts) {
+      if (!md) continue;
+      // Code and math may legitimately contain asterisks and brackets.
+      const visible = renderMarkdown(md)
+        .replace(/<pre[\s\S]*?<\/pre>/g, '')
+        .replace(/<code[\s\S]*?<\/code>/g, '')
+        .replace(/<span class="katex[\s\S]*?<\/span>(?=\s|[^<]|<(?!span))/g, '')
+        .replace(/<[^>]+>/g, '');
+      const hit = /\*\*|\[\[|\]\]|\[!\w+\]/.exec(visible);
+      if (hit) leftovers.push(visible.slice(Math.max(0, hit.index - 25), hit.index + 25).replace(/\s+/g, ' '));
+    }
+    expect(leftovers, 'unrendered markdown').toEqual([]);
   });
 });

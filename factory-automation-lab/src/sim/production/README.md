@@ -61,7 +61,7 @@ Also in `oee.ts`:
 
 - `computeTeep(oee, plannedProductionTimeS, allTimeS)` → `{ utilization, teep }`: for the example
   and a 24 h day, utilization 0.2917 and TEEP 0.2181.
-- `OEE_WORLD_CLASS` = `{ availability: 0.9, performance: 0.95, quality: 0.99, oee: 0.85 }`: the
+- `OEE_WORLD_CLASS` = `{ availability: 0.9, performance: 0.95, quality: 0.999, oee: 0.85 }`: the
   figures usually quoted for discrete manufacturing. A reference, not a standard and not a target
   for every plant.
 - `SIX_BIG_LOSSES` (`equipment-failure`, `setup-and-adjustments` → Availability;
