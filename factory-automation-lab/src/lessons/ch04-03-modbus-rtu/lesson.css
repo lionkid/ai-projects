@@ -1,0 +1,54 @@
+/* Lesson-local styles of ch04-03 (prefix l0403-). */
+
+/* ---- step 1: bus drawing */
+.l0403-bus { display: block; width: 100%; max-width: 540px; margin: 0 auto 0.4rem; }
+.l0403-wire { stroke: var(--wire-data, var(--series-1)); stroke-width: 2; stroke-linecap: round; }
+.l0403-wire.trunk { stroke-width: 3; }
+.l0403-box { fill: var(--dev-body); stroke: var(--dev-stroke); stroke-width: 1.2; }
+.l0403-box.master { fill: var(--accent-soft); stroke: var(--accent); }
+.l0403-box.hit { stroke: var(--ok); stroke-width: 2.4; }
+.l0403-name { fill: var(--fg); font-size: 11.5px; font-weight: 600; text-anchor: middle; }
+.l0403-sub { fill: var(--fg-muted); font-size: 10.5px; text-anchor: middle; }
+.l0403-small { fill: var(--fg-muted); font-size: 9.5px; }
+.l0403-state { fill: var(--fg-muted); font-size: 10.5px; }
+.l0403-badge { fill: var(--fg); font-size: 11px; text-anchor: middle; }
+.l0403-badge.ok { fill: var(--ok); font-weight: 600; }
+.l0403-badge.muted { fill: var(--fg-muted); }
+.l0403-badge.warn { fill: var(--warn); }
+.l0403-token rect { stroke: var(--sim-bg); stroke-width: 1; }
+.l0403-token.req rect { fill: var(--accent); }
+.l0403-token.rsp rect { fill: var(--ok); }
+.l0403-token text { fill: #fff; font-family: var(--mono); font-size: 9px; text-anchor: middle; }
+.l0403-bar { margin: 0.2rem 0 0.4rem; flex-wrap: wrap; }
+.l0403-bar .fa-control { margin: 0; }
+
+/* ---- steps 2–5: master tool */
+.l0403-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; padding: 0.45rem 0.6rem; margin-bottom: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); font-size: 0.82rem; }
+.l0403-panel .dev { font-weight: 600; }
+.l0403-panel .num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.02rem; min-width: 6.5ch; display: inline-block; }
+.l0403-panel .lbl { color: var(--fg-muted); margin-right: 0.3rem; }
+.l0403-result { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; margin: 0.45rem 0 0.2rem; font-size: 0.82rem; }
+.l0403-explain { font-size: 0.82rem; margin: 0.25rem 0 0.4rem; color: var(--fg); }
+.l0403-explain.muted { color: var(--fg-muted); }
+.l0403-guide { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius-sm); padding: 0.45rem 0.6rem; margin: 0.4rem 0; font-size: 0.84rem; }
+.l0403-guide .head { font-weight: 600; margin-bottom: 0.15rem; }
+.l0403-guide .fb { margin-top: 0.25rem; color: var(--fg-muted); min-height: 1.2em; }
+.l0403-guide .fb.ok { color: var(--ok); }
+.l0403-guide .fb.bad { color: var(--danger); }
+.l0403-manual-note { font-size: 0.78rem; color: var(--fg-muted); margin: 0.3rem 0 0; }
+.l0403-cell-sub { display: block; color: var(--fg-muted); font-size: 0.74rem; }
+
+/* ---- steps 6–7: poll cycle */
+.l0403-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; margin-bottom: 0.4rem; }
+.l0403-head .fa-control { margin: 0; }
+.l0403-stack { display: flex; height: 16px; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); margin: 0.35rem 0 0.2rem; background: var(--bg-sunken); }
+.l0403-stack > span { display: block; height: 100%; min-width: 0; }
+.l0403-cover { font-size: 0.84rem; margin: 0.3rem 0; }
+.l0403-cover.ok { color: var(--ok); }
+.l0403-cover.bad { color: var(--danger); }
+.l0403-check { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+.l0403-check input { width: 1.05rem; height: 1.05rem; margin: 0; }
+.l0403-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
+.l0403-feedback { font-size: 0.82rem; min-height: 1.3em; margin: 0.2rem 0; color: var(--fg-muted); }
+.l0403-feedback.bad { color: var(--danger); }
+.l0403-feedback.ok { color: var(--ok); }

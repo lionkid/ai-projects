@@ -1,0 +1,63 @@
+/* Lesson ch03-02: panel push buttons, output indicators, messages and the S2 input circuit. Theme variables only. */
+
+.l32-panel { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.6rem 1rem; margin: 0.4rem 0; }
+.l32-panel .grow { flex: 1; }
+.l32-group { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem 0.8rem; padding: 0.45rem 0.6rem; border: 1px dashed var(--dev-stroke); border-radius: var(--radius-sm); }
+.l32-group > .ttl { flex-basis: 100%; font-size: 0.72rem; color: var(--fg-muted); margin-bottom: -0.2rem; }
+
+.l32-pbwrap { display: inline-flex; flex-direction: column; align-items: center; gap: 0.15rem; min-width: 56px; font-size: 0.74rem; color: var(--fg-muted); text-align: center; }
+.l32-pb { width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--dev-stroke); background: var(--dev-body-2); color: var(--fg); font: 700 0.82rem var(--font); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; transition: transform 0.05s, box-shadow 0.08s; }
+.l32-pb.green { border-color: var(--ok); }
+.l32-pb.red { border-color: var(--danger); }
+.l32-pb.blue { border-color: var(--accent); }
+.l32-pb.amber { border-color: var(--warn); }
+.l32-pb:hover { box-shadow: 0 0 0 3px var(--accent-soft); }
+.l32-pb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.l32-pb.on { transform: scale(0.9); color: var(--accent-fg); }
+.l32-pb.green.on { background: var(--ok); }
+.l32-pb.red.on { background: var(--danger); }
+.l32-pb.blue.on { background: var(--accent); }
+.l32-pb.amber.on { background: var(--warn); }
+.l32-pb-cap { color: var(--fg); font-size: 0.76rem; }
+.l32-pb-state { font-size: 0.68rem; min-height: 1em; }
+
+.l32-ind { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.65rem; border: 1.5px solid var(--border); border-radius: 999px; background: var(--bg-elev); font-size: 0.8rem; color: var(--fg-muted); }
+.l32-ind.on { color: var(--fg); border-color: var(--dev-stroke); }
+.l32-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--led-off); border: 1.5px solid var(--dev-stroke); }
+.l32-dot.green.on { background: var(--led-green); box-shadow: 0 0 8px var(--led-green); }
+.l32-dot.red.on { background: var(--led-red); box-shadow: 0 0 8px var(--led-red); }
+.l32-dot.amber.on { background: var(--led-amber, var(--warn)); box-shadow: 0 0 8px var(--led-amber, var(--warn)); }
+.l32-dot.blue.on { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.l32-outs { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+
+.l32-msg { margin: 0.35rem 0; padding: 0.4rem 0.65rem; border-radius: var(--radius-sm); border-left: 4px solid var(--accent); background: var(--accent-soft); font-size: 0.84rem; line-height: 1.5; min-height: 2.6em; }
+.l32-msg.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.l32-msg.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.l32-msg.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+.l32-msg code { background: none; padding: 0; font-weight: 600; }
+
+.l32-verdicts { display: grid; gap: 0.2rem; margin: 0.3rem 0; font-size: 0.8rem; }
+.l32-verdict { padding: 0.25rem 0.55rem; border-radius: var(--radius-sm); background: var(--bg-sunken); color: var(--fg-muted); }
+.l32-verdict.ok { background: var(--ok-soft); color: var(--ok); }
+.l32-verdict.bad { background: var(--warn-soft); color: var(--fg); }
+
+/* ---- how S2 reaches input I0.1 ---- */
+.l32-circuit { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0; margin: 0.4rem 0; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); font-size: 0.78rem; }
+.l32-circuit .ttl { flex-basis: 100%; font-size: 0.72rem; color: var(--fg-muted); }
+.l32-node { padding: 0.2rem 0.5rem; border: 1.5px solid var(--dev-stroke); border-radius: 6px; background: var(--dev-body); white-space: nowrap; }
+.l32-node.hot { border-color: var(--wire-hot); }
+.l32-node b { font-family: var(--mono); }
+.l32-seg { flex: 1 1 14px; min-width: 14px; height: 0; border-top: 3px solid var(--wire-float); }
+.l32-seg.hot { border-top-color: var(--wire-hot); }
+.l32-seg.cut { border-top-style: dashed; border-top-color: var(--danger); }
+.l32-cut { margin: 0 0.15rem; }
+.l32-bit { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.5em; margin-left: 0.3rem; border-radius: 5px; border: 1.5px solid var(--dev-stroke); font: 700 0.82rem var(--mono); background: var(--bg-sunken); color: var(--fg-muted); }
+.l32-bit.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+
+.l32-truth { border-collapse: collapse; font-size: 0.8rem; margin: 0.3rem 0; }
+.l32-truth th, .l32-truth td { padding: 0.2rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
+.l32-truth th { font-size: 0.72rem; color: var(--fg-muted); font-weight: 600; }
+.l32-truth tr.now td { background: var(--accent-soft); font-weight: 600; }
+.l32-truth .mono { font-family: var(--mono); }
+
+@media (prefers-reduced-motion: reduce) { .l32-pb { transition: none; } }

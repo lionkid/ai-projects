@@ -48,6 +48,11 @@ export class ScanClock {
     return this.scanStart + (p === 'read-inputs' ? 0 : p === 'execute' ? this.execAt : 1) * this.scanS;
   }
 
+  /** Time at which the next input read will run. */
+  get nextReadAt(): number {
+    return this.plc.phase === 'read-inputs' ? this.scanStart : this.scanStart + this.scanS;
+  }
+
   /** Change the scan time; the part of the present scan that has already passed keeps its share. */
   setScanMs(ms: number): void {
     const done = Math.max(0, Math.min(1, (this.t - this.scanStart) / this.scanS));
@@ -161,6 +166,8 @@ export const BELT_M = 1.6;
 /** `catch-all` asks for a line speed of at least this many m/s. */
 export const FAST_SPEED = 1.5;
 export const STREAK_GOAL = 20;
+/** `miss-a-pulse` asks for this many bottles that passed B1 without being counted. */
+export const MISS_GOAL = 3;
 
 export const PULSE_TAGS: TagDef[] = [
   { name: 'BottleAtInlet', type: 'BOOL', kind: 'input', address: '%I0.2', comment: 'B1 入口光電' },
@@ -169,6 +176,8 @@ export const PULSE_TAGS: TagDef[] = [
 export const PULSE_PROGRAM = 'BottleAtInlet => CTU C1 30000';
 
 export interface PulseOutcome {
+  /** Id of the conveyor item that made the pulse. */
+  itemId: number;
   /** Beam interrupted from t0 to t1 (s). */
   t0: number;
   t1: number;
@@ -200,7 +209,7 @@ export class PulseLine {
   missed = 0;
   /** Bottles in a row that were seen, all of them at FAST_SPEED or faster. */
   fastStreak = 0;
-  private open: { t0: number; seen: boolean; speed: number } | null = null;
+  private open: { itemId: number; t0: number; seen: boolean; speed: number } | null = null;
 
   constructor(opts: { speed?: number; scanMs?: number; seed?: number } = {}) {
     this.plc = new PlcRuntime({ tags: PULSE_TAGS, scanMs: opts.scanMs ?? 40 });
@@ -237,14 +246,14 @@ export class PulseLine {
       this.clock.advanceTo(ev.time, onPhase);
       this.plc.setInput('BottleAtInlet', ev.blocked);
       hooks.onEdge?.(ev.time, ev.blocked);
-      if (ev.blocked) { this.open = { t0: ev.time, seen: false, speed: this.line.speed }; continue; }
+      if (ev.blocked) { this.open = { itemId: ev.itemId, t0: ev.time, seen: false, speed: this.line.speed }; continue; }
       const o = this.open;
       this.open = null;
       if (!o) continue;
       this.passed++;
       if (!o.seen) this.missed++;
       this.fastStreak = o.seen && o.speed >= FAST_SPEED - 1e-9 ? this.fastStreak + 1 : 0;
-      hooks.onOutcome?.({ t0: o.t0, t1: ev.time, speed: o.speed, seen: o.seen });
+      hooks.onOutcome?.({ itemId: o.itemId, t0: o.t0, t1: ev.time, speed: o.speed, seen: o.seen });
     }
     this.clock.advanceTo(this.line.time, onPhase);
   }

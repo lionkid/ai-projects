@@ -1,0 +1,40 @@
+/* ch05-03: lesson-local styles. Everything is scoped with the l0503- prefix. */
+
+/* ---- step 2: marking the fields that exist on one side only ---- */
+.l0503-compare .fa-frame-group { position: relative; }
+/* The frame view's own single selection would look like a mark: hide its ring here. */
+.l0503-compare .fa-frame-group.selected { box-shadow: none; }
+.l0503-compare .fa-frame-group.l0503-marked { box-shadow: 0 0 0 2px var(--ok); background: var(--ok-soft); }
+.l0503-compare .fa-frame-group.l0503-marked.l0503-wrong { box-shadow: 0 0 0 2px var(--danger); background: var(--danger-soft); }
+.l0503-compare .fa-frame-group.l0503-marked::after {
+  content: '✓'; position: absolute; top: -0.5rem; right: -0.3rem; width: 1.05rem; height: 1.05rem; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 700; line-height: 1;
+  background: var(--ok); color: var(--bg-elev);
+}
+.l0503-compare .fa-frame-group.l0503-marked.l0503-wrong::after { content: '✕'; background: var(--danger); }
+/* The bytes both frames have in common. */
+.l0503-compare .fa-frame-group.l0503-pdu .fa-frame-cells { outline: 2px dashed var(--fg-muted); outline-offset: 2px; border-radius: 4px; }
+.l0503-compare .fa-frame-row { padding-top: 0.35rem; }
+
+.l0503-feedback { font-size: 0.84rem; margin: 0.35rem 0; min-height: 2.6em; }
+.l0503-feedback ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
+
+/* ---- result line of the read tool ---- */
+.l0503-result { margin: 0.3rem 0 0.1rem; }
+.l0503-result strong { font-variant-numeric: tabular-nums; }
+
+/* ---- step 5: polling results ---- */
+.l0503-verdict { border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius-sm); padding: 0.45rem 0.6rem; font-size: 0.84rem; margin: 0.4rem 0; background: var(--bg-elev); }
+.l0503-verdict.ok { border-left-color: var(--ok); }
+.l0503-verdict.warn { border-left-color: var(--warn); }
+.l0503-verdict.danger { border-left-color: var(--danger); }
+.l0503-verdict.muted { border-left-color: var(--border); color: var(--fg-muted); }
+
+/* ---- steps 6–7: what travels on each segment ---- */
+.l0503-path { display: grid; grid-template-columns: 1fr; gap: 0.3rem; margin: 0.4rem 0; }
+.l0503-seg { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); padding: 0.4rem 0.55rem; min-width: 0; }
+.l0503-seg > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.15rem; }
+.l0503-seg > header small { font-weight: 400; color: var(--fg-muted); }
+.l0503-seg .fa-frame { margin: 0.25rem 0 0; border: none; padding: 0; background: transparent; }
+.l0503-box { text-align: center; font-size: 0.8rem; font-weight: 700; padding: 0.3rem 0.5rem; border-radius: var(--radius-sm); background: var(--bg-sunken); border: 1px dashed var(--grid-strong); }
+.l0503-box small { display: block; font-weight: 400; color: var(--fg-muted); }

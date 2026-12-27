@@ -1,0 +1,52 @@
+/* Troubleshooting lab (ch04-05): the bus picture, the poll bar and the line-check list. */
+
+/* One column per device; the trunk cable runs above them and every device hangs on a short drop. */
+.l45-bus {
+  position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.35rem;
+  padding-top: 15px; margin: 0.35rem 0 0.2rem;
+}
+.l45-bus::before {
+  content: ''; position: absolute; top: 3px; height: 3px; border-radius: 2px; background: var(--wire-data);
+  left: calc(50% / var(--n, 4)); right: calc(50% / var(--n, 4));
+}
+.l45-node {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0;
+  padding: 0.3rem 0.15rem 0.25rem; border: 1.5px solid var(--dev-stroke); border-radius: var(--radius-sm);
+  background: var(--dev-body); color: var(--fg); font: inherit; cursor: pointer;
+}
+.l45-node::before {
+  content: ''; position: absolute; top: -11px; left: 50%; width: 3px; height: 10px; margin-left: -1.5px; background: var(--wire-data);
+}
+.l45-node:hover { background: var(--dev-body-2); }
+.l45-node:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.l45-node.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.l45-node.off { opacity: 0.5; }
+.l45-node-name { font-weight: 700; font-size: 0.85rem; line-height: 1.2; }
+.l45-node-zh { font-size: 0.68rem; color: var(--fg-muted); text-align: center; line-height: 1.2; }
+.l45-node-pos { font-family: var(--mono); font-size: 0.66rem; color: var(--fg-muted); }
+.l45-leds { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.05rem 0.35rem; margin: 2px 0 1px; }
+.l45-leds .fa-led { font-size: 0.62rem; gap: 0.15rem; }
+.l45-leds .fa-led-lamp { width: 0.55rem; height: 0.55rem; }
+
+.l45-last { font-size: 0.76rem; color: var(--fg-muted); min-height: 1.2rem; }
+.l45-bar { margin: 0.35rem 0 0.2rem; gap: 0.4rem 0.6rem; }
+.l45-msg {
+  font-size: 0.82rem; line-height: 1.5; padding: 0.3rem 0.55rem; margin: 0.3rem 0; min-height: 1.9rem;
+  border-radius: var(--radius-sm); background: var(--bg-sunken); color: var(--fg);
+}
+.l45-msg.ok { background: var(--ok-soft); color: var(--ok); }
+.l45-msg.warn { background: var(--warn-soft); color: var(--warn); }
+.l45-msg.accent { background: var(--accent-soft); color: var(--accent); }
+
+.l45-sub { font-family: var(--mono); font-size: 0.7rem; color: var(--fg-muted); white-space: nowrap; }
+.l45-num { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--fg-muted); }
+.l45-num.bad { color: var(--danger); font-weight: 700; }
+.l45-num.warn { color: var(--warn); font-weight: 700; }
+.l45-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.35rem; font-size: 0.76rem; }
+
+.l45-issue { font-size: 0.8rem; line-height: 1.5; padding: 0.3rem 0.55rem; margin: 0.3rem 0; border-radius: var(--radius-sm); border-left: 3px solid var(--warn); background: var(--warn-soft); }
+.l45-issue.error { border-left-color: var(--danger); background: var(--danger-soft); }
+.l45-issue.clean { border-left-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.l45-issue b { display: block; }
+.l45-issue em { display: block; font-style: normal; color: var(--fg-muted); }
+.l45-explain ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
