@@ -1,0 +1,28 @@
+/* Lesson ch01-02: station strip, counters, pulse bars and latency stack. Theme variables only. */
+
+.l12-stations { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 0.35rem; margin: 0.35rem 0 0.5rem; }
+.l12-st { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; min-width: 0; padding: 0.35rem 0.2rem; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); text-align: center; line-height: 1.25; color: var(--fg-muted); }
+.l12-st .name { font-size: 0.74rem; font-weight: 600; color: var(--fg); }
+.l12-st .val { font: 700 0.98rem var(--mono); color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.l12-st .sub { font-size: 0.66rem; overflow-wrap: anywhere; }
+.l12-st.focus { border-color: var(--accent); }
+.l12-st.on { background: var(--ok-soft); }
+.l12-st.on .val { color: var(--ok); }
+
+.l12-counts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0; }
+.l12-count { flex: 1 1 96px; display: flex; flex-direction: column; padding: 0.3rem 0.55rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); }
+.l12-count .k { font-size: 0.72rem; color: var(--fg-muted); }
+.l12-count .v { font: 700 1.2rem var(--mono); font-variant-numeric: tabular-nums; }
+.l12-count.bad .v { color: var(--danger); }
+.l12-count.good .v { color: var(--ok); }
+
+.l12-msg { margin: 0.4rem 0; padding: 0.4rem 0.6rem; border-left: 4px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-sunken); font-size: 0.84rem; line-height: 1.5; }
+.l12-msg.ok { border-color: var(--ok); }
+.l12-msg.warn { border-color: var(--warn); }
+.l12-msg.danger { border-color: var(--danger); }
+
+.l12-bars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.3rem 0.55rem; align-items: center; margin: 0.4rem 0; font-size: 0.78rem; }
+.l12-bars .num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.l12-track { position: relative; display: flex; height: 16px; border-radius: 3px; background: var(--bg-sunken); overflow: hidden; }
+.l12-track > .seg { height: 100%; flex: none; }
+.l12-track > .goal { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--fg); }
