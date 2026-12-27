@@ -2,11 +2,14 @@
 import type { LessonContext } from '@/types';
 import { button, el, simTitle, statusPill, taskChecker, type PillHandle, type Scene } from '@/ui';
 import { WiringLab } from '@/ui/wiringLab';
+import { autoNotice } from './common';
 import { FIXED_WIRES, REF_WIRES, fieldDevices, verifyWiring, type Station } from './station';
 
 interface Point { addr: string; what: string; action: string; on: () => boolean; proof: () => boolean; toggle: () => void }
 
 export function benchScene(host: HTMLElement, ctx: LessonContext, st: Station): Scene {
+  const notice = el('div', {});
+  host.appendChild(notice);
   simTitle(host, '分揀站 I/O 接線', 'WiringLab');
   const lab = new WiringLab(host, { width: 696, height: 420, minWidth: 560, multimeter: true });
   const f = fieldDevices();
@@ -88,7 +91,8 @@ export function benchScene(host: HTMLElement, ctx: LessonContext, st: Station): 
     onStep(i) {
       stopTimers();
       step = i;
-      st.enter(i === 0 ? 1 : 2);
+      notice.replaceChildren();
+      autoNotice(notice, st.enter(i === 0 ? 1 : 2));
       rest();
       sensorSeen = valveSeen = false;
       seen.forEach((s) => { s.on = s.off = false; });

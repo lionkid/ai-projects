@@ -60,13 +60,14 @@ export function acceptanceScene(host: HTMLElement, ctx: LessonContext, st: Stati
     if (!r || r === shown) return;
     shown = r;
     const exp = ACCEPT_BOTTLES / 3;
+    // Source to destination: the first failed row is the one closest to the fault (see the hint).
     const rows: [string, string | number, string | number | null, boolean][] = [
+      ['變頻器通訊', '正常', r.commOk ? '正常' : '中斷', r.commOk],
       ['經過 B3 的瓶子', ACCEPT_BOTTLES, r.bottles, r.bottles === ACCEPT_BOTTLES],
       ['實際剔除（第 3、6、9…支）', exp, r.pushed, r.sortOk],
       ['PLC1 已檢查數量', ACCEPT_BOTTLES, r.plc, r.plc === ACCEPT_BOTTLES],
       ['SCADA1 已檢查數量', ACCEPT_BOTTLES, r.scada, r.scada === ACCEPT_BOTTLES],
       ['儀表板已檢查數量', ACCEPT_BOTTLES, r.dash, r.dash === ACCEPT_BOTTLES],
-      ['變頻器通訊', '正常', r.commOk ? '正常' : '中斷', r.commOk],
     ];
     result.style.display = '';
     result.replaceChildren(el('table', { class: 'fa-table' },

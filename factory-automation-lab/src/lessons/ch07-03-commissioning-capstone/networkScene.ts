@@ -27,14 +27,15 @@ export function networkScene(host: HTMLElement, ctx: LessonContext, st: Station)
   button(pp.footer, { label: '套用', variant: 'primary', small: true, onClick: () => apply() });
   function apply(): void {
     const issues = st.setPlcNet({ ip: fIp.value, mask: fMask.value, gateway: fGw.value });
-    pp.setStatus(issues.length ? describeHostConfigIssue(issues[0]) : '已套用', issues.length ? 'warn' : 'ok');
+    const text = issues.length ? describeHostConfigIssue(issues[0]) : st.plcAtPlannedIp ? '已套用' : '已套用，但 IP 與規劃不同';
+    pp.setStatus(text, text === '已套用' ? 'ok' : 'warn');
     net.refresh();
   }
   const sp = configPanel(right, { title: 'SCADA1 標籤設定', subtitle: '標籤「已檢查數量」' });
   const tIp = ipField(sp.body, { label: '設備 IP', value: st.scadaTag.ip, onChange: (v) => st.setScada({ ip: v }) });
   const tAddr = numberField(sp.body, { label: '保持暫存器位址（0 起算）', value: st.scadaTag.address, min: 0, max: 65535, integer: true, hint: 'FC 03，每 0.5 秒讀一次', onChange: (v) => st.setScada({ address: v }) });
 
-  const good = () => st.scada.good && st.scadaMatches.length >= 3;
+  const good = () => st.plcAtPlannedIp && st.scada.good && st.scadaMatches.length >= 3;
   const check = taskChecker(ctx, { 'scada-reads-count': good });
   let frame = 0;
   const line = lineView(host, st, {

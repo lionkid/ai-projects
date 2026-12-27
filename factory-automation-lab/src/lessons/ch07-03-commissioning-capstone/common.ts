@@ -8,7 +8,7 @@ import './lesson.css';
 
 /** Tell the learner which earlier stages were completed for them (nothing when they did it all). */
 export function autoNotice(host: HTMLElement, stages: BuildStage[]): void {
-  if (stages.length) note(host, `前面的「${stages.map((s) => STAGE_NAME[s]).join('、')}」還沒完成，這裡先以正確狀態建立，你可以直接從這一步開始。`);
+  if (stages.length) note(host, `前面的「${stages.map((s) => STAGE_NAME[s]).join('、')}」在這次模擬裡還沒有做完（或剛按過重置），先以正確狀態建立，你可以直接從這一步開始。`);
 }
 
 export interface LineView {

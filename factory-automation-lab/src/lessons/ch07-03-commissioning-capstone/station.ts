@@ -328,7 +328,10 @@ export class Station {
           && m.ctrlAddr === MASTER_REF.ctrlAddr && m.refAddr === MASTER_REF.refAddr && m.refRaw === MASTER_REF.refRaw
           && p.controlSource === 'fieldbus' && p.referenceSource === 'fieldbus';
       }
-      case 5: return this.readFromPlc(this.scadaHost, this.scadaTag.ip, SCADA_REF.address).value !== null && this.scadaTag.address === SCADA_REF.address;
+      // EDGE1 looks for the PLC at its planned address, so any other address would strand stage 6.
+      case 5: return this.plcAtPlannedIp && this.scadaTag.address === SCADA_REF.address
+        && this.readFromPlc(this.scadaHost, this.scadaTag.ip, SCADA_REF.address).value !== null
+        && this.readFromPlc(this.edgeHost, PLC_REF_NET.ip, SCADA_REF.address).value !== null;
       case 6: return this.publishCfg.tag === 'InspectCount' && this.publishCfg.topic === COUNT_TOPIC && this.publishCfg.format === 'json';
     }
   }
@@ -383,6 +386,8 @@ export class Station {
     this.scadaMatches = [];
     return issues;
   }
+
+  get plcAtPlannedIp(): boolean { return this.plcHost.ip === PLC_REF_NET.ip; }
 
   setScada(t: Partial<ScadaTag>): void {
     Object.assign(this.scadaTag, t);
@@ -542,8 +547,8 @@ export class Station {
     this.net.runUntilIdle();
     if (job.status !== 'ok') {
       const text: Record<string, string> = {
-        timeout: '逾時：請求送出但沒有回應', refused: '連線被拒：502 埠沒有服務',
-        unreachable: '找不到主機：ARP 沒有人回答', 'no-route': '沒有路由可到這個網段',
+        timeout: job.stage === 'arp' ? '找不到主機：ARP 沒有人回答' : '逾時：請求送出但沒有回應', refused: '連線被拒：502 埠沒有服務',
+        unreachable: '無法到達：路由器沒有通往這個網段的路由', 'no-route': '沒有路由可到這個網段',
       };
       return { value: null, text: text[job.status] ?? job.status };
     }

@@ -93,6 +93,23 @@ describe('stages 5 and 6: data path', () => {
     expect(s.scadaMatches.length).toBeGreaterThanOrEqual(3);
     expect(s.scada.value).toBe(s.count);
   });
+  it('a PLC at an unplanned address is readable by SCADA but not accepted, because EDGE1 cannot find it', () => {
+    const s = at(5);
+    s.pressStart();
+    s.setPlcNet({ ip: '192.168.10.50' }); s.setScada({ ip: '192.168.10.50', address: 10 }); s.run(12);
+    expect(s.scada.good).toBe(true);
+    expect(s.plcAtPlannedIp).toBe(false);
+    expect(s.stageOk(5)).toBe(false);
+    s.setPlcNet({ ip: '192.168.10.10' }); s.setScada({ ip: '192.168.10.10' });
+    expect(s.stageOk(5)).toBe(true);
+  });
+  it('names the network symptom that matches the cause', () => {
+    const s = at(5);
+    s.run(1);
+    expect(s.scada.text).toContain('無法到達');       // other subnet, R1 has no route
+    s.setScada({ ip: '192.168.10.10' }); s.run(1);
+    expect(s.scada.text).toContain('找不到主機');     // own subnet, nobody has the address yet
+  });
   it('the dashboard needs the right tag, topic and format', () => {
     const s = at(6);
     s.pressStart(); s.setPublish({ topic: COUNT_TOPIC }); s.run(15);

@@ -21,9 +21,11 @@ export function publishScene(host: HTMLElement, ctx: LessonContext, st: Station)
   fTopic.el.style.gridColumn = '1 / -1';   // the whole topic must be readable
   const fFormat = selectField<PublishCfg['format']>(cp.body, { label: '內容格式', options: [{ value: 'json', label: 'JSON（值＋品質＋時間）' }, { value: 'raw', label: '純數字' }], value: st.publishCfg.format, onChange: (v) => st.setPublish({ format: v }) });
 
+  fFormat.el.style.gridColumn = '1 / -1';  // the longest option must not be clipped
+
   const dash = el('div', { class: 'cap-screen' });
   const big = el('span', { class: 'big' }, '—'), sub = el('span', { class: 'sub' });
-  dash.append(el('b', {}, '雲端儀表板｜已檢查數量'), big);
+  dash.append(el('b', {}, '儀表板｜已檢查數量'), big);
   const pill = statusPill(dash, { text: '尚未收到' });
   dash.append(sub);
   host.append(dash, el('div', { class: 'cap-empty' }, '儀表板訂閱的 topic：', el('code', {}, COUNT_TOPIC), '，讀取 JSON 的 ', el('code', {}, 'value'), ' 欄位。'));
