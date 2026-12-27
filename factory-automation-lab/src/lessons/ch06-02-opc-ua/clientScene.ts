@@ -234,6 +234,14 @@ export function clientScene(host: HTMLElement, ctx: LessonContext): Scene {
       paintCompare();
     }
     rebuildTree();
+    // Step 1 talks about the four connection services: bring them back into view after the reads that follow.
+    if (step === 0) later(120, () => {
+      const dividers = traceBox.querySelectorAll<HTMLElement>('.fa-seq-divider');
+      const scroller = traceBox.querySelector<HTMLElement>('.fa-seq-scroll');
+      const head = traceBox.querySelector<HTMLElement>('.fa-seq-actors');
+      const last = dividers[dividers.length - 1];
+      if (last && scroller) scroller.scrollTop += last.getBoundingClientRect().top - scroller.getBoundingClientRect().top - (head?.offsetHeight ?? 0);
+    });
     check();
   }
   function onDisconnect(): void {

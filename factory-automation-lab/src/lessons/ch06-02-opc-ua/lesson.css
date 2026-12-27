@@ -5,6 +5,7 @@
 .l62-stack .fa-config-body.l62-three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); }
 .l62-stack .fa-config select { width: 100%; min-width: 0; text-overflow: ellipsis; }
 .l62-msg { padding: 0 0.6rem 0.5rem; margin: 0; }
+.l62-stack .fa-controls > button { justify-self: start; }
 .l62-cap { font-size: 0.82rem; font-weight: 700; margin-bottom: 0.3rem; overflow-wrap: anywhere; }
 
 .l62-compare, .l62-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0.6rem; }

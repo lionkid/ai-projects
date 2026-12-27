@@ -60,7 +60,9 @@ export function pubsubScene(host: HTMLElement, ctx: LessonContext): Scene {
   const message = el('p', { class: 'mq-msg', role: 'status' });
   panel.el.appendChild(el('div', { style: { padding: '0 0.6rem 0.5rem' } }, message));
 
-  const table = dataTable<PlantTopic>(host, {
+  const topics = el('div', { class: 'mq-topics' });
+  host.appendChild(topics);
+  const table = dataTable<PlantTopic>(topics, {
     compact: true, rowKey: (t) => t.topic, maxHeight: 360, caption: 'Broker 上的 topic（點一列看為什麼匹配或不匹配）',
     columns: [
       { key: 'topic', label: 'Topic', mono: true, render: (t) => shortTopic(t.topic) },

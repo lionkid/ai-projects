@@ -14,3 +14,9 @@
 .mq-checks li.ok::before { content: '✓'; color: var(--ok); font-weight: 700; }
 .mq-msg { margin: 0; font-size: 0.85rem; min-height: 1.5em; overflow-wrap: anywhere; }
 .mq-code { margin: 0; padding: 0.45rem 0.6rem; font-size: 0.76rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 190px; overflow: auto; }
+/* Phones: keep all four columns of the topic table in view. */
+.mq-topics { min-width: 0; }
+@media (max-width: 480px) {
+  .mq-topics .fa-table { font-size: 0.74rem; }
+  .mq-topics .fa-table th, .mq-topics .fa-table td { padding-left: 0.2rem; padding-right: 0.2rem; }
+}

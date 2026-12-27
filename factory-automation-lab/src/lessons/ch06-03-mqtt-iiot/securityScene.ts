@@ -52,7 +52,7 @@ export function securityScene(host: HTMLElement, _ctx: LessonContext): Scene {
     const arrived = dash.ok && dash.client.received.length > 0;
     r.client.disconnect();
     show([true, true, arrived, arrived]);
-    log.log(arrived ? '訊息送達儀表板。' : '連線成功，但這個帳號沒有權限發布到這個 topic：broker 照樣回 PUBACK，訊息卻被丟棄。MQTT 3.1.1 不會告訴發布者，只能查 broker 的紀錄。', { level: arrived ? 'ok' : 'warn', t });
+    log.log(arrived ? '訊息送達儀表板。' : '連線成功，但這個帳號沒有權限發布到這個 topic：這台 broker 照樣回 PUBACK，訊息卻被丟棄（也有 broker 會直接斷線）。MQTT 3.1.1 沒有辦法告訴發布者原因，要查 broker 的紀錄。', { level: arrived ? 'ok' : 'warn', t });
   }
 
   return { destroy() { /* nothing running */ } };

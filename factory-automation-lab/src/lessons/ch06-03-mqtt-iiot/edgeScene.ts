@@ -35,9 +35,9 @@ export function edgeScene(host: HTMLElement, ctx: LessonContext): Scene {
   const panel = configPanel(host, { title: '點位對應表', subtitle: 'PM1 站號 2，每秒讀一次' });
   const topicError = (v: string): string | null => zh(describeTopicIssue(validateTopicName(v))) || null;
   const wide = (f: { el: HTMLElement }): void => { f.el.style.gridColumn = '1 / -1'; };
-  const vTopic = textField(panel.body, { label: '電壓（30001，float32）→ topic', value: 'Voltage', mono: true, validate: topicError });
+  const vTopic = textField(panel.body, { label: '電壓（參考編號 30001，float32）→ topic', value: 'Voltage', mono: true, validate: topicError });
   wide(vTopic);
-  const eTopic = textField(panel.body, { label: '累計電能（30011，uint32 × 0.01）→ topic', value: 'Energy', mono: true, validate: topicError });
+  const eTopic = textField(panel.body, { label: '累計電能（參考編號 30011，uint32 × 0.01）→ topic', value: 'Energy', mono: true, validate: topicError });
   wide(eTopic);
   const vBand = numberField(panel.body, { label: '電壓死區', value: 0, min: 0, max: 50, step: 0.1, unit: 'V' });
   const eBand = numberField(panel.body, { label: '電能死區', value: 0, min: 0, max: 50, step: 0.01, unit: 'kWh' });
