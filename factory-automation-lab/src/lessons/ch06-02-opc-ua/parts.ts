@@ -138,7 +138,7 @@ export function serviceTrace(parent: HTMLElement, bench: UaBench, o: { maxHeight
         continue;
       }
       seq.add({ from: 'client', to: 'server', label: e.service, detail: e.summary, tone: 'request', time, data: e });
-      seq.add({ from: 'server', to: 'client', label: good ? e.result ?? 'Good' : e.status, detail: good ? 'Good' : undefined, tone: good ? 'response' : 'error', dashed: true, data: e });
+      seq.add({ from: 'server', to: 'client', label: good ? e.result ?? 'Good' : e.status, detail: good && e.result ? 'Good' : undefined, tone: good ? 'response' : 'error', dashed: true, data: e });
     }
   };
   return {

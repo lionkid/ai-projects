@@ -339,7 +339,7 @@ export function createModelPair(common: boolean): ModelMachine[] {
   const shared = (rate: number, state: string, count: number) => (server: UaServer): void => {
     const ns = server.space.registerNamespace('urn:example:companion:filling-machine');
     const m = server.space.addObject('i=85', { browseName: 'FillingMachine', ns });
-    server.space.addVariable(m.nodeId, { browseName: 'ProductionRate', dataType: 'Double', value: rate, engineeringUnits: 'bottles/min' });
+    server.space.addVariable(m.nodeId, { browseName: 'ProductionRate', dataType: 'Double', value: rate, engineeringUnits: '瓶/分' });
     server.space.addVariable(m.nodeId, { browseName: 'MachineState', dataType: 'String', value: state });
     server.space.addVariable(m.nodeId, { browseName: 'ProducedCount', dataType: 'UInt32', value: count });
   };
@@ -349,7 +349,7 @@ export function createModelPair(common: boolean): ModelMachine[] {
       const ns = server.space.registerNamespace('urn:example:vendor-a:line');
       const line = server.space.addFolder('i=85', { browseName: 'Line1', ns });
       const filler = server.space.addObject(line.nodeId, { browseName: 'Filler' });
-      server.space.addVariable(filler.nodeId, { browseName: 'Speed', dataType: 'Double', value: 120.3, engineeringUnits: 'bottles/min' });
+      server.space.addVariable(filler.nodeId, { browseName: 'Speed', dataType: 'Double', value: 120.3, engineeringUnits: '瓶/分' });
       server.space.addVariable(filler.nodeId, { browseName: 'State', dataType: 'String', value: 'Running' });
       server.space.addVariable(filler.nodeId, { browseName: 'Count', dataType: 'UInt32', value: 1843 });
     }),
@@ -357,7 +357,7 @@ export function createModelPair(common: boolean): ModelMachine[] {
       const ns = server.space.registerNamespace('urn:example:vendor-b:plc');
       const plc = server.space.addFolder('i=85', { browseName: 'PLC', ns });
       const db = server.space.addObject(plc.nodeId, { browseName: 'DB_Filler' });
-      server.space.addVariable(db.nodeId, { browseName: 'rSpdAct', dataType: 'Float', value: 7080, engineeringUnits: 'bottles/h' });
+      server.space.addVariable(db.nodeId, { browseName: 'rSpdAct', dataType: 'Float', value: 7080, engineeringUnits: '瓶/時' });
       server.space.addVariable(db.nodeId, { browseName: 'iStatus', dataType: 'Int16', value: 3 });
       server.space.addVariable(db.nodeId, { browseName: 'diCounter', dataType: 'Int32', value: 960 });
     }),

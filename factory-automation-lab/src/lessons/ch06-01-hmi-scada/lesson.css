@@ -1,0 +1,53 @@
+/* SCADA screen (steps 1–3) */
+.hs-screen { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-sunken); overflow: hidden; }
+.hs-screen header { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; font-size: 12px; background: var(--dev-body-2); color: var(--fg); }
+.hs-screen header .hs-poll { font-family: var(--mono); color: var(--fg-muted); white-space: nowrap; }
+.hs-screen-body { display: grid; grid-template-columns: 116px 1fr; gap: 12px; padding: 10px 12px; min-height: 216px; box-sizing: border-box; }
+.hs-caption { font-size: 12px; color: var(--fg-muted); }
+.hs-level { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.hs-bar { position: relative; width: 46px; height: 128px; margin-left: 26px; border: 1px solid var(--dev-stroke); border-radius: 4px; background: var(--bg-elev); }
+.hs-bar-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--series-6); opacity: 0.7; }
+.hs-bar-tick { position: absolute; right: calc(100% + 5px); transform: translateY(50%); font: 10px var(--mono); color: var(--fg-muted); white-space: nowrap; }
+.hs-value { font: 600 15px var(--mono); max-width: 116px; text-align: center; overflow-wrap: anywhere; }
+.hs-unbound { color: var(--fg-muted); }
+.hs-pump { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.hs-banner { border: 1.5px solid var(--danger); background: var(--danger-soft); color: var(--danger); border-radius: 6px; padding: 6px 8px; font-size: 13px; font-weight: 600; }
+.hs-compare { display: grid; grid-template-columns: auto 1fr 1fr auto; gap: 4px 12px; align-items: baseline; margin: 10px 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; }
+.hs-compare .hs-caption { font-size: 12px; }
+.hs-compare .mono { font-family: var(--mono); }
+.hs-match { color: var(--ok); font-weight: 600; }
+.hs-differ { color: var(--danger); font-weight: 600; }
+
+/* Pass / fail criteria (steps 4–5) */
+.hs-criteria { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; }
+.hs-criteria > div { display: grid; grid-template-columns: 1.4em 1fr; }
+
+/* Good and bad display (steps 6–7) */
+.hs-wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 45%), 1fr)); gap: 10px; padding: 12px; border-radius: var(--radius); border: 1px solid var(--border); }
+.hs-wall.grey { filter: grayscale(1); }
+.hs-wall.plain { background: var(--bg-sunken); }
+.hs-wall.fancy { background: linear-gradient(135deg, #312e81, #0e7490 55%, #065f46); }
+.hs-card { position: relative; border-radius: 8px; padding: 8px 10px; min-height: 124px; box-sizing: border-box; }
+.hs-wall.plain .hs-card { background: var(--bg-elev); border: 2px solid transparent; }
+.hs-wall.plain .hs-card.bad { border-color: var(--danger); }
+.hs-wall.fancy .hs-card { color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.hs-card-name { font-size: 12px; }
+.hs-wall.plain .hs-card-name { color: var(--fg-muted); }
+.hs-fancy-value { font: 700 30px var(--mono); margin-top: 10px; }
+.hs-fancy-lamp { position: absolute; right: 10px; bottom: 10px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.8); }
+.hs-spin { position: absolute; right: 10px; top: 8px; font-size: 18px; animation: hs-spin 2s linear infinite; }
+@keyframes hs-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hs-spin { animation: none; } }
+.hs-plain-row { display: flex; gap: 10px; margin-top: 6px; }
+.hs-scale { position: relative; width: 14px; height: 84px; flex: none; border: 1px solid var(--dev-stroke); background: var(--bg-sunken); }
+.hs-scale-normal { position: absolute; left: 0; right: 0; background: var(--dev-stroke); opacity: 0.45; }
+.hs-scale-pointer { position: absolute; left: -3px; width: 24px; height: 3px; transform: translateY(50%); background: var(--fg); }
+.hs-card.bad .hs-scale-pointer { background: var(--danger); }
+.hs-plain-value { font: 600 16px var(--mono); }
+.hs-plain-state { margin-top: 6px; font-size: 12px; color: var(--fg-muted); }
+.hs-card.bad .hs-plain-state { color: var(--danger); font-weight: 700; }
+
+/* Point list: keep short cells on one line and scroll sideways on a phone. */
+.hs-points { overflow-x: auto; }
+.hs-points table { min-width: 540px; }
+.hs-points td:not(:nth-child(3)) { white-space: nowrap; }

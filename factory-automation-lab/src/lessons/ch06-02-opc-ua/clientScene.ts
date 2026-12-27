@@ -129,7 +129,7 @@ export function clientScene(host: HTMLElement, ctx: LessonContext): Scene {
   const attrTitle = el('div', { class: 'l62-cap' }, '③ 屬性（Read）');
   right.appendChild(attrTitle);
   const attrs = dataTable<AttrRow>(right, {
-    compact: true, maxHeight: 250, empty: '在左邊點一個節點，這裡顯示 Read 回來的屬性。',
+    compact: true, maxHeight: 420, empty: '在左邊點一個節點，這裡顯示 Read 回來的屬性。',
     rowKey: (r) => r.key,
     columns: [
       { key: 'name', label: '屬性', render: (r) => el('span', { class: r.part ? 'l62-part' : '', title: r.title }, r.part ? `└ ${r.name}` : r.name) },

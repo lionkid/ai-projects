@@ -281,8 +281,12 @@ export class RingLab {
   stormSeen = false;
   /** The last ping test passed on a closed ring with exactly one blocked port; any change clears it. */
   verified = false;
-  /** The cable in use was cut and the I/O data found the other way round. */
+  /** The cable in use is cut and the I/O data found the other way round; the next change clears it. */
   failoverSeen = false;
+  /** After a storm, with the loop opened again by pulling a cable, a ping test passed. */
+  stormCleared = false;
+  /** A ping test passed while the I/O data runs on the path that took over. */
+  failoverVerified = false;
 
   private stp: SpanningTreeProtocol | null = null;
   private mrp: RingRedundancy | null = null;
@@ -320,6 +324,7 @@ export class RingLab {
       if (p === 'rstp') this.stp = new SpanningTreeProtocol(this.net, { protocol: 'rstp', onChange });
       if (p === 'mrp') this.mrp = new RingRedundancy(this.net, { protocol: 'mrp', members: RING_MEMBERS, onChange });
       this.verified = false;
+      this.failoverSeen = false;
     }, this.io ? SETTLE_MS : 0);
   }
 
@@ -369,7 +374,7 @@ export class RingLab {
     this.verified = false;
     const switched = !up && onPath && TRUNK_IDS.some((t) => t === id) && events.some((e) => e.type === 'recovered')
       && after.ioRunning && after.path !== null && !after.path.includes(id);
-    if (switched) this.failoverSeen = true;
+    this.failoverSeen = switched;
     return { id, up, onPath, standby, forecast, events, before, after, switched };
   }
 
@@ -378,6 +383,7 @@ export class RingLab {
     const sw = this.switches.find((s) => s.id === switchId);
     if (!sw) throw new Error(`unknown switch "${switchId}"`);
     this.verified = false;
+    this.failoverSeen = false;
     return this.observe(() => { sw.powered = on; }, SETTLE_MS);
   }
 
@@ -398,11 +404,21 @@ export class RingLab {
     const trace = this.net.traceSince(mark);
     const status = this.status();
     this.verified = job.ok && this.protocol !== 'none' && status.ringClosed && status.blocked.length === 1 && !status.storm && !status.loop;
+    if (job.ok && this.stormSeen && this.protocol === 'none' && !status.storm && !status.loop && status.ioRunning) this.stormCleared = true;
+    if (job.ok && this.failoverSeen && status.ioRunning) this.failoverVerified = true;
     return {
       job, trace, t0, events, status,
       broadcastCopies: trace.filter((e) => isMovement(e) && e.frame?.type === 'arp' && e.frame.dst === BROADCAST_MAC).length,
       stormStarted: this.net.stats.stormsDetected > storms0,
     };
+  }
+
+  /**
+   * The fault relay of SW1, wired to a PLC input. It is closed while everything is in order and
+   * opens when the ring is open or SW1 has no power, so a broken wire raises the alarm as well.
+   */
+  get faultContactClosed(): boolean {
+    return this.protocol !== 'none' && this.switches[0].powered && this.status().ringClosed;
   }
 
   destroy(): void {
@@ -567,4 +583,39 @@ export function runCutTest(input: CutTestInput): CutTestResult {
     worstCase,
     survives: !tripped && !worstCase.watchdogTripped,
   };
+}
+
+/** One finished cut test together with what the learner expected. */
+export interface JudgedTest { input: CutTestInput; expectedToSurvive: boolean; survives: boolean }
+
+/**
+ * The goal of step 5: with the lesson's I/O timing (16 ms × 3), one solution that trips the
+ * watchdog and one that rides through, both predicted correctly.
+ */
+export function protocolsUnderstood(tests: JudgedTest[]): boolean {
+  const right = tests.filter((t) => t.input.periodMs === IO_PERIOD_MS && t.input.watchdogFactor === IO_WATCHDOG_FACTOR && t.expectedToSurvive === t.survives);
+  return right.some((t) => t.survives) && right.some((t) => !t.survives);
+}
+
+export type CycleState = 'ok' | 'lost' | 'trip' | 'down';
+
+/** The first `n` I/O cycles after the cut, worst case: received, lost, the one that trips the watchdog, or connection down. */
+export function cycleStrip(r: CutTestResult, n: number): CycleState[] {
+  const { lostCycles } = r.worstCase;
+  const factor = r.input.watchdogFactor;
+  return Array.from({ length: n }, (_, i): CycleState => {
+    if (i >= lostCycles && lostCycles < factor) return 'ok';
+    if (i < factor - 1) return 'lost';
+    return i === factor - 1 ? 'trip' : 'down';
+  });
+}
+
+/** Position (0…1) of a duration on the logarithmic axis from 1 ms to 100 s. */
+export function logPosition(ms: number): number {
+  return ms <= 1 ? 0 : Math.min(1, Math.log10(ms) / 5);
+}
+
+/** `48 ms`, `1 s`, `30 s`. */
+export function formatMs(ms: number): string {
+  return ms >= 1000 ? `${Math.round(ms / 100) / 10} s` : `${Math.round(ms)} ms`;
 }

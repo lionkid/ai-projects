@@ -518,3 +518,25 @@ export function judgeTrend(rec: CurrentRecord, periodS: number, deadband: number
   const longest = safe && periodS === longestSafePeriod(rec);
   return { sampled, stored, reductionPct, seenSampled, seenStored, safe, longest, ok: longest && seenStored && reductionPct >= MIN_REDUCTION_PCT - 1e-9 };
 }
+
+/** The chosen settings tried on many jams, each at another moment. */
+export interface TrendTest {
+  runs: number;
+  /** Runs in which a sample / a stored point shows the spike. */
+  caught: number;
+  kept: number;
+  longest: boolean;
+  /** Smallest saving of stored points over all runs, %. */
+  minReductionPct: number;
+  ok: boolean;
+}
+
+export function testTrend(recorder: MotorCurrentRecorder, jamStarts: readonly number[], periodS: number, deadband: number): TrendTest {
+  const verdicts = jamStarts.map((s) => judgeTrend(recorder.record(s), periodS, deadband));
+  const runs = verdicts.length;
+  const caught = verdicts.filter((v) => v.seenSampled).length;
+  const kept = verdicts.filter((v) => v.seenStored).length;
+  const longest = runs > 0 && verdicts.every((v) => v.longest);
+  const minReductionPct = Math.min(...verdicts.map((v) => v.reductionPct));
+  return { runs, caught, kept, longest, minReductionPct, ok: longest && kept === runs && minReductionPct >= MIN_REDUCTION_PCT - 1e-9 };
+}

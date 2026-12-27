@@ -1,0 +1,29 @@
+/* ch05-04: lesson-local styles, scoped with the l0504- prefix. */
+.l0504-io { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; margin: 0.4rem 0; }
+.l0504-stages { margin: 0.4rem 0; padding-left: 1.4rem; font-size: 0.86rem; line-height: 1.55; }
+.l0504-stages li { color: var(--fg-muted); margin: 0.15rem 0; padding: 0.1rem 0.4rem; border-radius: 4px; }
+.l0504-stages li.done { color: var(--fg); }
+.l0504-stages li.now { color: var(--fg); background: var(--accent-soft); }
+.l0504-tabs .fa-tab-badge { background: var(--ok); }
+
+.l0504-frame { display: flex; flex-wrap: wrap; gap: 3px; margin: 0.4rem 0; }
+.l0504-cell { flex: 1 1 7.5rem; border: 1px solid var(--border); border-top: 3px solid var(--fg-muted); border-radius: 4px; background: var(--bg-elev); padding: 0.25rem 0.45rem; font-size: 0.8rem; font-weight: 700; }
+.l0504-cell small { display: block; font-weight: 400; color: var(--fg-muted); font-family: var(--mono); font-size: 0.74rem; }
+.l0504-cell.data { border-top-color: var(--accent); }
+.l0504-cell.done { border-top-color: var(--ok); background: var(--ok-soft); }
+
+.l0504-quiz { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.5rem 0.7rem; margin: 0.5rem 0; font-size: 0.86rem; }
+.l0504-quiz .opts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0; }
+.l0504-quiz p { margin: 0; }
+.l0504-quiz p.ok { color: var(--ok); }
+.l0504-quiz p.bad { color: var(--danger); }
+
+.l0504-rack { display: flex; flex-wrap: wrap; align-items: stretch; gap: 3px; margin: 0.3rem 0; grid-column: 1 / -1; }
+.l0504-rack > div { border: 1px solid var(--dev-stroke); border-radius: 4px; background: var(--dev-body); color: var(--fg); padding: 0.35rem 0.6rem; text-align: center; font-size: 0.8rem; font-weight: 700; min-width: 4.4rem; }
+.l0504-rack small { display: block; font-weight: 400; color: var(--fg-muted); }
+.l0504-msg { grid-column: 1 / -1; font-size: 0.84rem; margin: 0.2rem 0; line-height: 1.5; }
+
+.l0504-report { list-style: none; margin: 0.3rem 0; padding: 0; font-size: 0.86rem; line-height: 1.6; grid-column: 1 / -1; }
+.l0504-report li.ok::before { content: '✓ '; color: var(--ok); font-weight: 700; }
+.l0504-report li.bad::before { content: '✕ '; color: var(--danger); font-weight: 700; }
+.l0504-report li.hint { color: var(--fg-muted); }
