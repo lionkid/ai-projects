@@ -51,5 +51,28 @@ export const progress = {
   get lastVisited(): string | undefined { return state.lastVisited; },
   completedCount(ids: string[]): number { return ids.filter((i) => state.completed[i]).length; },
   reset(): void { state = empty(); save(); },
+  /** A plain-JSON copy of everything, for handing over to a reloaded page. */
+  snapshot(): unknown { return JSON.parse(JSON.stringify(state)) as unknown; },
+  /**
+   * Take over a copy made by `snapshot()`. It only fills gaps, so what this browser has stored
+   * always wins; it matters where storage is unavailable and a reload would otherwise start empty.
+   */
+  adopt(copy: unknown): void {
+    if (!copy || typeof copy !== 'object') return;
+    const c = copy as Partial<ProgressState>;
+    const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+    if (isMap(c.completed)) for (const id of Object.keys(c.completed)) if (c.completed[id] === true) state.completed[id] = true;
+    if (isMap(c.step)) for (const [id, i] of Object.entries(c.step)) if (Number.isInteger(i) && i >= 0 && !(id in state.step)) state.step[id] = i;
+    if (isMap(c.quiz)) for (const [id, q] of Object.entries(c.quiz)) {
+      if (!(id in state.quiz) && isMap(q) && Number.isFinite(q.correct) && Number.isFinite(q.total)) state.quiz[id] = { correct: Number(q.correct), total: Number(q.total) };
+    }
+    if (isMap(c.tasks)) for (const [id, t] of Object.entries(c.tasks)) {
+      if (!isMap(t)) continue;
+      const mine = (state.tasks[id] ??= {});
+      for (const task of Object.keys(t)) if (t[task] === true) mine[task] = true;
+    }
+    if (!state.lastVisited && typeof c.lastVisited === 'string') state.lastVisited = c.lastVisited;
+    save();
+  },
   subscribe(cb: () => void): () => void { listeners.add(cb); return () => { listeners.delete(cb); }; },
 };

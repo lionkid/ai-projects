@@ -105,7 +105,7 @@ export interface NetDiagramOptions {
    */
   connectable?: boolean;
   onConnect?: (a: string, b: string) => void;
-  /** The drawing never gets smaller than `minScale` × its natural size; the container scrolls instead (default 0.8). */
+  /** The drawing never gets smaller than `minScale` × its natural size; the container scrolls instead (default 0.7, so a 440-unit drawing still fits a 390 px phone). */
   minScale?: number;
   /** …and never larger than `maxScale` × (default 1.3). */
   maxScale?: number;
@@ -461,7 +461,7 @@ export class NetDiagram {
   resize(width: number, height: number): void {
     this.vbWidth = width;
     this.svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-    this.svg.style.minWidth = `${Math.round(width * (this.opts.minScale ?? 0.8))}px`;
+    this.svg.style.minWidth = `${Math.round(width * (this.opts.minScale ?? 0.7))}px`;
     this.svg.style.maxWidth = `${Math.round(width * (this.opts.maxScale ?? 1.3))}px`;
   }
 

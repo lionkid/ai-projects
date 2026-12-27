@@ -10,6 +10,7 @@ import { renderGlossary, initTermPopover } from './app/glossaryPage';
 import { renderReference } from './app/referencePage';
 import { renderDev, devDemoNames } from './app/devGallery';
 import { getLesson, lessons, lessonsByChapter } from './app/registry';
+import { progress } from './app/progress';
 import { chapterInfo } from './content/chapters';
 
 const SITE = 'Factory Automation Lab';
@@ -85,20 +86,21 @@ const startRouter = () => onRoute(async (route) => {
 
 // A page that hosts the app may reload it in place (for example when a new version is published).
 // It offers a small hand-over API for that case; use it to reopen the view the learner was on.
-interface HandOver { route?: string }
+interface HandOver { route?: string; progress?: unknown }
 interface HotApi { snapshot?(take: () => HandOver): void; ready?(resume: (data?: HandOver | null) => void): void; data?: HandOver | null }
 const hot = (window as unknown as { claude?: { hot?: HotApi } }).claude?.hot;
 let started = false;
 function start(data?: HandOver | null): void {
   if (started) return;
   started = true;
+  try { progress.adopt(data?.progress); } catch { /* start without it */ }
   const route = data?.route;
   if (!location.hash && typeof route === 'string' && route.startsWith('#') && parseRoute(route).name !== 'notfound') {
     try { history.replaceState(null, '', route); } catch { /* open the start view instead */ }
   }
   startRouter();
 }
-try { hot?.snapshot?.(() => ({ route: location.hash })); } catch { /* optional */ }
+try { hot?.snapshot?.(() => ({ route: location.hash, progress: progress.snapshot() })); } catch { /* optional */ }
 if (hot?.ready) {
   try { hot.ready(start); } catch { start(hot.data); }
   // Never let a silent host keep the app from starting.

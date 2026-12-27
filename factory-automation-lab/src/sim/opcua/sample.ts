@@ -99,11 +99,11 @@ export class FillingLineServer extends UaServer {
     s.addFolder(UA_IDS.ObjectsFolder, { browseName: 'Line1', ns, description: 'Bottling line 1.' });
     s.addObject(this.nodes.Line1, { browseName: 'Filler', description: 'Rotary filling machine.' });
     const f = this.nodes.Filler;
-    s.addVariable(f, { browseName: 'Speed', dataType: 'Double', value: setSpeed, engineeringUnits: 'bottles/min', euRange: { low: 0, high: 200 }, description: 'Measured speed.' });
+    s.addVariable(f, { browseName: 'Speed', dataType: 'Double', value: setSpeed, engineeringUnits: '瓶/分', euRange: { low: 0, high: 200 }, description: 'Measured speed.' });
     s.addVariable(f, { browseName: 'Count', dataType: 'UInt32', value: 0, description: 'Bottles filled since the last Reset.' });
     s.addVariable(f, { browseName: 'State', dataType: 'String', value: 'Running', description: 'Running, Stopped or Fault.' });
     s.addVariable(f, { browseName: 'Temperature', dataType: 'Double', value: 21.5, engineeringUnits: '°C', euRange: { low: 0, high: 50 }, description: 'Product temperature at the filling valve.' });
-    s.addVariable(f, { browseName: 'SetSpeed', dataType: 'Double', value: setSpeed, accessLevel: 'readwrite', writeRoles: ['operator', 'engineer'], engineeringUnits: 'bottles/min', euRange: { low: 0, high: 200 }, writeRange: { min: 0, max: 200 }, description: 'Speed setpoint.' });
+    s.addVariable(f, { browseName: 'SetSpeed', dataType: 'Double', value: setSpeed, accessLevel: 'readwrite', writeRoles: ['operator', 'engineer'], engineeringUnits: '瓶/分', euRange: { low: 0, high: 200 }, writeRange: { min: 0, max: 200 }, description: 'Speed setpoint.' });
     s.addVariable(f, { browseName: 'FillVolume', dataType: 'Double', value: 330, accessLevel: 'readwrite', writeRoles: ['engineer'], engineeringUnits: 'ml', writeRange: { min: 100, max: 1000 }, description: 'Recipe parameter; engineers only.' });
     s.addMethod(f, { browseName: 'Start', description: 'Start the filler (not possible while in Fault).' });
     s.addMethod(f, { browseName: 'Stop', description: 'Stop the filler.' });

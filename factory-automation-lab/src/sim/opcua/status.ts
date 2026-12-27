@@ -94,7 +94,7 @@ export function statusCodeHex(code: UaStatusCode): string {
 export function formatStatus(code: UaStatusCode): string { return `${code} (${statusCodeHex(code)})`; }
 
 const ZH: Record<UaStatusCode, string> = {
-  Good: '成功，資料可信。',
+  Good: '成功。用在讀取時，代表這個值可信。',
   Uncertain: '資料品質不確定。',
   UncertainLastUsableValue: '來源已經沒有更新，這是最後一筆可用的值。',
   UncertainSensorNotAccurate: '感測器讀值不準（例如超出校正範圍）。',

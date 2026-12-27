@@ -464,7 +464,7 @@ describe('browse and read', () => {
     expect(table.status).toBe('Good');
     expect(table.rows.map((r) => [r.attribute, r.attributeId, r.text])).toEqual([
       ['NodeId', 1, 'ns=2;s=Line1.Filler.SetSpeed'], ['NodeClass', 2, 'Variable'], ['BrowseName', 3, '2:SetSpeed'], ['DisplayName', 4, 'SetSpeed'], ['Description', 5, 'Speed setpoint.'],
-      ['Value', 13, '120 bottles/min'], ['DataType', 14, 'Double (i=11)'], ['AccessLevel', 17, 'CurrentRead | CurrentWrite'], ['UserAccessLevel', 18, 'CurrentRead'],
+      ['Value', 13, '120 瓶/分'], ['DataType', 14, 'Double (i=11)'], ['AccessLevel', 17, 'CurrentRead | CurrentWrite'], ['UserAccessLevel', 18, 'CurrentRead'],
     ]);
     expect(session.readAttributes(N.Filler).rows.map((r) => r.attribute)).toEqual(['NodeId', 'NodeClass', 'BrowseName', 'DisplayName', 'Description']);
     expect(session.readAttributes('ns=2;s=Nope')).toEqual({ status: 'BadNodeIdUnknown', rows: [] });

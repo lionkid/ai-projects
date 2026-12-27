@@ -230,7 +230,7 @@ Types `i=86`, Views `i=87`, Server `i=2253` with NamespaceArray and ServerStatus
 `createFillingLineServer({ seed, endpointUrl, secureOnly, limits, scanMs, setSpeed })` returns a
 `FillingLineServer` (a `UaServer` with a small process behind it):
 
-- `Objects / Line1 / Filler`: `Speed` (Double, bottles/min, noisy), `Count` (UInt32), `State`
+- `Objects / Line1 / Filler`: `Speed` (Double, shown as 瓶/分, noisy), `Count` (UInt32), `State`
   (String: Running, Stopped, Fault), `Temperature` (Double, °C), `SetSpeed` (writable by operator
   and engineer, 0–200), `FillVolume` (writable by engineer only, 100–1000 ml), methods `Start`,
   `Stop`, `Reset`. `Objects / Line1 / Capper`: `Torque`, `State`. NodeIds are in
