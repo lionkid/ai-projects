@@ -4,9 +4,9 @@ import './lesson.css';
 
 interface Comm { id: string; name: string; port: string; who: string; sign: string; enc: string; note: string }
 const COMMS: Comm[] = [
-  { id: 'mb', name: 'Modbus TCP', port: '502', who: '✕', sign: '✕', enc: '✕', note: '沒有任何保護。只能靠分區與防火牆限制誰連得到它。' },
+  { id: 'mb', name: 'Modbus TCP', port: '502', who: '✕', sign: '✕', enc: '✕', note: '沒有任何保護。主要靠分區與防火牆限制誰連得到它。' },
   { id: 'mbs', name: 'Modbus/TCP Security', port: '802', who: '✓ 雙向憑證', sign: '✓', enc: '✓', note: '用 TLS 包住原本的 Modbus。兩端設備都要支援，舊設備通常做不到。' },
-  { id: 'uan', name: 'OPC UA：None', port: '4840', who: '✕', sign: '✕', enc: '✕', note: '訊息不簽章也不加密。只適合短暫測試，正式上線要停用。' },
+  { id: 'uan', name: 'OPC UA：None', port: '4840', who: '△ 使用者帳號', sign: '✕', enc: '✕', note: '不驗證對方的應用程式，訊息不簽章也不加密；頂多要求使用者登入。只適合短暫測試，正式上線要停用。' },
   { id: 'uas', name: 'OPC UA：Sign', port: '4840', who: '✓ 憑證', sign: '✓', enc: '✕', note: '內容看得到，但改過就會被發現。要保密就選 SignAndEncrypt。' },
   { id: 'uae', name: 'OPC UA：SignAndEncrypt', port: '4840', who: '✓ 憑證', sign: '✓', enc: '✓', note: '簽章加上加密。兩端要先互相信任對方的憑證，也要記得在到期前更新。' },
   { id: 'mq', name: 'MQTT', port: '1883', who: '△ 帳號密碼', sign: '✕', enc: '✕', note: '可以要求帳號密碼，但沒有 TLS 時密碼也是明文。' },
@@ -14,7 +14,7 @@ const COMMS: Comm[] = [
 ];
 
 const LEVELS: [string, string][] = [
-  ['SL 1', '防止無意或偶然的違規，例如接錯線、點錯設備'],
+  ['SL 1', '防止無意或偶然的違規，例如點錯設備、改錯設定'],
   ['SL 2', '防止有意的違規：手段簡單、資源少、一般技能、動機低'],
   ['SL 3', '防止有意的違規：手段精密、資源中等、懂工控系統、動機中等'],
   ['SL 4', '防止有意的違規：手段精密、資源充足、懂工控系統、動機強'],

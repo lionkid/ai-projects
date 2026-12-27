@@ -8,7 +8,7 @@ import { player, replayTests, testTable } from './lab';
 const PLAN_NOTE: Record<Plan, string> = {
   forward: 'R1 把公開位址的 502 埠轉給 PLC1。沒有登入這一關，所以下面三項設定用不上。',
   vpn: 'VPN 登入後，廠商的筆電就像直接插在控制網路上。',
-  jump: 'VPN 登入後只到得了 DMZ 的跳板主機；跳板主機只能連 PLC1 的 502。',
+  jump: 'VPN 登入後只到得了 DMZ 的跳板主機；跳板主機只能連 PLC1 的 502（以它代表維護用的埠）。',
 };
 
 /** Step 4: choose a remote-access design and prove it with six tests. */
@@ -45,15 +45,15 @@ export function remoteScene(host: HTMLElement, ctx: LessonContext): Scene {
 
   const panel = controlPanel(host, { compact: true });
   const account = select<RemoteConfig['account']>(panel, {
-    label: '帳號', value: cfg.account, options: [{ value: 'shared', label: '廠商共用一組帳號密碼' }, { value: 'named', label: '個人帳號＋多因素驗證' }],
+    label: '帳號', value: cfg.account, options: [{ value: 'shared', label: '共用帳號密碼' }, { value: 'named', label: '個人＋多因素' }],
     onChange: (v) => { cfg.account = v; changed(); },
   });
   const window_ = select<RemoteConfig['window']>(panel, {
-    label: '開放時段', value: cfg.window, options: [{ value: 'always', label: '一直開著' }, { value: 'limited', label: '約定時段才開，逾時關閉' }],
+    label: '開放時段', value: cfg.window, options: [{ value: 'always', label: '一直開著' }, { value: 'limited', label: '約定時段才開' }],
     onChange: (v) => { cfg.window = v; changed(); },
   });
   const log = select<'off' | 'on'>(panel, {
-    label: '連線紀錄', value: 'off', options: [{ value: 'off', label: '不留' }, { value: 'on', label: '記錄帳號、時間與操作' }],
+    label: '連線紀錄', value: 'off', options: [{ value: 'off', label: '不留' }, { value: 'on', label: '記錄人、時間、操作' }],
     onChange: (v) => { cfg.log = v === 'on'; changed(); },
   });
   const bar = el('div', { class: 'fa-inline', style: { margin: '0.4rem 0' } });

@@ -49,6 +49,12 @@ describe('firewall policy', () => {
     expect(policy([rule('deny', '10.20.0.0/24', IP.plc1), rule('allow', 'any', 'any')])).toEqual([true, true, true, false]);
     expect(policy([rule('deny', '10.20.0.0/24', IP.plc1)], 'allow')).toEqual([true, true, true, false]);
   });
+  it('rules wider than the list fail the last test', () => {
+    expect(policy([rule('allow', IP.scada1, IP.plc1), MES_SCADA])).toEqual([true, true, true, false]);
+    expect(policy([rule('allow', IP.scada1, IP.plc1, 'tcp', '502-503'), MES_SCADA])[3]).toBe(false);
+    expect(policy([SCADA_PLC, rule('allow', '10.20.0.0/24', IP.scada1, 'tcp', '4840')])[3]).toBe(false);
+    expect(policy([SCADA_PLC, MES_SCADA, rule('allow', IP.plc1, IP.scada1, 'icmp')])[3]).toBe(false);
+  });
   it('a deny after a matching allow comes too late', () => {
     expect(policy([rule('allow', '10.20.0.0/24', IP.plc1), rule('deny', IP.pc1, IP.plc1), SCADA_PLC, MES_SCADA])[2]).toBe(false);
   });

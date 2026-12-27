@@ -26,8 +26,8 @@ export function hardenScene(host: HTMLElement, ctx: LessonContext): Scene {
   const snmp = selectField<SnmpMode>(cfg.body, {
     label: 'SNMP（網管讀取狀態）', value: form.snmp,
     options: [
-      { value: 'v2-public', label: 'v2c，community「public」' }, { value: 'v2-custom', label: 'v2c，自訂 community' },
-      { value: 'v3', label: 'v3，驗證＋加密' }, { value: 'off', label: '關閉' },
+      { value: 'v2-public', label: 'v2c：public' }, { value: 'v2-custom', label: 'v2c：自訂' },
+      { value: 'v3', label: 'v3：加密' }, { value: 'off', label: '關閉' },
     ],
     onChange: (v) => { form.snmp = v; edited(); },
   });

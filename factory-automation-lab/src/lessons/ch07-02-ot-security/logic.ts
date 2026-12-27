@@ -182,12 +182,14 @@ export function buildPlant(): PlantLab {
 /**
  * Something the firewall lets through from `src` to `dst`, or null when every port is closed.
  * Only the first port of every rule range and the port after it can change the verdict.
+ * `exceptTcp` is the one TCP port that is supposed to be open; the port after it is tried as well.
  */
-export function findOpening(r1: Router, src: string, dst: string): { proto: 'tcp' | 'udp' | 'icmp'; port?: number } | null {
+export function findOpening(r1: Router, src: string, dst: string, exceptTcp?: number): { proto: 'tcp' | 'udp' | 'icmp'; port?: number } | null {
   const ports = new Set<number>([502, 1]);
+  if (exceptTcp !== undefined) ports.add(exceptTcp + 1);
   for (const r of r1.firewall.rules) if (r.dport !== undefined) { const [a, b] = span(r.dport); ports.add(a); if (b < 65535) ports.add(b + 1); }
   for (const proto of ['tcp', 'udp'] as const) {
-    for (const dport of ports) if (r1.evaluate({ src, dst, proto, dport }).action === 'allow') return { proto, port: dport };
+    for (const dport of ports) if (!(proto === 'tcp' && dport === exceptTcp) && r1.evaluate({ src, dst, proto, dport }).action === 'allow') return { proto, port: dport };
   }
   return r1.evaluate({ src, dst, proto: 'icmp' }).action === 'allow' ? { proto: 'icmp' } : null;
 }
@@ -198,7 +200,7 @@ export const POLICY_TESTS = [
   { id: 'scada-plc', title: 'SCADA1 → PLC1 Modbus TCP（502）', want: '要通' },
   { id: 'mes-scada', title: 'MES1 → SCADA1 OPC UA（4840）', want: '要通' },
   { id: 'pc-plc', title: '辦公室 PC → PLC1 任何埠', want: '要擋' },
-  { id: 'rest', title: '清單以外的連線（抽查 3 條）', want: '要擋' },
+  { id: 'rest', title: '清單以外的其他連線（含其他埠）', want: '要擋' },
 ] as const;
 
 /** Name of the rule that decided, numbered as on screen. `rowOf` maps loaded rules to table rows. */
@@ -220,13 +222,25 @@ export function runPolicyTests(lab: PlantLab, rowOf?: number[]): TestResult[] {
   const probe = send(net, h.pc1, h.plc1.ip, hole?.port ?? 502, READ_COILS, `port ${hole?.port ?? 502}`, hole?.proto === 'udp' ? 'udp' : 'tcp');
   const cPass = hole === null && !reached(probe.job);
 
-  const samples: [Host, Host, number, string][] = [
-    [h.pc1, h.scada1, 3389, '辦公室 PC → SCADA1 遠端桌面（3389）'],
-    [h.mes1, h.plc1, 502, 'MES1 → PLC1 Modbus TCP（502）'],
-    [h.plc1, h.mes1, 443, 'PLC1 → MES1 網頁（443）'],
-  ];
-  const rest = samples.map(([src, dst, port, text]) => ({ text, src, dst, port, ...send(net, src, dst.ip, port, READ_COILS, `port ${port}`) }));
-  const leak = rest.find((x) => reached(x.job));
+  const samples: [Host, Host, number][] = [[h.pc1, h.scada1, 3389], [h.mes1, h.plc1, 502], [h.plc1, h.mes1, 443]];
+  const rest = samples.map(([src, dst, port]) => send(net, src, dst.ip, port, READ_COILS, `port ${port}`));
+  // The samples are only what the diagram shows. The verdict covers every pair that crosses R1 and
+  // every port, so a rule that is wider than the list is found too. The office PC to PLC1 is test c.
+  const all = Object.values(h);
+  const needed = (src: Host, dst: Host): number | undefined =>
+    (src === h.scada1 && dst === h.plc1 ? 502 : src === h.mes1 && dst === h.scada1 ? 4840 : undefined);
+  const subnet = (x: Host): string => x.ip.replace(/\d+$/, '');
+  let leak: { text: string; events: TraceEvent[] } | null = null;
+  for (const src of all) for (const dst of all) {
+    if (leak || subnet(src) === subnet(dst) || (src === h.pc1 && dst === h.plc1)) continue;
+    const o = findOpening(r1, src.ip, dst.ip, needed(src, dst));
+    if (!o) continue;
+    const what = `${o.proto.toUpperCase()}${o.port ? ` ${o.port}` : ''}`;
+    leak = {
+      text: `${src.name} → ${dst.name} 的 ${what} 也進得去：${decidedBy(r1, src.ip, dst.ip, o.proto, o.port, rowOf)}`,
+      events: o.proto === 'icmp' ? [] : send(net, src, dst.ip, o.port ?? 0, 'hello', `port ${o.port}`, o.proto).events,
+    };
+  }
   return [
     { id: 'scada-plc', pass: a.job.status === 'ok', detail: by(h.scada1, h.plc1, 502), events: a.events },
     { id: 'mes-scada', pass: b.job.status === 'ok', detail: by(h.mes1, h.scada1, 4840), events: b.events },
@@ -236,7 +250,7 @@ export function runPolicyTests(lab: PlantLab, rowOf?: number[]): TestResult[] {
     },
     {
       id: 'rest', pass: !leak, events: (leak ?? rest[0]).events,
-      detail: leak ? `${leak.text}進得去：${by(leak.src, leak.dst, leak.port)}` : '3 條都被擋下',
+      detail: leak ? leak.text : '其他方向與其他埠都被擋下',
     },
   ];
 }
