@@ -40,10 +40,10 @@ export function describePacket(p: MqttPacket): string {
       if (p.returnCode) return `Broker 拒絕連線，return code ${p.returnCode}：${describeConnackCode(p.returnCode)}`;
       return `Broker 接受連線。Session Present = ${p.sessionPresent ? '1：Broker 還留著這個 Client ID 的訂閱與未送達訊息' : '0：這是一個全新的 session'}。`;
     case 'PUBLISH': {
-      const who = p.dir === 'c2b' ? 'Client 發佈訊息到 Broker' : 'Broker 把訊息轉送給訂閱者';
+      const who = p.dir === 'c2b' ? 'Client 發布訊息到 Broker' : 'Broker 把訊息轉送給訂閱者';
       const q = p.qos === 0 ? 'QoS 0：送出就算數，不等回覆。' : p.qos === 1 ? `QoS 1：要等 PUBACK（Packet ID ${p.packetId}）。` : `QoS 2：四步交握的第一步（Packet ID ${p.packetId}）。`;
       const dup = p.dup ? 'DUP = 1：這是重送，對方可能已經收過。' : '';
-      const ret = p.retain ? (p.dir === 'c2b' ? (p.payload === '' ? 'RETAIN = 1 且 payload 為空：清除這個 topic 的保留訊息。' : 'RETAIN = 1：Broker 會保留這則訊息給之後才訂閱的人。') : 'RETAIN = 1：這是 Broker 保留的舊訊息，不是剛剛才發佈的。') : '';
+      const ret = p.retain ? (p.dir === 'c2b' ? (p.payload === '' ? 'RETAIN = 1 且 payload 為空：清除這個 topic 的保留訊息。' : 'RETAIN = 1：Broker 會保留這則訊息給之後才訂閱的人。') : 'RETAIN = 1：這是 Broker 保留的舊訊息，不是剛剛才發布的。') : '';
       return `${who}，topic「${p.topic}」。${q}${dup}${ret}${lost}`;
     }
     case 'PUBACK': return `確認收到 QoS 1 訊息（Packet ID ${p.packetId}），發送端可以丟掉備份。${lost}`;
@@ -51,12 +51,12 @@ export function describePacket(p: MqttPacket): string {
     case 'PUBREL': return `QoS 2 第三步：發送端通知「可以放行」（Packet ID ${p.packetId}），接收端此時才把訊息往下交付。${lost}`;
     case 'PUBCOMP': return `QoS 2 第四步：交握完成，雙方都可以釋放 Packet ID ${p.packetId}。${lost}`;
     case 'SUBSCRIBE': return `訂閱 topic filter「${p.topic}」，希望的最高 QoS 為 ${p.qos ?? 0}。`;
-    case 'SUBACK': return p.returnCode === 0x80 ? 'Broker 拒絕這個訂閱（return code 0x80），通常是 ACL 沒有讀取權限。' : `訂閱成功，Broker 核准的最高 QoS 為 ${p.returnCode ?? 0}；實際送達的 QoS 是「發佈 QoS」與它兩者取小。`;
+    case 'SUBACK': return p.returnCode === 0x80 ? 'Broker 拒絕這個訂閱（return code 0x80），通常是 ACL 沒有讀取權限。' : `訂閱成功，Broker 核准的最高 QoS 為 ${p.returnCode ?? 0}；實際送達的 QoS 是「發布 QoS」與它兩者取小。`;
     case 'UNSUBSCRIBE': return `取消訂閱「${p.topic}」。`;
     case 'UNSUBACK': return '取消訂閱完成。';
     case 'PINGREQ': return 'Keep Alive 心跳：Client 在一個 Keep Alive 週期內沒有其他封包可送時，送 PINGREQ 告訴 Broker「我還在」。';
     case 'PINGRESP': return 'Broker 回應心跳。';
-    case 'DISCONNECT': return 'Client 正常離線：Broker 收到 DISCONNECT 就會丟掉遺囑，不會發佈 Will。';
+    case 'DISCONNECT': return 'Client 正常離線：Broker 收到 DISCONNECT 就會丟掉遺囑，不會發布 Will。';
   }
 }
 
@@ -112,13 +112,13 @@ export function describeBrokerEvent(e: BrokerEvent): string {
     case 'session-taken-over': return `${who}：相同 Client ID 的新連線進來，舊連線被踢掉。`;
     case 'session-resumed': return `${who} 的 session 還在：訂閱照舊，補送離線期間的 QoS 1/2 訊息。`;
     case 'session-discarded': return `${who} 以 Clean Session = 1 連線，舊 session（訂閱與排隊訊息）被丟棄。`;
-    case 'will-published': return `Broker 代替 ${who} 發佈遺囑到 ${topic}。`;
+    case 'will-published': return `Broker 代替 ${who} 發布遺囑到 ${topic}。`;
     case 'retained-stored': return `${topic} 的保留訊息已更新。`;
     case 'retained-cleared': return `${topic} 的保留訊息已清除（收到空 payload 的 retain 訊息）。`;
     case 'message-queued': return `${who} 不在線上，QoS 1/2 訊息先替它排隊。`;
     case 'queue-overflow': return `${who} 的離線佇列滿了，新訊息被丟棄。`;
-    case 'publish-denied': return `${who} 沒有發佈到 ${topic} 的權限（ACL），訊息被丟棄；MQTT 3.1.1 不會通知發佈者。`;
+    case 'publish-denied': return `${who} 沒有發布到 ${topic} 的權限（ACL），訊息被丟棄；MQTT 3.1.1 不會通知發布者。`;
     case 'subscribe-denied': return `${who} 沒有訂閱 ${topic} 的權限（ACL），SUBACK 回 0x80。`;
-    case 'event-storm': return '偵測到訊息迴圈：有 Client 把收到的訊息又發佈回自己訂閱的 topic。';
+    case 'event-storm': return '偵測到訊息迴圈：有 Client 把收到的訊息又發布回自己訂閱的 topic。';
   }
 }

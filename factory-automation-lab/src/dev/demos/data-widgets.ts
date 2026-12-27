@@ -93,7 +93,7 @@ function mountMqtt(host: HTMLElement): () => void {
   // ---- publish / subscribe forms
   const forms = el('div', { class: 'fa-inline', style: { alignItems: 'stretch' } });
   host.appendChild(forms);
-  const pubPanel = configPanel(forms, { title: '發佈 PUBLISH', compact: true });
+  const pubPanel = configPanel(forms, { title: '發布 PUBLISH', compact: true });
   pubPanel.el.style.flex = '1 1 280px';
   const pubWho = selectField(pubPanel.body, { label: 'Client', value: 'plc-1', options: specs.map((s) => ({ value: s.id, label: s.id })) });
   const pubTopic = textField(pubPanel.body, { label: 'Topic', value: 'factory/line1/filler/speed', mono: true, validate: (v) => describeTopicIssue(validateTopicName(v)) || null });
@@ -102,7 +102,7 @@ function mountMqtt(host: HTMLElement): () => void {
   const pubRetain = toggle(pubPanel.footer, { label: 'Retain' });
   let counter = 0;
   button(pubPanel.footer, {
-    label: '發佈', variant: 'primary', small: true, onClick: () => {
+    label: '發布', variant: 'primary', small: true, onClick: () => {
       const c = clients.get(pubWho.value);
       if (!c || !pubTopic.valid) return;
       const r = c.publish(pubTopic.value, pubPayload.value, { qos: Number(pubQos.value) as QoS, retain: pubRetain.value });
@@ -206,7 +206,7 @@ function mountMqtt(host: HTMLElement): () => void {
     if (sig !== last) { last = sig; syncStatus(); }
   });
   loop.start();
-  note(host, 'plc-1 的 Keep Alive 是 6 秒：拔線後 Broker 要等 9 秒（1.5 倍）才會發佈它的遺囑。Historian 用 Clean Session = 0，離線期間的 QoS 1 訊息會替它排隊。');
+  note(host, 'plc-1 的 Keep Alive 是 6 秒：拔線後 Broker 要等 9 秒（1.5 倍）才會發布它的遺囑。Historian 用 Clean Session = 0，離線期間的 QoS 1 訊息會替它排隊。');
   return () => { loop.stop(); offPacket(); offEvent(); seq.destroy(); };
 }
 

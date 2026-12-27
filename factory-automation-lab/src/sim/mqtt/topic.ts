@@ -188,7 +188,7 @@ export function describeTopicIssue(check: TopicCheck): string {
     case 'empty': return 'Topic 不能是空字串，至少要有一個字元。';
     case 'too-long': return 'Topic 太長：UTF-8 編碼後不可超過 65535 bytes。';
     case 'null-character': return 'Topic 不可包含 null 字元（U+0000）。';
-    case 'wildcard-in-topic-name': return `${lv}含有萬用字元：發佈（PUBLISH）用的 topic 不能有 + 或 #，萬用字元只能用在訂閱。`;
+    case 'wildcard-in-topic-name': return `${lv}含有萬用字元：發布（PUBLISH）用的 topic 不能有 + 或 #，萬用字元只能用在訂閱。`;
     case 'multi-level-not-last': return `${lv}的 # 不在最後：多層萬用字元 # 只能放在 topic filter 的最後一層。`;
     case 'multi-level-not-alone': return `${lv}的 # 必須單獨佔一層（例如 line1/#），不能寫成 line1#。`;
     case 'single-level-not-alone': return `${lv}的 + 必須單獨佔一層（例如 line1/+/temp），不能寫成 line+。`;
@@ -198,7 +198,7 @@ export function describeTopicIssue(check: TopicCheck): string {
 /** Learner-facing (zh-TW) one-line explanation of why a filter does or does not match a topic. */
 export function describeTopicMatch(x: TopicMatchExplanation): string {
   if (x.reason === 'invalid-filter') return '訂閱用的 topic filter 本身不合法。';
-  if (x.reason === 'invalid-topic') return '這不是合法的發佈 topic（不可為空、不可含萬用字元）。';
+  if (x.reason === 'invalid-topic') return '這不是合法的發布 topic（不可為空、不可含萬用字元）。';
   if (x.reason === 'dollar-topic') return '以 $ 開頭的 topic（例如 $SYS/…）不會被開頭是萬用字元的 filter（# 或 +/…）比對到，必須明確訂閱 $SYS/#。';
   const last = x.levels[x.levels.length - 1];
   if (x.matches) {

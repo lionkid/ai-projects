@@ -33,7 +33,7 @@ export async function openLesson(lessonId, opts = {}) {
   const launchOpts = { args: ['--no-sandbox'] };
   if (process.env.PW_CHROMIUM_PATH) launchOpts.executablePath = process.env.PW_CHROMIUM_PATH;
   const browser = await chromium.launch(launchOpts);
-  const viewport = opts.mobile ? { width: 420, height: 900 } : { width: 1400, height: 950 };
+  const viewport = opts.mobile ? { width: 390, height: 900 } : { width: 1400, height: 950 };
   const page = await browser.newPage({ viewport });
   if (opts.dark) await page.addInitScript(() => { try { localStorage.setItem('falab.theme', 'dark'); } catch {} });
 

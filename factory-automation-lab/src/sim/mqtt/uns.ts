@@ -90,7 +90,7 @@ export function validateUnsTopic(topic: string, rules: UnsRules = {}): UnsIssue[
 /** Learner-facing (zh-TW) explanation of a naming issue. */
 export function describeUnsIssue(issue: UnsIssue): string {
   switch (issue.code) {
-    case 'invalid-topic': return '這不是合法的 MQTT topic：發佈用的 topic 不能是空的，也不能含 + 或 #。';
+    case 'invalid-topic': return '這不是合法的 MQTT topic：發布用的 topic 不能是空的，也不能含 + 或 #。';
     case 'leading-slash': return '開頭多了一個 /：會產生一個空白的第一層，訂閱 acme/# 的人收不到。';
     case 'trailing-slash': return '結尾多了一個 /：會產生一個空白的最後一層，和沒有斜線的 topic 是不同的 topic。';
     case 'empty-level': return '連續兩個 /：中間有一層是空的，代表階層被跳過了。';

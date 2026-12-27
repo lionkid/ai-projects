@@ -13,7 +13,7 @@
  *   node scripts/smoke.mjs --screens out/dir      # save a final screenshot per lesson
  *   node scripts/smoke.mjs --screens d --step-shots  # also the first view of every step, and the
  *                                                    # view after its tasks were solved (-solved)
- *   node scripts/smoke.mjs --dark --mobile        # dark theme and/or a 420 px wide viewport
+ *   node scripts/smoke.mjs --dark --mobile        # dark theme and/or a 390 px wide viewport
  *   node scripts/smoke.mjs --no-fuzz              # skip the random clicking, only steps/tasks/quiz
  *   node scripts/smoke.mjs --json                 # machine-readable summary on stdout
  *
@@ -57,7 +57,7 @@ const base = server.resolvedUrls.local[0];
 const launchOpts = { args: ['--no-sandbox'] };
 if (process.env.PW_CHROMIUM_PATH) launchOpts.executablePath = process.env.PW_CHROMIUM_PATH;
 const browser = await chromium.launch(launchOpts);
-const viewport = mobile ? { width: 420, height: 900 } : { width: 1400, height: 950 };
+const viewport = mobile ? { width: 390, height: 900 } : { width: 1400, height: 950 };
 const page = await browser.newPage({ viewport });
 if (dark) await page.addInitScript(() => { try { localStorage.setItem('falab.theme', 'dark'); } catch {} });
 

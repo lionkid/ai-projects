@@ -166,7 +166,7 @@ export function checkMappings(mappings: TagMapping[], scanIntervalMs = 1000): Ma
 /** Learner-facing (zh-TW) text for a mapping issue. */
 export function describeMappingIssue(issue: MappingIssue): string {
   switch (issue.code) {
-    case 'invalid-topic': return 'Topic 名稱不合法：發佈用的 topic 不能是空的，也不能含有萬用字元 + 或 #。';
+    case 'invalid-topic': return 'Topic 名稱不合法：發布用的 topic 不能是空的，也不能含有萬用字元 + 或 #。';
     case 'duplicate-topic': return '兩個 tag 對應到同一個 topic，訂閱端會分不出是誰的值。';
     case 'duplicate-tag': return '同一個 tag 被對應了兩次。';
     case 'negative-deadband': return 'Deadband 不能是負數。';
@@ -178,7 +178,7 @@ export function describeMappingIssue(issue: MappingIssue): string {
 export function describeGatewayEvent(e: GatewayEvent): string {
   const where = e.topic ? `（${e.topic}）` : '';
   switch (e.kind) {
-    case 'published': return `已發佈${where}`;
+    case 'published': return `已發布${where}`;
     case 'stored': return `上行連線中斷，先存在閘道裡${where}`;
     case 'replayed': return `連線恢復，補送先前暫存的資料${where}`;
     case 'dropped': return `資料遺失${where}：暫存區已滿，或沒有啟用 Store and Forward`;

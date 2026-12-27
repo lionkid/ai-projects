@@ -460,9 +460,9 @@ export class SparkplugHost {
 export function describeSparkplugMessageType(type: SparkplugMessageType): string {
   switch (type) {
     case 'NBIRTH': return 'NBIRTH（節點出生證明）：Edge Node 上線後的第一則訊息，列出它全部的 metric 與目前的值；序號從 0 開始。';
-    case 'NDEATH': return 'NDEATH（節點死亡證明）：連線時就登記成 MQTT 遺囑（Last Will）。斷線時由 Broker 代為發佈，主機端據此把該節點全部資料標成過期。';
+    case 'NDEATH': return 'NDEATH（節點死亡證明）：連線時就登記成 MQTT 遺囑（Last Will）。斷線時由 Broker 代為發布，主機端據此把該節點全部資料標成過期。';
     case 'DBIRTH': return 'DBIRTH（設備出生證明）：Edge Node 底下的一台設備上線，列出該設備全部的 metric。';
-    case 'DDEATH': return 'DDEATH（設備死亡證明）：Edge Node 發現底下某台設備失聯（例如 Modbus 逾時）時發佈。';
+    case 'DDEATH': return 'DDEATH（設備死亡證明）：Edge Node 發現底下某台設備失聯（例如 Modbus 逾時）時發布。';
     case 'NDATA': return 'NDATA：Edge Node 自身的 metric 有變化時才送（Report by Exception），只帶有變化的項目。';
     case 'DDATA': return 'DDATA：設備的 metric 有變化時才送，只帶有變化的項目。';
     case 'NCMD': return 'NCMD：主機對 Edge Node 下的命令，例如要求重送出生證明（Rebirth）。';
